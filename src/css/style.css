@@ -184,3 +184,9 @@ footer.foot2 .fnote { margin-top: 12px; }
 .cp-inline .cp-go b { display: block; font-size: 15px; }
 .cp-inline .cp-go small { display: block; margin-top: 2px; font-size: 12.5px; opacity: .75; }
 .cp-inline .cp-note { margin: 8px 0 0; font-size: 12px; opacity: .7; line-height: 1.6; }
+/* 2026-11-29 쿠팡 본문 배너를 눈에 띄게 — 연한 바탕 상자, '광고' 표시, 상품 사진 크게(높이 200). 아래 띠 배너는 /js/cp-stick.js */
+body .cp-dyn.cp-dyn { background: #fffaf0; border: 1px solid #ecd9a6; border-radius: 14px; padding: 14px 14px 12px; }
+body .cp-dyn.cp-dyn .cp-h { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; font-size: 16px; font-weight: 800; color: #222; }
+body .cp-dyn.cp-dyn .cp-h::before { content: '광고'; font-size: 11px; font-weight: 700; color: #8a6d1f; border: 1px solid #e3c77a; border-radius: 4px; padding: 0 5px; line-height: 1.5; }
+body .cp-dyn.cp-dyn .cp-dyn-slot { min-height: 200px; }
+body .cp-dyn.cp-dyn .cp-note { color: #777; }
