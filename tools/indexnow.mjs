@@ -69,7 +69,7 @@ async function diff(dir) {
   const roots = [...fs.readFileSync(robotsPath, 'utf8').matchAll(/^\s*Sitemap:\s*(\S+)/gim)].map((m) => m[1]);
   if (!roots.length) { console.log('robots.txt 에 사이트맵이 없어 건너뜀'); return; }
   const host = new URL(roots[0]).host;
-  const origin = new URL(roots[0]).origin;   /* 생일첩은 아직 http */
+  const origin = new URL(roots[0]).origin;   /* 사이트맵 주소의 스킴을 그대로 따른다 */
   if (!fs.existsSync(path.join(dir, KEY + '.txt'))) { console.log('열쇠 파일이 배포물에 없어 건너뜀'); return; }
   const fresh = await collect(roots, async (u) => localXml(dir, u));
   let live;
@@ -79,7 +79,9 @@ async function diff(dir) {
     console.warn('지금 사이트맵을 읽지 못해 이번엔 알리지 않음:', e.message);
     return;
   }
-  const added = [...fresh].filter((u) => !live.has(u) && new URL(u).host === host)
+  /* 떠 있는 사이트맵이 통째로 비면(Pages 를 껐다 켠 직후 등) 전부 새 주소로 보여 수천 개를 보내게 된다 — 이번엔 건너뛴다 */
+  if (!live.size && fresh.size > 50) { console.warn('지금 떠 있는 사이트맵이 비어 있어 이번엔 알리지 않음'); return; }
+  const added =[...fresh].filter((u) => !live.has(u) && new URL(u).host === host)
     .sort((a, b) => a.length - b.length || (a < b ? -1 : 1));
   /* 네이버 전용 목록 — 배포물에 있을 때만 */
   let naverAdded = [];
