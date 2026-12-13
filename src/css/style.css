@@ -235,3 +235,15 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 .a2-x { font: inherit; font-size: 13px; padding: 6px 8px; border: 0; background: none; color: #8C8273; cursor: pointer; }
 .a2-thanks { margin: 0; font-size: 14px; color: #1F6B45; }
 @media (min-width: 900px) { .a2hs { display: none; } }
+
+/* 2026-12-13 임신 주수 계산기·축하 카드(js/baby.js) */
+.out tr.past td { color: var(--muted); }
+.card-out { margin-top: 14px; }
+.card-img { display: block; width: 100%; max-width: 480px; margin: 0 auto; border-radius: 12px; box-shadow: 0 6px 22px rgba(26, 22, 18, .15); }
+.card-btns { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
+.card-dl, .card-share { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.card-dl { background: var(--seal); color: #FFFFFF; border: 0; }
+.card-share { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+.card-ex { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.card-ex button { width: 100%; text-align: left; font: inherit; font-size: 14px; padding: 9px 12px; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--card); color: var(--ink); cursor: pointer; }
+#card-form .frow-label input[type=text] { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--ink); }

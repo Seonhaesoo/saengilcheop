@@ -18,6 +18,7 @@ import { DDI, STEM_COLOR, STEM_COLOR_WORD, ZODIAC, BIRTHSTONE, pensionAge, zodia
 import { buildHubs } from './hubs.mjs';
 import { buildSchool, schoolUrl, SCHOOL_Y0, SEASON_DATE } from './school.mjs';
 import { buildCalc, CALC_DATE } from './calc.mjs';
+import { buildBaby } from './baby.mjs';
 import { schoolOf, gradeList, seasonYears, gradeInYear, agesInYear } from '../data/school.mjs';
 import { ALMANAC } from '../data/holidays.mjs';
 /* 2026-10-08 구글 스팸 업데이트 뒤 정리 — 검색 수요가 있던 날짜·연월 페이지만 구글 색인(data/index-keep.json).
@@ -492,7 +493,7 @@ function yearPage(y) {
 ${y >= SCHOOL_Y0 ? `  <li><strong>지금 몇 학년?</strong>: <a href="${schoolUrl(y)}">${y}년생 학년·입학·졸업 연도표와 성인이 되는 해</a></li>
 ` : ''}  <li><strong>성년(만 19세)</strong>: ${y + 19}년 생일</li>
   <li><strong>서른(만 30세)</strong>: ${y + 30}년 · <strong>마흔</strong>: ${y + 40}년 · <strong>쉰</strong>: ${y + 50}년</li>
-  <li><strong>환갑(만 60세)</strong>: ${y + 60}년 생일 · <strong>칠순</strong>: ${y + 69}년 · <strong>팔순</strong>: ${y + 79}년</li>
+  <li><strong>환갑(만 60세)</strong>: ${y + 60}년 생일 · <strong>칠순</strong>: ${y + 69}년 · <strong>팔순</strong>: ${y + 79}년${y + 89 >= today.y && y + 59 <= today.y + 1 ? ` · <a href="/card/?y=${y}&amp;k=${y + 60 >= today.y ? 'hwan' : y + 69 >= today.y ? 'chil' : y + 79 >= today.y ? 'pal' : 'gu'}">${y + 60 >= today.y ? '환갑' : y + 69 >= today.y ? '칠순' : y + 79 >= today.y ? '팔순' : '구순'} 축하 카드 만들기 →</a>` : ''}</li>
   <li><strong>국민연금 수급 개시</strong>: 만 ${pensionAge(y)}세, ${y + pensionAge(y)}년 생일부터</li>
 </ul>
 </section>
@@ -682,6 +683,8 @@ ${[today.y, today.y + 1].filter((y) => ALMANAC[y]).map((y) => `<p class="note"><
 <a href="/suneung/"><b>수능 D-day</b><small>시험일까지 남은 날</small></a>
 <a href="/couple/"><b>연애 기념일</b><small>100일·1주년·1000일</small></a>
 <a href="/wedding/"><b>결혼기념일</b><small>몇 주년, 다음 기념일</small></a>
+<a href="/pregnancy/"><b>임신 주수 계산기</b><small>출산 예정일·아기 띠</small></a>
+<a href="/card/"><b>칠순·팔순 축하 카드</b><small>이름 넣어 이미지로</small></a>
 <a class="wide" href="/my/"><b>가족·친구 생일 모음</b><small>음력 생일도 올해 양력 날짜로 · 다가오는 순서대로</small></a>
 </div>
 </section>
@@ -836,10 +839,11 @@ DDI.forEach(ddiPage);
 ZODIAC.forEach(zodiacPage);
 indexPages();
 homePage();
-const ctx = { shell, write, esc, pad, iso, fmt, num, WD, today, Y0, Y1, SITE, SAJU, dayUrl, monthUrl, yearUrl, mdUrl, dn, civ, weekday, isLeap, dim, addDays, addYears, lunarOf, lunarNewYear, yearTerms, ddiOfYear, stemOfYear, colorDdi, colorDdiShort, yearGanji, crumbs, faqLd, lastmod: LASTMOD, M, I, Lunar, DDI, BUILD_ISO };
+const ctx = { shell, write, esc, pad, iso, fmt, num, WD, today, Y0, Y1, SITE, SAJU, dayUrl, monthUrl, yearUrl, mdUrl, dn, civ, weekday, isLeap, dim, addDays, addYears, lunarOf, lunarNewYear, yearTerms, ddiOfYear, stemOfYear, colorDdi, colorDdiShort, yearGanji, crumbs, faqLd, lastmod: LASTMOD, M, I, Lunar, DDI, BUILD_ISO, ipchunKst: (y) => jdToKst(ipchunJd(y)) };
 buildHubs(ctx);
 buildSchool(ctx);
 buildCalc(ctx);
+buildBaby(ctx);
 staticPages();
 myPage();
 sitemaps();
