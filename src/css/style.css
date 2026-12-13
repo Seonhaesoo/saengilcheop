@@ -190,3 +190,35 @@ body .cp-dyn.cp-dyn .cp-h { display: flex; align-items: center; gap: 6px; margin
 body .cp-dyn.cp-dyn .cp-h::before { content: '광고'; font-size: 11px; font-weight: 700; color: #8a6d1f; border: 1px solid #e3c77a; border-radius: 4px; padding: 0 5px; line-height: 1.5; }
 body .cp-dyn.cp-dyn .cp-dyn-slot { min-height: 200px; }
 body .cp-dyn.cp-dyn .cp-note { color: #777; }
+
+/* 2026-12-13 내 날짜 — 첫 화면 카드·생일 모음·저장 버튼 */
+.my-home { margin-top: 14px; background: #221C15; color: #F6F1E8; border-radius: 14px; padding: 14px 16px; }
+.my-head { display: flex; justify-content: space-between; align-items: baseline; }
+.my-head b { font-size: 14px; color: #E0B04A; }
+.my-head span { font-size: 12px; color: #BFB3A1; }
+.my-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.my-list li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--line-soft); }
+.my-home .my-list li { background: #2E2720; border-color: #3E352B; }
+.my-big { min-width: 74px; font-family: var(--serif); font-size: 18px; color: var(--seal); white-space: nowrap; }
+.my-home .my-big { color: #E0B04A; }
+.my-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.my-txt em { font-style: normal; font-weight: 700; font-size: 15px; color: var(--ink); }
+.my-home .my-txt em { color: #F6F1E8; }
+.my-txt small { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.my-home .my-txt small { color: #BFB3A1; }
+.my-more { display: block; margin-top: 10px; font-size: 13.5px; font-weight: 700; color: #E0B04A; text-decoration: none; }
+.my-del { width: 34px; height: 34px; border: 0; background: none; font-size: 20px; color: var(--faint); cursor: pointer; }
+.my-save { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.my-save-btn { font: inherit; font-size: 14.5px; font-weight: 700; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--seal); background: #FBF3E6; color: var(--seal-deep); cursor: pointer; }
+.my-save-btn.on { background: var(--seal); color: #fff; }
+.my-save a { font-size: 13.5px; color: var(--muted); }
+.my-addlink { display: inline-block; margin: 6px 0 4px; padding: 8px 12px; border: 1px dashed var(--underline); border-radius: 9px; font-size: 13.5px; font-weight: 700; color: var(--seal-deep); text-decoration: none; }
+.my-form { display: grid; gap: 10px; }
+.my-form input[name=n] { font: inherit; font-size: 16px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--ink); }
+.my-form button[type=submit] { background: var(--ink); color: #fff; font-weight: 700; border: 0; }
+.my-seg { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; background: var(--paper-deep); border-radius: 10px; }
+.my-seg input { position: absolute; opacity: 0; pointer-events: none; }
+.my-seg span { display: flex; justify-content: center; align-items: center; min-height: 38px; border-radius: 8px; font-size: 15px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.my-seg input:checked + span { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.my-leap { font-size: 14px; color: var(--ink-body); }
+.grid a.wide { grid-column: 1 / -1; }

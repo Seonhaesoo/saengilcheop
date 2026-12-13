@@ -223,13 +223,14 @@ ${_mid ?? o.body}
 ${_dyn}
 <footer class="foot2">
   <p class="flabel">찾아보기</p>
-  <nav class="fgrid" aria-label="찾아보기"><a href="/age/">만 나이</a><a href="/school/">학년</a><a href="/cal/${today.y}/">달력</a><a href="/ddi/">띠</a><a href="/zodiac/">별자리</a><a href="/md/">월일별 생일</a></nav>
+  <nav class="fgrid" aria-label="찾아보기"><a href="/age/">만 나이</a><a href="/school/">학년</a><a href="/cal/${today.y}/">달력</a><a href="/ddi/">띠</a><a href="/zodiac/">별자리</a><a href="/md/">월일별 생일</a><a href="/my/">생일 모음</a></nav>
   <div class="frow2"><nav><a href="/about/">소개</a><a href="/terms/">이용약관</a><a href="/privacy/">개인정보</a></nav><span>© 생일첩 · <a href="${SAJU}/">사주첩</a> · <a href="https://dream.sajucheop.com/">꿈해몽</a> · <a href="${TAROT}/">타로</a> · <a href="https://bodyzip.com/">바디집</a> 자매 사이트</span></div>
   <p class="fnote">${o.footNote || '나이·기념일은 계산 결과이며, 띠·별자리·사주 풀이는 전통 명리학과 점성술 이론을 바탕으로 한 참고용 콘텐츠입니다.'}</p>
 </footer>
 </div>
 ${o.extraBody || ''}
 <script src="/js/live.js" defer></script>
+<script src="/js/my.js" defer></script>
 ${_dyn ? '<script src="/js/cp-stick.js" data-sub="saengilcheop" defer></script>' : ''}
 </body>
 </html>
@@ -658,6 +659,7 @@ function homePage() {
   <div class="row"><select name="y" data-min="${Y0}" data-max="${Y1}" aria-label="년"></select><select name="m" aria-label="월"></select><select name="d" aria-label="일"></select></div>
   <button type="submit">내 생일 페이지 열기</button>
 </form>
+<div id="my-home" class="my-home" hidden></div>
 <p class="note">${Y0}년 1월 1일 ~ ${fmt(today.y, today.m, today.d)} 출생까지. 생년월일은 서버로 전송되지 않으며 주소만 이동합니다. 오늘 태어난 아기는 <a href="${dayUrl(today.y, today.m, today.d)}">${fmt(today.y, today.m, today.d)}생</a>, 오늘이 생일인 사람은 <a href="${todayMd}">${today.m}월 ${today.d}일생</a>.</p>
 <section>
 <h2>계산기와 달력</h2>
@@ -676,6 +678,7 @@ ${[today.y, today.y + 1].filter((y) => ALMANAC[y]).map((y) => `<p class="note"><
 <a href="/suneung/"><b>수능 D-day</b><small>시험일까지 남은 날</small></a>
 <a href="/couple/"><b>연애 기념일</b><small>100일·1주년·1000일</small></a>
 <a href="/wedding/"><b>결혼기념일</b><small>몇 주년, 다음 기념일</small></a>
+<a class="wide" href="/my/"><b>가족·친구 생일 모음</b><small>음력 생일도 올해 양력 날짜로 · 다가오는 순서대로</small></a>
 </div>
 </section>
 <section>
@@ -767,8 +770,36 @@ function sitemaps() {
 }
 function copyStatic() {
   fs.cpSync(SRC, OUT, { recursive: true });
+  fs.copyFileSync(path.join(ROOT_DIR, 'engine', 'vendor-korean-lunar.js'), path.join(OUT, 'js', 'lunar.js'));   /* 생일 모음(js/my.js)이 음력 생일을 올해 양력으로 바꿀 때만 불러 쓴다 */
   fs.writeFileSync(path.join(OUT, 'CNAME'), SITE.replace(/^https?:\/\//, '') + '\n');  // 스킴은 절대 넣지 않는다 — http 임시 전환 때 'http://...' 가 CNAME 에 들어가 인증서 발급이 멈췄던 원인
   fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
+}
+
+/* ---------- 생일 모음 /my/ (2026-12-13) — 가족·친구 생일과 저장한 디데이. 모두 이 기기 localStorage(saengil.my.v1)에만,
+ * 화면은 js/my.js 가 그린다. 사람마다 내용이 달라 검색 제외(noindex)·사이트맵 제외 ---------- */
+function myPage() {
+  const body = `
+<p class="hero-over">생일 모음 · 이 기기에만 저장</p>
+<h1 class="hero-h1">가족·친구 생일 모음</h1>
+<p class="lead">부모님·가족·친구 생일을 넣어 두면 다가오는 순서대로 보여 드려요. <strong>음력 생일은 올해 양력 날짜로</strong> 바꿔서 알려 드려요. 넣은 내용은 이 기기(브라우저)에만 남고 어디로도 보내지 않아요.</p>
+<section id="my-dd-sec" hidden><h2>저장한 디데이</h2><ul id="my-dd" class="my-list"></ul></section>
+<section><h2>다가오는 생일</h2><ul id="my-bd" class="my-list"></ul><p id="my-bd-empty" class="note" hidden>아직 넣은 생일이 없어요. 아래에서 첫 생일을 넣어 보세요.</p></section>
+<section>
+<h2>생일 넣기</h2>
+<form class="form my-form" id="my-add" novalidate>
+  <input name="n" maxlength="12" placeholder="이름 (예: 엄마, 지민)" aria-label="이름" required>
+  <div class="my-seg" role="radiogroup" aria-label="달력"><label><input type="radio" name="c" value="s" checked><span>양력</span></label><label><input type="radio" name="c" value="l"><span>음력</span></label></div>
+  <div class="row"><select name="m" aria-label="월"></select><select name="d" aria-label="일"></select><select name="y" aria-label="태어난 해(선택)"></select></div>
+  <label class="my-leap" hidden><input type="checkbox" name="lp"> 윤달</label>
+  <button type="submit">생일 넣기</button>
+</form>
+<p class="note">태어난 해는 몰라도 돼요. 넣으면 몇 번째 생일인지도 알려 드려요. 음력 생일은 한국천문연구원 음양력 자료로 바꿉니다.</p>
+</section>
+`;
+  const html = shell({ url: '/my/', title: '가족·친구 생일 모음 — 음력 생일 올해 날짜 | 생일첩', desc: '가족·친구 생일을 넣어 두면 다가오는 순서대로, 음력 생일은 올해 양력 날짜로 보여 줍니다. 이 기기에만 저장됩니다.', body, noDyn: true })
+    .replace('<meta name="robots" content="max-image-preview:large">', '<meta name="robots" content="noindex, follow">');
+  fs.mkdirSync(path.join(OUT, 'my'), { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'my', 'index.html'), html);
 }
 
 /* ---------- 실행 ---------- */
@@ -806,6 +837,7 @@ buildHubs(ctx);
 buildSchool(ctx);
 buildCalc(ctx);
 staticPages();
+myPage();
 sitemaps();
 console.log(`생일첩 빌드 완료: ${Y0}~${Y1}, 날짜 ${count}장 + 기타 ${urls.pages.length}장, ${((Date.now() - t0) / 1000).toFixed(1)}s${FULL ? '' : ' (부분 빌드)'}`);
 
