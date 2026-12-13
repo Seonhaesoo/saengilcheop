@@ -222,3 +222,16 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 .my-seg input:checked + span { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 .my-leap { font-size: 14px; color: var(--ink-body); }
 .grid a.wide { grid-column: 1 / -1; }
+
+/* 2026-12-13 홈 화면 바로가기 안내(js/a2hs.js) — 본문 안 작은 칸 */
+.a2hs { display: flex; align-items: flex-start; gap: 12px; margin: 14px 0; padding: 14px; background: #FFFDF8; border: 1px solid #E5DDCF; border-radius: 14px; box-shadow: 0 2px 10px rgba(26, 22, 18, .05); }
+.a2-ic { flex: none; width: 44px; height: 44px; border-radius: 11px; }
+.a2-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; line-height: 1.55; color: #5C5348; }
+.a2-t > b { font-size: 15px; color: #1A1612; }
+.a2-how { margin-top: 4px; padding: 8px 10px; background: #F3EDE2; border-radius: 9px; color: #2B2520; }
+.a2-how b { color: #1A1612; }
+.a2-b { flex: none; display: flex; flex-direction: column; gap: 6px; }
+.a2-add, .a2-done { font: inherit; font-size: 13.5px; font-weight: 700; padding: 9px 12px; border: 0; border-radius: 999px; background: #B23A2E; color: #FFFFFF; cursor: pointer; white-space: nowrap; }
+.a2-x { font: inherit; font-size: 13px; padding: 6px 8px; border: 0; background: none; color: #8C8273; cursor: pointer; }
+.a2-thanks { margin: 0; font-size: 14px; color: #1F6B45; }
+@media (min-width: 900px) { .a2hs { display: none; } }

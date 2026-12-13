@@ -196,6 +196,9 @@ ${GA}
 <link rel="canonical" href="${SITE}${o.url}">
 <meta name="naver-site-verification" content="d694fc750bd35dbccec97db01433f485281201a5">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#F6F1E8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <meta name="google-site-verification" content="50EAycnUsMXh9QFJPnt6HyF9vFgtOHGu0A8HO0EOp_U">
@@ -231,6 +234,7 @@ ${_dyn}
 ${o.extraBody || ''}
 <script src="/js/live.js" defer></script>
 <script src="/js/my.js" defer></script>
+<script src="/js/a2hs.js" data-a2hs data-name="생일첩" data-body="나이·학년·디데이, 가족 생일까지 한 번에 열어 보세요." data-after="#my-home,#bform,h1 + p,h1" data-need="saengil.my.v1" data-key="saengil.a2hs.v1" defer></script>
 ${_dyn ? '<script src="/js/cp-stick.js" data-sub="saengilcheop" defer></script>' : ''}
 </body>
 </html>

@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "생일첩 — 생년월일 사전",
+  "short_name": "생일첩",
+  "description": "만 나이·학년·띠·음력 생일, 디데이와 가족 생일 모음까지.",
+  "lang": "ko",
+  "start_url": "/?utm_source=pwa&utm_medium=homescreen",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F1E8",
+  "theme_color": "#F6F1E8",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "가족·친구 생일 모음", "url": "/my/?utm_source=pwa&utm_medium=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
