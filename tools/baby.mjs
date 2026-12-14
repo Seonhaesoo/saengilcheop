@@ -12,9 +12,9 @@ export function buildBaby(c) {
   const app = (name, url) => ({ '@context': 'https://schema.org', '@type': 'WebApplication', name, url: SITE + url, applicationCategory: 'UtilityApplication', operatingSystem: 'Web', inLanguage: 'ko', offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' } });
   const faqHtml = (faq) => `<section>\n<h2>자주 묻는 질문</h2>\n${faq.map(([q, a]) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}\n</section>`;
   const dW = (o) => `${fmt(o.y, o.m, o.d)} (${WD[weekday(o.y, o.m, o.d)].slice(0, 1)})`;
-  const page = ({ url, name, title, desc, body, faq }) => {
+  const page = ({ url, name, title, desc, body, faq, nshop }) => {
     lastmod[url] = BABY_DATE;
-    write(url, shell({ url, title, desc, body: body + faqHtml(faq), extraBody: '<script src="/js/baby.js" defer></script>', jsonld: [crumbs([{ name: '생일첩', url: '/' }, { name, url }]), app(name, url), faqLd(faq)] }));
+    write(url, shell({ url, title, desc, nshop, body: body + faqHtml(faq), extraBody: '<script src="/js/baby.js" defer></script>', jsonld: [crumbs([{ name: '생일첩', url: '/' }, { name, url }]), app(name, url), faqLd(faq)] }));
   };
 
   /* ---------- 임신 주수·출산 예정일 ---------- */
@@ -71,7 +71,7 @@ ${months.map(([m, w]) => `<tr><td><b>${m}개월</b></td><td>${w}</td><td>${m <= 
 <p class="callout">이 계산은 참고용입니다. 정확한 주수와 예정일은 병원 초음파 검사로 정해지니, 진료 때 받은 날짜를 우선하세요.</p>
 <p class="note">함께 보기: <a href="${SAJU}/jungguk-dallyeok/">중국 달력으로 보는 아들·딸</a> · <a href="${DREAM}/taemong/">태몽 해몽</a> · <a href="/dday/">100일·디데이 계산</a> · <a href="/ddi/">12띠</a></p>
 </section>`;
-    page({ url, name: '임신 주수 계산기', title, desc, body, faq });
+    page({ url, name: '임신 주수 계산기', title, desc, body, faq, nshop: '출산' });
   }
 
   /* ---------- 환갑·칠순·팔순 축하 카드 ---------- */
@@ -115,6 +115,6 @@ ${K.map(([, n, add, s]) => `<tr><td><b>${n}</b><small class="note"> ${s}</small>
 <ul id="card-ex" class="card-ex">${ex.map((t) => `<li><button type="button">${t}</button></li>`).join('')}</ul>
 <p class="note">위 문구를 눌러도 한마디 칸에 들어가요. 40자까지 쓸 수 있어요.</p>
 </section>`;
-    page({ url, name: '환갑·칠순·팔순 축하 카드', title, desc, body, faq });
+    page({ url, name: '환갑·칠순·팔순 축하 카드', title, desc, body, faq, nshop: '선물' });
   }
 }

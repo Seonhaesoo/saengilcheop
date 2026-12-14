@@ -224,6 +224,7 @@ ${ld}
   <nav class="nav"><a href="/age/">만나이</a><a href="/school/">학년</a><a href="/cal/${today.y}/">달력</a><a href="/ddi/">띠</a><a href="/zodiac/">별자리</a></nav>
 </header>
 ${_mid ?? o.body}
+${_dyn ? `<div data-nshop="${o.nshop || ''}" hidden></div>` : ''}
 ${_dyn}
 <footer class="foot2">
   <p class="flabel">찾아보기</p>
@@ -236,7 +237,7 @@ ${o.extraBody || ''}
 <script src="/js/live.js" defer></script>
 <script src="/js/my.js" defer></script>
 <script src="/js/a2hs.js" data-a2hs data-name="생일첩" data-body="나이·학년·디데이, 가족 생일까지 한 번에 열어 보세요." data-after="#my-home,#bform,h1 + p,h1" data-need="saengil.my.v1" data-key="saengil.a2hs.v1" defer></script>
-${_dyn ? '<script src="/js/cp-stick.js" data-sub="saengilcheop" defer></script>' : ''}
+${_dyn ? '<script src="/js/cp-stick.js" data-sub="saengilcheop" defer></script><script src="https://sajucheop.com/js/nshop.js" defer></script>' : ''}
 </body>
 </html>
 `;
