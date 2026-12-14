@@ -253,3 +253,26 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 .saju-go a { display: flex; flex-direction: column; gap: 2px; padding: 14px 44px 14px 16px; position: relative; border-radius: 14px; background: #2A2420; color: #F3EDE0; text-decoration: none; font-weight: 700; font-size: 16px; }
 .saju-go a small { font-weight: 400; font-size: 12.5px; color: #CFC4B2; }
 .saju-go a::after { content: '→'; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #E0B04A; font-size: 18px; }
+
+/* 2026-12-14 글 줄이기 — 임신 10개월 칸, 계산식 상자, 잔치 카드 */
+.grid.g5 { grid-template-columns: repeat(5, 1fr); }
+.stage-bar { display: flex; border-radius: 10px; overflow: hidden; margin: 8px 0 6px; font-size: 13px; font-weight: 700; text-align: center; }
+.stage-bar span { flex: 3; padding: 7px 4px; } .stage-bar span.s2 { flex: 4; } .stage-bar span.s3 { flex: 3; }
+.stage-bar small { display: block; font-weight: 400; font-size: 11.5px; opacity: .85; }
+.s1 { background: #FCE9E3; color: #8E3A2A; } .s2 { background: #FBF0D9; color: #7A5A14; } .s3 { background: #E4F1E8; color: #2C6A45; }
+.grid.pm div { padding: 8px 4px; border-radius: 9px; text-align: center; line-height: 1.3; }
+.grid.pm b { display: block; font-size: 14px; } .grid.pm small { font-size: 11px; opacity: .8; }
+.formula { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 14px 8px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; text-align: center; font-size: 13px; line-height: 1.35; }
+.formula span { padding: 8px 10px; border-radius: 10px; background: #F4EEE3; font-weight: 700; }
+.formula span.hl { background: var(--seal); color: #fff; }
+.formula i { font-style: normal; font-weight: 700; color: var(--muted); }
+.jan { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.jan-c { padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.jan-h { margin: 0 0 8px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 6px; }
+.jan-h span { font-size: 18px; } .jan-h b { font-family: var(--serif); font-size: 18px; } .jan-h small { width: 100%; font-size: 11.5px; color: var(--muted); }
+.jan-c a { display: flex; flex-wrap: wrap; align-items: center; padding: 7px 0; border-top: 1px dashed var(--line); text-decoration: none; color: var(--ink); }
+.jan-c a em { flex-basis: 100%; font-style: normal; font-size: 11px; color: var(--muted); }
+.jan-c a span { flex: 1; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.jan-c a span small { font-size: 12.5px; font-weight: 400; color: var(--ink-body); }
+.jan-c a i { font-style: normal; font-size: 20px; line-height: 1; color: var(--seal); }
+@media (max-width: 360px) { .jan { grid-template-columns: 1fr; } .grid.g5 { grid-template-columns: repeat(5, 1fr); gap: 4px; } }
