@@ -207,3 +207,9 @@
     ev('my_page_view');
   }
 })();
+
+/* 생일 페이지 '이 생일로 오늘 운세 보기'(사주첩) 누름 */
+document.addEventListener('click', function (e) {
+  var a = e.target && e.target.closest && e.target.closest('[data-sg]');
+  if (a) { try { if (window.gtag) gtag('event', 'saju_bridge', { from: 'saengil_day' }); } catch (x) {} }
+});

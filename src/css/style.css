@@ -247,3 +247,9 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 .card-ex { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; }
 .card-ex button { width: 100%; text-align: left; font: inherit; font-size: 14px; padding: 9px 12px; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--card); color: var(--ink); cursor: pointer; }
 #card-form .frow-label input[type=text] { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--ink); }
+
+/* 생일 페이지 → 사주첩 오늘 운세 (data-sg, my.js 가 saju_bridge 이벤트) */
+.saju-go { margin: 14px 0; }
+.saju-go a { display: flex; flex-direction: column; gap: 2px; padding: 14px 44px 14px 16px; position: relative; border-radius: 14px; background: #2A2420; color: #F3EDE0; text-decoration: none; font-weight: 700; font-size: 16px; }
+.saju-go a small { font-weight: 400; font-size: 12.5px; color: #CFC4B2; }
+.saju-go a::after { content: '→'; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #E0B04A; font-size: 18px; }
