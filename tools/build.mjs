@@ -27,7 +27,7 @@ const KEEP = JSON.parse(fs.readFileSync(new URL('../data/index-keep.json', impor
 const KEEP_DAYS = new Set(KEEP.days), KEEP_MONTHS = new Set(KEEP.months);
 
 const { M, I, C, Lunar } = loadEngine();
-const SITE = 'http://saengil.sajucheop.com';
+const SITE = 'https://saengil.sajucheop.com';
 const SAJU = 'https://sajucheop.com';
 const OUT = path.join(ROOT_DIR, 'dist');
 const SRC = path.join(ROOT_DIR, 'src');
