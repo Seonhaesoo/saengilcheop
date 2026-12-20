@@ -1,0 +1,80 @@
+/* 생일첩 '휴대폰 달력에 넣기' (2026-12-20) — 날짜 페이지의 생일·음력 생일·다가오는 기념일을 달력 파일(.ics)이나 구글 캘린더로.
+ * 파일은 이 기기에서 만들어 바로 내려받는다. 서버로 아무것도 보내지 않는다.
+ * 음력 생일은 js/lunar.js(한국천문연구원 자료)로 앞으로 10년의 양력 날짜를 구한다. 윤달생은 평달 날짜로. */
+(function () {
+  'use strict';
+  var box = document.querySelector('.cal-add');
+  if (!box) return;
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function ev(n, p) { try { if (window.gtag) window.gtag('event', n, p || {}); } catch (e) { /* 무시 */ } }
+  var b = box.getAttribute('data-b').split('-').map(Number);   /* [y, m, d] */
+  var lun = (box.getAttribute('data-lun') || '').split('-').map(Number);
+  var now = new Date(), TY = now.getFullYear(), T = Date.UTC(TY, now.getMonth(), now.getDate());
+  var miles = (box.getAttribute('data-mile') || '').split(';').filter(Boolean).map(function (s) {
+    var p = s.split('|'), q = p[1].split('-').map(Number); return { name: p[0], y: q[0], m: q[1], d: q[2] };
+  }).filter(function (x) { return Date.UTC(x.y, x.m - 1, x.d) >= T; }).sort(function (p, q) { return Date.UTC(p.y, p.m - 1, p.d) - Date.UTC(q.y, q.m - 1, q.d); });
+  var mileBox = box.querySelector('[name=mile]');
+  if (!miles.length) mileBox.closest('label').hidden = true;
+  else box.querySelector('.cal-mile-n').textContent = miles.length + '개 (' + miles.slice(0, 3).map(function (x) { return x.name.replace(/ \(.*/, ''); }).join('·') + (miles.length > 3 ? '…' : '') + ')';
+
+  function ymd(y, m, d) { return '' + y + pad(m) + pad(d); }
+  function next(y, m, d) { var t = new Date(Date.UTC(y, m - 1, d + 1)); return ymd(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()); }
+  function txt(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
+  function who() { var w = box.querySelector('[name=who]').value.trim().slice(0, 20); return w; }
+  function label(kind) { var w = who(); return (w ? w + ' ' : '') + kind; }
+  var BORN = b[0] + '년 ' + b[1] + '월 ' + b[2] + '일생';
+  var PAGE = location.origin + location.pathname;
+
+  function lunarDates(cb) {
+    if (!lun[0]) { cb([]); return; }
+    var go = function () {
+      var L = window.KoreanLunarCalendar, out = [];
+      if (!L) { cb(out); return; }
+      var c = new L();
+      for (var Y = TY; Y <= TY + 10 && out.length < 10; Y++) {
+        for (var dd = lun[1]; dd >= Math.min(lun[1], 29); dd--) {
+          if (c.setLunarDate(Y, lun[0], dd, false)) { var s = c.getSolarCalendar(); if (Date.UTC(s.year, s.month - 1, s.day) >= T) out.push([s.year, s.month, s.day]); break; }
+        }
+      }
+      cb(out);
+    };
+    if (window.KoreanLunarCalendar) { go(); return; }
+    var sc = document.createElement('script'); sc.src = '/js/lunar.js'; sc.onload = go; sc.onerror = function () { cb([]); };
+    document.head.appendChild(sc);
+  }
+
+  function vevent(lines, sum, y, m, d, rrule) {
+    lines.push('BEGIN:VEVENT', 'UID:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '@saengil.sajucheop.com',
+      'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''),
+      'DTSTART;VALUE=DATE:' + ymd(y, m, d), 'DTEND;VALUE=DATE:' + next(y, m, d));
+    if (rrule) lines.push('RRULE:' + rrule);
+    lines.push('SUMMARY:' + txt(sum), 'DESCRIPTION:' + txt(BORN + ' · 생일첩 ' + PAGE), 'TRANSP:TRANSPARENT',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + txt(sum), 'TRIGGER:-PT15H', 'END:VALARM', 'END:VEVENT');
+  }
+
+  var btn = box.querySelector('.cal-ics'), msg = box.querySelector('.cal-msg');
+  btn.addEventListener('click', function () {
+    var wantS = box.querySelector('[name=solar]').checked, wantL = box.querySelector('[name=lunar]') && box.querySelector('[name=lunar]').checked, wantM = mileBox.checked && miles.length;
+    if (!wantS && !wantL && !wantM) { msg.textContent = '넣을 것을 하나 이상 골라 주세요.'; return; }
+    lunarDates(function (ld) {
+      var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//saengil.sajucheop.com//birthday//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'], n = 0;
+      if (wantS) { vevent(L, label('생일'), b[0], b[1], b[2], b[1] === 2 && b[2] === 29 ? 'FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1' : 'FREQ=YEARLY'); n++; }
+      if (wantL) ld.forEach(function (x) { vevent(L, label('음력 생일'), x[0], x[1], x[2]); n++; });
+      if (wantM) miles.forEach(function (x) { vevent(L, label(x.name), x.y, x.m, x.d); n++; });
+      L.push('END:VCALENDAR');
+      var blob = new Blob([L.join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'birthday-' + ymd(b[0], b[1], b[2]) + '.ics';
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      msg.textContent = '일정 ' + n + '개를 담은 파일을 받았어요. 파일을 열면 달력에 추가돼요.';
+      ev('cal_add', { kind: 'ics', n: n, lunar: wantL ? 1 : 0, mile: wantM ? 1 : 0 });
+    });
+  });
+  box.querySelector('.cal-g').addEventListener('click', function (e) {
+    var t = b[1] === 2 && b[2] === 29 ? [b[0], 2, 28] : b;
+    this.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(label('생일')) +
+      '&dates=' + ymd(t[0], t[1], t[2]) + '/' + next(t[0], t[1], t[2]) + '&recur=' + encodeURIComponent('RRULE:FREQ=YEARLY') +
+      '&details=' + encodeURIComponent(BORN + ' · ' + PAGE);
+    ev('cal_add', { kind: 'gcal', n: 1 });
+  });
+  box.hidden = false;
+})();
