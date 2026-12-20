@@ -206,6 +206,7 @@ ${legalRows}
 <p class="note">현행 법령 기준입니다. 만 나이는 생일이 지나야 하고, 연나이는 그 해 1월 1일부터 적용됩니다. 과거에는 성년이 만 20세(2013년 6월까지), 선거권이 만 20세(2005년까지)·만 19세(2019년까지)였으므로 이미 지난 연도는 당시 기준과 다를 수 있습니다. 청소년 관람불가 영화는 만 18세 이상이라도 고등학교 재학생은 볼 수 없습니다. 실제 적용은 해당 기관의 안내를 확인하세요.</p>
 </section>
 ${earlySection}
+${y === F - 7 || y === F - 6 ? `<p class="note"><a href="/school/entry/"><b>${F}년 초등학교 입학 안내 — 취학통지서·입학 연기·조기입학</b></a></p>` : ''}
 ${y === F - 7 ? entryBox(F) : ''}
 <section>
 <h2>다른 출생연도</h2>
@@ -267,6 +268,7 @@ ${gradeRows}
 </tbody></table></div>
 <p class="note">${F}학년도는 ${F}년 3월 ~ ${F + 1}년 2월, ${O}학년도는 ${O}년 3월 ~ ${O + 1}년 2월입니다. 만 나이와 대학 입학은 ${F}학년도 출생연도 기준이고, 만 나이는 생일 전이면 앞의 숫자, 생일이 지났으면 뒤의 숫자입니다. 출생연도를 누르면 그 해 태어난 사람의 입학·졸업 연도표와 법적 나이가 나옵니다.</p>
 </section>
+<p class="note"><a href="/school/entry/"><b>${F}년 초등학교 입학 안내 — 취학통지서·예비소집·입학 연기</b></a></p>
 ${entryBox(F)}
 <section>
 <h2>학년 계산 기준</h2>
@@ -298,8 +300,75 @@ ${decades.join('')}
     write(url, shell({ url, title, desc, body, extraBody: '<script src="/js/tools.js" defer></script>', jsonld: [crumbs([{ name: '생일첩', url: '/' }, { name: '학년 계산기', url }]), { '@context': 'https://schema.org', '@type': 'WebApplication', name: '학년 계산기', url: c.SITE + url, applicationCategory: 'UtilityApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0' } }] }));
   }
 
+  /* ---------- 초등학교 입학 안내 /school/entry/ (2026-12-20) ----------
+   * 학년 계산기 방문자 상당수가 다음 해 입학할 아이의 부모라, 취학통지서·입학 연기·조기입학·예비소집을 공식 기준으로 한곳에.
+   * 법 조항(초·중등교육법 제13조, 시행령 제15~17조)은 해마다 같고, 정부24 발급 기간·예비소집 기간은 해마다 공지가 나와 F별로 둔다 */
+  const ENTRY_NOTICE = {
+    2027: { online: '2026년 12월 3일 ~ 12월 20일', mail: '2026년 12월 10일 ~ 12월 20일', pre: '2026년 12월 ~ 2027년 1월', src: [['정부24: 취학통지서 온라인 신청 발급', 'https://www.gov.kr/portal/service/serviceInfo/134200005008'], ['교육부 카드뉴스(2026.11.12.)', 'https://www.korea.kr/news/policyNewsView.do?newsId=148975545']] }
+  };
+  function entryPage() {
+    const url = '/school/entry/', by = F - 7, N = ENTRY_NOTICE[F];
+    const title = `${F}년 초등학교 입학 — ${by}년생 취학통지서·입학 연기·조기입학 정리`;
+    const desc = `${F}년 3월 초등학교 입학 대상은 ${by}년생입니다. 취학통지서 받는 법(정부24), 입학 연기·조기입학 신청 기간과 장소, 예비소집을 법령과 교육부 안내 기준으로 정리했습니다.`;
+    const law = [['초·중등교육법 제13조', 'https://www.law.go.kr/' + encodeURI('법령/초·중등교육법')], ['초·중등교육법 시행령 제15~17조', 'https://www.law.go.kr/' + encodeURI('법령/초·중등교육법시행령')]];
+    const src = law.concat(N ? N.src : []).map(([t, u]) => `<a href="${u}" rel="nofollow noopener" target="_blank">${t}</a>`).join(', ');
+    const body = `
+<div class="overline">생일첩 · 학년 계산</div>
+<h1>${F}년 초등학교 입학 안내</h1>
+<p class="lead"><strong>${by}년 1월 1일 ~ 12월 31일에 태어난 아이</strong>가 ${F}년 3월에 초등학교에 들어갑니다. 취학통지서, 예비소집, 입학 연기·조기입학을 차례로 정리했습니다.</p>
+<section>
+<h2>한눈에 보기</h2>
+<div class="tw"><table><thead><tr><th>항목</th><th>${F}학년도</th></tr></thead><tbody>
+<tr><td>입학 대상</td><td><b>${by}년생</b> (6세가 된 해의 다음 해 3월 1일)</td></tr>
+<tr><td>취학통지</td><td>${F - 1}년 12월 20일까지 주소지 읍·면·동에서${N ? `<br><span class="note">정부24 온라인 ${N.online} · 우편·직접 전달 ${N.mail}</span>` : ''}</td></tr>
+<tr><td>예비소집</td><td>${N ? `${N.pre}, 학교마다 날짜가 다름` : '학교마다 날짜가 다름'}. 아이와 함께 참석</td></tr>
+<tr><td>입학 연기</td><td>${by}년생, ${F - 1}년 10월 1일 ~ 12월 31일 주소지 행정복지센터</td></tr>
+<tr><td>조기입학</td><td>${by + 1}년생, ${F - 1}년 10월 1일 ~ 12월 31일 주소지 행정복지센터</td></tr>
+</tbody></table></div>
+</section>
+<section>
+<h2>취학통지서 받기</h2>
+<p>읍·면·동장이 입학할 학교와 입학 날짜를 적은 취학통지서를 <strong>입학 전해 12월 20일까지</strong> 보호자에게 보냅니다. 우편이나 통장을 통해 집으로 받거나, 정부24에서 직접 출력할 수 있습니다.</p>
+<ul>
+<li>정부24 「취학통지서 온라인 신청 발급」은 아이와 주민등록 주소가 같은 부모만 쓸 수 있습니다. 부모가 아닌 세대주는 대상이 아닙니다.</li>
+<li>출력은 프린터가 연결된 PC에서만 됩니다. 모바일 앱으로는 안 됩니다.</li>
+<li>통지서를 받지 못했다면 주소지 행정복지센터에 문의하세요.</li>
+</ul>
+</section>
+<section>
+<h2>예비소집</h2>
+<p>입학할 학교가 입학 전에 보호자와 아이를 미리 부르는 자리입니다. ${N ? `${F}학년도는 교육부 안내에 따라 <strong>${N.pre}</strong> 사이에 학교별로 열립니다.` : '날짜는 학교마다 다릅니다.'} 정확한 날짜와 시간은 취학통지서나 학교 안내에서 확인하세요.</p>
+<p>보호자는 아이와 함께 가야 합니다. 예비소집에 오지 않은 아이는 학교와 지자체가 소재와 안전을 확인합니다. 갈 수 없는 사정이 있으면 미리 학교에 연락하세요.</p>
+</section>
+${entryBox(F)}
+<section>
+<h2>입학 연기</h2>
+<p>법에 따라 <strong>7세가 된 해의 다음 해</strong>에 입학시킬 수도 있습니다. ${by}년생이라면 ${F + 1}년 3월 입학이 됩니다.</p>
+<p>신청은 <strong>${F - 1}년 10월 1일부터 12월 31일까지</strong> 주소지 행정복지센터(주민센터)에 입학연기신청서를 내면 됩니다. 아이와 함께 방문하는 것이 원칙입니다.</p>
+</section>
+<section>
+<h2>조기입학</h2>
+<p><strong>5세가 된 해의 다음 해</strong>에 입학시킬 수도 있습니다. ${F}년 3월 조기입학이라면 ${by + 1}년생이고, ${F - 1}년 10월 1일부터 12월 31일까지 주소지 행정복지센터에 조기입학신청서를 냅니다.</p>
+</section>
+<section>
+<h2>자주 묻는 질문</h2>
+<h3>${by}년 12월생도 ${F}년에 입학하나요?</h3>
+<p>네. 같은 해 1월생부터 12월생까지 모두 ${F}년 3월에 함께 입학합니다. 1~2월생이 한 해 먼저 들어가던 '빠른 년생'은 2003년생부터 없어졌습니다.</p>
+<h3>입학 날짜는 언제인가요?</h3>
+<p>법에 정한 입학 시기는 3월 1일이고, 실제 입학식 날짜는 교육장이 정해 취학통지서에 적어 보냅니다.</p>
+<h3>이사하면 취학통지서는 어떻게 되나요?</h3>
+<p>취학통지는 주민등록 주소지 기준입니다. 통지서를 받은 뒤 이사했다면 새 주소지 행정복지센터에 문의하세요.</p>
+</section>
+<p class="src note">확인한 날: 2026년 12월. 출처: ${src}. 학교별 예비소집 날짜는 학교 안내를 따르세요.</p>
+<p class="note"><a href="/school/">학년 계산기</a> · <a href="${schoolUrl(by)}">${by}년생 학년·입학 연도</a> · <a href="/age/">만 나이 계산기</a></p>
+`;
+    c.lastmod[url] = '2026-12-20';
+    write(url, shell({ url, title, desc, body, jsonld: [crumbs([{ name: '생일첩', url: '/' }, { name: '학년 계산기', url: '/school/' }, { name: `${F}년 초등학교 입학`, url }])] }));
+  }
+
   /* ---------- 실행 ---------- */
   for (let y = SCHOOL_Y0; y <= Y1s; y++) yearSchoolPage(y);
   indexPage();
+  entryPage();
   return { SCHOOL_Y0, SCHOOL_Y1: Y1s, sy, F, O };
 }
