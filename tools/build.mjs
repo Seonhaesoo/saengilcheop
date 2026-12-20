@@ -374,7 +374,7 @@ ${jeolNote}
 <p>${UN_LINE[ilju.un]}</p>
 <p>${SPOUSE_LINE[M.branchSipseong(x.dayP.stem, x.dayP.branch)]}</p>
 <p class="callout">일주는 태어난 날의 간지로 정해져 시각과 상관없이 같지만, 시주(태어난 시간)와 대운·오행 균형까지 보려면 정확한 출생 시각이 필요합니다. <a href="${SAJU}/ilju/${ilju.slug}/">${ilju.kor}일주 풀이 전문</a> · <a href="${SAJU}/2027/ilju/${ilju.slug}/"><b>${ilju.kor}일주 2027년 운세</b></a> · <a href="${SAJU}/">사주첩에서 내 사주 보기</a></p>
-<p class="saju-go"><a href="${SAJU}/#go=today&amp;b=${y}${pad(m)}${pad(d)}&amp;c=s&amp;from=saengil" data-sg>이 생일로 오늘 운세 보기 <small>사주첩 · 점수와 한 줄 풀이</small></a></p>
+<div class="saju-go2"><p class="sg-h">이 생일로 내 사주 풀이 보기 <small>사주첩 · 생일이 채워진 채로 바로 열려요</small></p><div class="sg-btns"><a href="${SAJU}/#go=result&amp;b=${y}${pad(m)}${pad(d)}&amp;c=s&amp;g=F&amp;from=saengil" data-sg="result-F">여성</a><a href="${SAJU}/#go=result&amp;b=${y}${pad(m)}${pad(d)}&amp;c=s&amp;g=M&amp;from=saengil" data-sg="result-M">남성</a></div><p class="sg-sub">태어난 시간은 사주첩에서 더 넣을 수 있어요. · <a href="${SAJU}/#go=today&amp;b=${y}${pad(m)}${pad(d)}&amp;c=s&amp;from=saengil" data-sg="today">오늘 운세만 보기</a></p></div>
 ${chungi.length ? `<p class="note">이 날은 절기 <b>${chungi.join(', ')}</b>입니다.</p>` : ''}
 ${x.lun && x.lun.son ? '<p class="note">음력 ' + x.lun.d + '일, 이사·개업 같은 큰일을 하기 좋다고 여기는 손없는 날에 태어났습니다.</p>' : ''}
 </section>

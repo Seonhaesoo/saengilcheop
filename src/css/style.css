@@ -250,8 +250,15 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 
 /* 생일 페이지 → 사주첩 오늘 운세 (data-sg, my.js 가 saju_bridge 이벤트) */
 .saju-go { margin: 14px 0; }
+.saju-go2 { margin: 16px 0; padding: 16px; border-radius: 14px; background: #2A2420; color: #F3EDE0; }
+.saju-go2 .sg-h { margin: 0 0 12px; color: #F3EDE0; font-weight: 700; font-size: 16px; display: flex; flex-direction: column; gap: 2px; }
+.saju-go2 .sg-h small { font-weight: 400; font-size: 12.5px; }
+.saju-go2 .sg-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.saju-go2 .sg-btns a { display: block; text-align: center; padding: 13px 0; border-radius: 10px; background: #E0B04A; color: #2A2420; font-weight: 700; font-size: 16px; text-decoration: none; }
+.saju-go2 .sg-sub { margin: 10px 0 0; color: #CFC4B2 !important; font-size: 12.5px; }
+.saju-go2 .sg-sub a { color: #F3EDE0; }
 .saju-go a { display: flex; flex-direction: column; gap: 2px; padding: 14px 44px 14px 16px; position: relative; border-radius: 14px; background: #2A2420; color: #F3EDE0; text-decoration: none; font-weight: 700; font-size: 16px; }
-.saju-go a small { font-weight: 400; font-size: 12.5px; color: #CFC4B2; }
+.saju-go a small { font-weight: 400; font-size: 12.5px; }
 .saju-go a::after { content: '→'; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #E0B04A; font-size: 18px; }
 
 /* 2026-12-14 글 줄이기 — 임신 10개월 칸, 계산식 상자, 잔치 카드 */
