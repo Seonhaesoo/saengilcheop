@@ -298,14 +298,14 @@ function dayPage(x) {
   /* 2026-12-20 휴대폰 달력에 넣기 — 매년 생일·음력 생일(앞으로 10년)·다가오는 기념일을 .ics 로 (js/cal.js) */
   const futMile = mile.filter(([, v]) => dn(v.y, v.m, v.d) > dn(today.y, today.m, today.d)).map(([k, v]) => `${k}|${v.y}-${pad(v.m)}-${pad(v.d)}`).join(';');
   const calBox = `<div class="cal-add" data-b="${y}-${m}-${d}" data-lun="${x.lun ? x.lun.m + '-' + x.lun.d : ''}" data-mile="${futMile}" hidden>
-<p class="cal-h">휴대폰 달력에 넣기 <small>잊지 않게 하루 전 아침에 알려 줘요</small></p>
+<p class="cal-h">휴대폰 달력에 넣기 <small>파일로 받으면 하루 전 아침에 알려 줘요</small></p>
 <label><input type="checkbox" name="solar" checked> 매년 생일 <span class="note">양력 ${m}월 ${d}일</span></label>
 ${x.lun ? `<label><input type="checkbox" name="lunar"> 음력 생일 <span class="note">음력 ${x.lun.m}월 ${x.lun.d}일 · 앞으로 10년</span></label>` : ''}
 <label><input type="checkbox" name="mile" checked> 다가오는 기념일 <span class="note cal-mile-n"></span></label>
 <input type="text" name="who" maxlength="20" placeholder="누구 생일인가요? (선택) 예: 엄마" aria-label="누구 생일인지">
 <div class="cal-btns"><button type="button" class="cal-ics">달력 파일 받기</button><a class="cal-g" href="https://calendar.google.com/" target="_blank" rel="noopener">구글 캘린더</a></div>
 <p class="cal-msg note" aria-live="polite"></p>
-<p class="note">아이폰·삼성 캘린더는 받은 파일을 열면 추가돼요. 이 기기에서 바로 만들고 서버로 보내지 않아요.</p>
+<p class="note">아이폰·삼성 캘린더는 받은 파일을 열면 추가돼요. 구글 캘린더 버튼은 양력 생일만 넣어요. 이 기기에서 바로 만들고 서버로 보내지 않아요.</p>
 </div><script src="/js/cal.js" defer></script>`;
   const sameDay = [];
   for (let yy = y - 6; yy <= y + 6; yy++) {

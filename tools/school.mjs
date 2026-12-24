@@ -308,6 +308,7 @@ ${decades.join('')}
   };
   function entryPage() {
     const url = '/school/entry/', by = F - 7, N = ENTRY_NOTICE[F];
+    const past20 = today.y >= F || (today.y === F - 1 && today.m === 12 && today.d > 20), pastYear = today.y >= F;   /* 취학통지 기한(12/20)·입학 연기 신청(12/31)이 지났는지 */
     const title = `${F}년 초등학교 입학 — ${by}년생 취학통지서·입학 연기·조기입학 정리`;
     const desc = `${F}년 3월 초등학교 입학 대상은 ${by}년생입니다. 취학통지서 받는 법(정부24), 입학 연기·조기입학 신청 기간과 장소, 예비소집을 법령과 교육부 안내 기준으로 정리했습니다.`;
     const law = [['초·중등교육법 제13조', 'https://www.law.go.kr/' + encodeURI('법령/초·중등교육법')], ['초·중등교육법 시행령 제15~17조', 'https://www.law.go.kr/' + encodeURI('법령/초·중등교육법시행령')]];
@@ -320,19 +321,19 @@ ${decades.join('')}
 <h2>한눈에 보기</h2>
 <div class="tw"><table><thead><tr><th>항목</th><th>${F}학년도</th></tr></thead><tbody>
 <tr><td>입학 대상</td><td><b>${by}년생</b> (6세가 된 해의 다음 해 3월 1일)</td></tr>
-<tr><td>취학통지</td><td>${F - 1}년 12월 20일까지 주소지 읍·면·동에서${N ? `<br><span class="note">정부24 온라인 ${N.online} · 우편·직접 전달 ${N.mail}</span>` : ''}</td></tr>
+<tr><td>취학통지</td><td>${F - 1}년 12월 20일까지 주소지 읍·면·동에서${N ? `<br><span class="note">${past20 ? '기간 지남 · ' : ''}정부24 온라인 ${N.online} · 우편·직접 전달 ${N.mail}</span>` : ''}</td></tr>
 <tr><td>예비소집</td><td>${N ? `${N.pre}, 학교마다 날짜가 다름` : '학교마다 날짜가 다름'}. 아이와 함께 참석</td></tr>
-<tr><td>입학 연기</td><td>${by}년생, ${F - 1}년 10월 1일 ~ 12월 31일 주소지 행정복지센터</td></tr>
-<tr><td>조기입학</td><td>${by + 1}년생, ${F - 1}년 10월 1일 ~ 12월 31일 주소지 행정복지센터</td></tr>
+<tr><td>입학 연기</td><td>${by}년생, ${F - 1}년 10월 1일 ~ 12월 31일 주소지 행정복지센터${pastYear ? ' <span class="note">(기간 지남)</span>' : ''}</td></tr>
+<tr><td>조기입학</td><td>${by + 1}년생, ${F - 1}년 10월 1일 ~ 12월 31일 주소지 행정복지센터${pastYear ? ' <span class="note">(기간 지남)</span>' : ''}</td></tr>
 </tbody></table></div>
 </section>
 <section>
 <h2>취학통지서 받기</h2>
-<p>읍·면·동장이 입학할 학교와 입학 날짜를 적은 취학통지서를 <strong>입학 전해 12월 20일까지</strong> 보호자에게 보냅니다. 우편이나 통장을 통해 집으로 받거나, 정부24에서 직접 출력할 수 있습니다.</p>
+<p>읍·면·동장이 입학할 학교와 입학 날짜를 적은 취학통지서를 <strong>입학 전해 12월 20일까지</strong> 보호자에게 보냅니다. 우편이나 통장을 통해 집으로 받거나, 기간 안에는 정부24에서 직접 출력할 수 있습니다.${past20 ? ` <strong>${F}학년도 통지 기한은 지났습니다.</strong> 아직 통지서를 못 받았다면 주소지 행정복지센터에 문의하세요.` : ''}</p>
 <ul>
 <li>정부24 「취학통지서 온라인 신청 발급」은 아이와 주민등록 주소가 같은 부모만 쓸 수 있습니다. 부모가 아닌 세대주는 대상이 아닙니다.</li>
 <li>출력은 프린터가 연결된 PC에서만 됩니다. 모바일 앱으로는 안 됩니다.</li>
-<li>통지서를 받지 못했다면 주소지 행정복지센터에 문의하세요.</li>
+${past20 ? '' : '<li>통지서를 받지 못했다면 주소지 행정복지센터에 문의하세요.</li>'}
 </ul>
 </section>
 <section>
@@ -362,7 +363,7 @@ ${entryBox(F)}
 <p class="src note">확인한 날: 2026년 12월. 출처: ${src}. 학교별 예비소집 날짜는 학교 안내를 따르세요.</p>
 <p class="note"><a href="/school/">학년 계산기</a> · <a href="${schoolUrl(by)}">${by}년생 학년·입학 연도</a> · <a href="/age/">만 나이 계산기</a></p>
 `;
-    c.lastmod[url] = '2026-12-20';
+    c.lastmod[url] = '2026-12-24';
     write(url, shell({ url, title, desc, body, jsonld: [crumbs([{ name: '생일첩', url: '/' }, { name: '학년 계산기', url: '/school/' }, { name: `${F}년 초등학교 입학`, url }])] }));
   }
 

@@ -31,7 +31,7 @@
       var L = window.KoreanLunarCalendar, out = [];
       if (!L) { cb(out); return; }
       var c = new L();
-      for (var Y = TY; Y <= TY + 10 && out.length < 10; Y++) {
+      for (var Y = TY - 1; Y <= TY + 10 && out.length < 10; Y++) {
         for (var dd = lun[1]; dd >= Math.min(lun[1], 29); dd--) {
           if (c.setLunarDate(Y, lun[0], dd, false)) { var s = c.getSolarCalendar(); if (Date.UTC(s.year, s.month - 1, s.day) >= T) out.push([s.year, s.month, s.day]); break; }
         }
@@ -43,8 +43,18 @@
     document.head.appendChild(sc);
   }
 
+  /* 같은 파일을 두 번 넣어도 겹치지 않게 이름+날짜로 정해지는 번호 */
+  function uid(s) { for (var h = 5381, i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
+  /* 한 줄은 75바이트까지 — 넘으면 다음 줄 첫 칸을 띄워 잇는다(RFC 5545) */
+  function fold(l) {
+    var out = '', n = 0;
+    Array.from(l).forEach(function (ch) { var c = ch.codePointAt(0), w = c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4; if (n + w > 73) { out += '\r\n '; n = 1; } out += ch; n += w; });
+    return out;
+  }
+  var LEAPDAY = b[1] === 2 && b[2] === 29, YEARLY = LEAPDAY ? 'FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1' : 'FREQ=YEARLY';   /* 2월 29일생은 해마다 2월 마지막 날 */
+
   function vevent(lines, sum, y, m, d, rrule) {
-    lines.push('BEGIN:VEVENT', 'UID:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '@saengil.sajucheop.com',
+    lines.push('BEGIN:VEVENT', 'UID:' + ymd(y, m, d) + '-' + uid(sum + b.join('-')) + '@saengil.sajucheop.com',
       'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''),
       'DTSTART;VALUE=DATE:' + ymd(y, m, d), 'DTEND;VALUE=DATE:' + next(y, m, d));
     if (rrule) lines.push('RRULE:' + rrule);
@@ -58,11 +68,11 @@
     if (!wantS && !wantL && !wantM) { msg.textContent = '넣을 것을 하나 이상 골라 주세요.'; return; }
     lunarDates(function (ld) {
       var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//saengil.sajucheop.com//birthday//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'], n = 0;
-      if (wantS) { vevent(L, label('생일'), b[0], b[1], b[2], b[1] === 2 && b[2] === 29 ? 'FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1' : 'FREQ=YEARLY'); n++; }
+      if (wantS) { vevent(L, label('생일'), b[0], b[1], b[2], YEARLY); n++; }
       if (wantL) ld.forEach(function (x) { vevent(L, label('음력 생일'), x[0], x[1], x[2]); n++; });
       if (wantM) miles.forEach(function (x) { vevent(L, label(x.name), x.y, x.m, x.d); n++; });
       L.push('END:VCALENDAR');
-      var blob = new Blob([L.join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' });
+      var blob = new Blob([L.map(fold).join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' });
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'birthday-' + ymd(b[0], b[1], b[2]) + '.ics';
       document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
       msg.textContent = '일정 ' + n + '개를 담은 파일을 받았어요. 파일을 열면 달력에 추가돼요.';
@@ -70,9 +80,8 @@
     });
   });
   box.querySelector('.cal-g').addEventListener('click', function (e) {
-    var t = b[1] === 2 && b[2] === 29 ? [b[0], 2, 28] : b;
     this.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(label('생일')) +
-      '&dates=' + ymd(t[0], t[1], t[2]) + '/' + next(t[0], t[1], t[2]) + '&recur=' + encodeURIComponent('RRULE:FREQ=YEARLY') +
+      '&dates=' + ymd(b[0], b[1], b[2]) + '/' + next(b[0], b[1], b[2]) + '&recur=' + encodeURIComponent('RRULE:' + YEARLY) +
       '&details=' + encodeURIComponent(BORN + ' · ' + PAGE);
     ev('cal_add', { kind: 'gcal', n: 1 });
   });
