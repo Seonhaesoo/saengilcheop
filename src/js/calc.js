@@ -51,8 +51,8 @@
   };
 
   /* 연애 기념일 — inclusive: 사귄 날을 1일로 셈(100일 = 사귄 날 + 99일) */
-  K.COUPLE_DAYS = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1500, 2000, 2500, 3000, 4000, 5000];
-  K.COUPLE_YEARS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  K.COUPLE_DAYS = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000];
+  K.COUPLE_YEARS = []; for (var cy = 1; cy <= 30; cy++) K.COUPLE_YEARS.push(cy);
   K.couple = function (start, inclusive, today) {
     var inc = inclusive ? 1 : 0, rows = [];
     K.COUPLE_DAYS.forEach(function (n) { rows.push({ label: n.toLocaleString('ko-KR') + '일', kind: 'day', n: n, date: K.addDays(start, n - inc) }); });
@@ -130,7 +130,7 @@
     var inW = sv.end === '소집해제일' ? '소집' : '입대';
     var end = sv.end.replace(/일$/, ''), pc = r.pct.toFixed(1), on = r.state === 'serving' && r.left > 0;
     show(out,
-      big(sv.name + ' · ' + (r.state === 'before' ? inW + '까지' : end + (r.left > 0 ? '까지' : '')), r.state === 'before' ? K.dday(K.diff(T, s)) : r.state === 'done' ? end + ' 완료' : r.left === 0 ? '오늘 ' + end : K.dday(r.left),
+      big(sv.name + ' · ' + (r.state === 'before' ? inW + '까지' : (r.left > 0 ? end + '까지' : sv.months + '개월')), r.state === 'before' ? K.dday(K.diff(T, s)) : r.state === 'done' ? end + ' 완료' : r.left === 0 ? '오늘 ' + end : K.dday(r.left),
         end + ' ' + K.fmtW(r.end),
         r.state === 'before' ? end + '까지는 ' + num(r.left) + '일' : on ? num(r.total) + '일 가운데 ' + num(r.served) + '일, <strong>' + pc + '%</strong> 지났어요' : '고생하셨어요',
         '<div class="bar" role="img" aria-label="복무율 ' + pc + '%"><span style="width:' + r.pct + '%"></span></div>') +
