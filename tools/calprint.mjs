@@ -63,7 +63,7 @@ ${seg('p', '한 장에 몇 달', [['y', '열두 달 한 장'], ['m', '한 달에
 </section>
 <section>
 <h2>사진을 넣고 싶을 때</h2>
-<p class="note">가족 사진 열두 장으로 만드는 <a href="https://filecheop.com/calendar/">2027년 사진 달력</a>은 파일첩에 있어요. 탁상과 벽걸이 모양으로 인쇄돼요.</p>
+<p class="note">가족 사진 열두 장으로 만드는 <a href="https://filecheop.com/calendar/">2027년 사진 달력</a>은 파일첩에 있어요. 탁상과 벽걸이 모양으로 인쇄돼요. PDF 파일로 받아 두려면 <a href="https://filecheop.com/calendar-print/">2027년 달력 PDF</a>를 쓰세요.</p>
 <h2>인쇄가 잘 안 될 때</h2>
 ${faq.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('\n')}
 <p class="note">공휴일은 「관공서의 공휴일에 관한 규정」으로 셈한 날이고 임시공휴일은 들어 있지 않아요. 자세한 날짜는 ${CAL_YEARS.map((y) => `<a href="/cal/${y}/">${y}년 달력·공휴일</a>`).join(' · ')}에 있어요.</p>
