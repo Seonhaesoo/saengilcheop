@@ -98,6 +98,9 @@ export function buildHubs(c) {
   }).join('')}</tbody></table></div>`;
   const yearsNav = (cur) => `<div class="grid g3">${CAL_YEARS.map((y) => `<a href="${calUrl(y)}"${y === cur ? ' class="cur"' : ''}><b>${y}년</b><small>${colorDdiShort(y)}</small></a>`).join('')}</div>`;
 
+  /* 달력 인쇄·배경화면(/cal/print/, tools/calprint.mjs)으로 — 보던 해와 달이 골라진 채 열린다 */
+  const printLinks = (y, m) => { const k = m ? `${y}-${pad(m)}` : y; return `<div class="b-acts"><a href="/cal/print/#${k}">${m ? `${m}월 ` : ''}달력 인쇄</a><a href="/cal/print/#wall-${k}">휴대폰 배경화면</a></div>`; };
+
   /* ---------- 연도 달력·공휴일 ---------- */
   function calYearPage(y) {
     const url = calUrl(y);
@@ -145,6 +148,7 @@ export function buildHubs(c) {
   <div class="fact"><small>주말 포함 쉬는 날</small><b>${days.filter((x) => x.off).length}일</b><i>${y}년 ${days.length}일 중</i></div>
 </div>
 <p class="note">${yearsNav(y)}</p>
+${printLinks(y)}
 ${leaveUrl ? `<p class="callout"><a href="${leaveUrl}"><b>${y} 연차 꿀팁</b> — 연휴마다 연차 며칠을 쓰면 며칠 쉬는지, 효율 순위와 연차 계산기 →</a></p>` : ''}
 
 <section>
@@ -236,6 +240,7 @@ ${yearsNav(y)}
 <section>
 ${calGrid(y, m)}
 <p class="note">날짜 아래는 일진(60갑자)과 음력 날짜 또는 공휴일·절기 이름. 붉은 칸은 공휴일, 테두리가 진한 날은 손없는 날입니다.</p>
+${printLinks(y, m)}
 </section>
 <section>
 <h2>${m}월의 공휴일</h2>
@@ -338,7 +343,7 @@ ${rows.join('\n')}
 <h3>기준일을 과거나 미래로 바꿔도 되나요?</h3>
 <p>됩니다. 입학·입사 당시 나이나, 특정 날짜에 만 19세가 되는지 같은 걸 확인할 때 기준일을 바꿔 보세요.</p>
 </section>
-<p class="note"><a href="/janchi/">환갑·칠순·팔순·돌 날짜</a> · <a href="/school/">학년 계산기(출생연도별 입학·졸업 연도)</a> · <a href="/dday/">디데이·100일 계산기</a> · <a href="${calUrl(today.y)}">${today.y}년 달력·공휴일</a> · <a href="/">생년월일로 내 페이지 열기</a></p>
+<p class="note"><a href="/janchi/">환갑·칠순·팔순·돌 날짜</a> · <a href="/school/">학년 계산기(출생연도별 입학·졸업 연도)</a> · <a href="/dday/">디데이·100일 계산기</a> · <a href="/biorhythm/">바이오리듬</a> · <a href="${calUrl(today.y)}">${today.y}년 달력·공휴일</a> · <a href="/">생년월일로 내 페이지 열기</a></p>
 <p class="note">날짜 계산기: <a href="/army/">전역일 계산기</a> · <a href="/suneung/">수능 D-day</a> · <a href="/couple/">연애 기념일</a> · <a href="/wedding/">결혼기념일</a></p>
 `;
     write(url, shell({ url, title, desc, body, extraBody: c.lnyScript() + '<script src="/js/tools.js" defer></script>', jsonld: [crumbs([{ name: '생일첩', url: '/' }, { name: '만 나이 계산기', url }]), { '@context': 'https://schema.org', '@type': 'WebApplication', name: '만 나이 계산기', url: c.SITE + url, applicationCategory: 'UtilityApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0' } }] }));
@@ -527,5 +532,5 @@ ${faq.map(([q, a]) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
   LEAVE_YEARS.forEach(leavePage);
   agePage();
   ddayPage();
-  return { CAL_YEARS, holidays, LEAVE_YEARS };
+  return { CAL_YEARS, holidays, holShort, LEAVE_YEARS };
 }

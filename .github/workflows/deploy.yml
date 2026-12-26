@@ -29,7 +29,7 @@ jobs:
         with:
           node-version: 24
       - name: Test
-        run: node tools/test-school.mjs && node tools/test-holidays.mjs && node tools/test-calc.mjs && node tools/test-lunar.mjs && node tools/test-janchi.mjs
+        run: node tools/test-school.mjs && node tools/test-holidays.mjs && node tools/test-calc.mjs && node tools/test-lunar.mjs && node tools/test-janchi.mjs && node tools/test-calprint.mjs && node tools/test-biorhythm.mjs
       - name: Build site
         run: node tools/build.mjs
       - name: 새 주소 목록 — 지금 떠 있는 사이트맵과 비교 (색인 알림용)

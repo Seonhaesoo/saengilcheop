@@ -450,3 +450,73 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 .form.dt button { width: auto; margin: 0; min-height: 44px; padding: 0 14px; white-space: nowrap; } .form.dt button::before { display: none; }
 #dday-form input[type=date] { min-height: 44px; } #dday-form .chk { min-height: 40px; margin-top: 4px; }
 .d-acts { margin-top: 10px; } .d-t td { padding: 9px 8px; } .d-t td:last-child { white-space: nowrap; } .d-t tr.sub td { background: #FBF3E6; font-weight: 600; }
+
+/* 2026-12-26 /cal/print/ 달력 인쇄·배경화면. 종이(.cs)는 A4 실제 크기(mm)로 짜고 화면에서는 --k 로 줄여 보인다 — 인쇄하면 줄이지 않은 그대로 나간다 */
+.my-seg.n3 { grid-template-columns: repeat(3, 1fr); }
+.cp-top { display: grid; gap: 6px; margin-top: 10px; }
+.cp-top .my-seg span { min-height: 40px; }
+.cp-view { --k: .3; --pw: 210mm; --ph: 297mm; display: flex; gap: 10px; margin: 10px 0 0; padding: 4px; overflow-x: auto; scroll-snap-type: x proximity; }
+.cp-view.land { --k: .28; --pw: 297mm; --ph: 210mm; }
+.cp-s { flex: none; width: calc(var(--pw) * var(--k)); height: calc(var(--ph) * var(--k)); margin: 0 auto; overflow: hidden; background: #fff; box-shadow: 0 1px 6px rgba(26, 22, 18, .22); scroll-snap-align: center; }
+.cs { display: flex; flex-direction: column; width: var(--pw); height: var(--ph); padding: 10mm; transform: scale(var(--k)); transform-origin: 0 0; background: #fff; color: #1D1915; line-height: 1.2; }
+@media (max-width: 339px) { .cp-view.land { --k: .24; } }
+@media (min-width: 400px) { .cp-view.land { --k: .32; } }
+@media (min-width: 700px) { .cp-view { --k: .45; } .cp-view.land { --k: .56; } }
+.cs .su { color: #C2392C; } .cs .sa { color: #2C69A8; }
+.cs u { text-decoration: none; color: #6E6455; }
+.cs-h { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 4mm; padding-bottom: 2mm; border-bottom: .4mm solid #1D1915; }
+.cs-h b { font-family: var(--serif); font-size: 12mm; line-height: 1; } .cs-h span { font-family: var(--serif); font-size: 4.2mm; color: #6E6455; text-align: right; }
+.cs-g { flex: 1; min-height: 0; display: grid; }
+.cs-y .cs-g { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); gap: 4mm 6mm; }
+.land .cs-y .cs-g { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); gap: 3mm 7mm; }
+.cm { display: flex; flex-direction: column; min-width: 0; min-height: 0; } .cm > b { margin-bottom: 1mm; font-family: var(--serif); font-size: 5mm; }
+.cd { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: 4.4mm repeat(6, 1fr); text-align: center; }
+.cs-y .cw { display: contents; } .cs-y .cw span { font-size: 2.6mm; color: #6E6455; } .cs .cw .su { color: #C2392C; } .cs .cw .sa { color: #2C69A8; }
+.cd i { display: block; min-width: 0; font-style: normal; line-height: 1; } .cd i b { display: block; font-size: 3.7mm; font-weight: 600; } .cd i u { display: block; margin-top: .55mm; font-size: 1.95mm; white-space: nowrap; }
+.land .cd i b { font-size: 3.4mm; } .land .cd i u { font-size: 1.85mm; margin-top: .4mm; } .land .cs-y .cs-h { margin-bottom: 3mm; } .land .cs-y .cs-h b { font-size: 10mm; }
+.cd i.an b { position: relative; } .cd i.an b::after { content: ''; position: absolute; left: 50%; top: 50%; width: 5.6mm; height: 4.4mm; border: .3mm solid #C2392C; border-radius: 50%; transform: translate(-50%, -50%); }
+.cs-f { position: relative; margin-top: 3mm; padding-bottom: 3mm; }
+.cs-f p { margin: 0; font-size: 2.7mm; line-height: 1.55; color: #40372B; } .cs-f .cs-l b { margin-right: 1mm; color: #C2392C; } .cs-f .cs-l span { margin-right: 2mm; white-space: nowrap; }
+.cs-f .cs-u { position: absolute; right: 0; bottom: 0; font-size: 2mm; line-height: 1; color: #A79C8A; }
+.cs-m .cs-h { margin-bottom: 2mm; border-bottom: 0; padding-bottom: 0; } .cs-m .cs-h b { font-size: 20mm; } .cs-m .cs-h small { margin-left: 1mm; font-size: 9mm; } .cs-m .cs-h span { font-size: 5mm; line-height: 1.4; }
+.cs-m .cw { display: grid; grid-template-columns: repeat(7, 1fr); border-bottom: .4mm solid #1D1915; text-align: center; font-size: 4.2mm; font-weight: 600; line-height: 8mm; }
+.cs-m .cs-g { grid-template-columns: repeat(7, 1fr); }
+.cs-m .cs-g > div { position: relative; min-width: 0; min-height: 0; padding: 2mm 1.5mm; border-bottom: .2mm solid #C9BDA6; border-right: .2mm solid #E6DCC9; overflow: hidden; } .cs-m .cs-g > div:nth-child(7n) { border-right: 0; }
+.cs-m .cs-g b { font-size: 6.6mm; font-weight: 600; line-height: 1; } .cs-m .cs-g u { position: absolute; top: 2.6mm; right: 1.5mm; font-size: 2.9mm; }
+.cs-m .cs-g em { display: block; margin-top: 1mm; font-size: 3.1mm; font-style: normal; line-height: 1.25; overflow-wrap: anywhere; } .cs-m .cs-g em.an { color: #1D1915; font-weight: 700; }
+.cs-m .cs-f { margin-top: 0; }
+@media print {
+  .cp-view { display: block; margin: 0 !important; padding: 0; overflow: visible; }
+  .cp-s { width: auto; height: auto; margin: 0; overflow: visible; box-shadow: none; break-inside: avoid; } .cp-s + .cp-s { break-before: page; }
+  .cs { width: 100%; height: 275mm; padding: 0; transform: none; } .land .cs { height: 188mm; }
+}
+.cp-n { margin: 4px 0 0; text-align: center; } .cp-go { margin-top: 8px; }
+.cp-mrow label { display: grid; gap: 5px; font-size: 13.5px; color: var(--muted); } .cp-mrow select { width: 100%; min-height: 46px; font-size: 16px; }
+.cp-ann { display: grid; grid-template-columns: 76px 46px 46px 1fr; gap: 6px; margin-top: 8px; }
+.cp-ann select, .cp-ann input { width: 100%; min-width: 0; min-height: 44px; padding: 0 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--ink); font: 16px var(--sans); }
+.cp-ann input[inputmode] { padding: 0 2px; text-align: center; }
+.cp-more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } .form .cp-more button { width: auto; margin: 0; min-height: 42px; padding: 0 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 14px; } .form .cp-more button::before { display: none; }
+.wp { display: grid; grid-template-columns: minmax(0, 170px) minmax(0, 1fr); gap: 16px; align-items: center; justify-content: center; }
+@media (min-width: 600px) { .wp { grid-template-columns: 220px 300px; gap: 28px; } }
+.wp-ph { position: relative; border: 5px solid #2A2420; border-radius: 24px; overflow: hidden; container-type: inline-size; } .wp-ph img { display: block; width: 100%; height: auto; background: #F6F1E8; }
+#wp-clock { position: absolute; top: 12%; left: 0; right: 0; text-align: center; font: 300 26cqw/1 var(--sans); opacity: .28; pointer-events: none; }
+#wp-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; } #wp-form a, #wp-form button { min-height: 46px; padding: 0 8px; border-radius: 10px; }
+.wp-l { display: grid; gap: 5px; font-size: 13.5px; color: var(--muted); } .wp-l select { width: 100%; min-height: 46px; padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: 16px var(--sans); }
+.wp-look { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } .wp-look input { position: absolute; opacity: 0; pointer-events: none; }
+.wp-look span { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: 14.5px; white-space: nowrap; cursor: pointer; } .wp-look i { flex: none; width: 20px; height: 20px; border: 1px solid var(--line); border-radius: 50%; }
+.wp-look input:checked + span { border-color: var(--seal); background: #FBF3E6; font-weight: 700; } .wp-look input:focus-visible + span, .my-seg input:focus-visible + span { outline: 2px solid var(--seal); }
+
+/* 2026-12-26 /biorhythm/ — 신체·감성·지성 세 색은 막대·곡선·칸이 같다. 곡선은 점선 모양으로도 가른다 */
+.bio, .bio-bars, .fact { --p: #BC3E28; --e: #2F855A; --i: #2C69A8; }
+.bio { padding: 14px 14px 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.bio-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; margin: 0; } .bio-h b { font-family: var(--serif); font-size: 18px; color: var(--ink); } .bio-h span { font-size: 13px; color: var(--muted); }
+.bio-bars { list-style: none; display: grid; gap: 8px; margin: 10px 0 0; } .bio-bars li { display: grid; grid-template-columns: 34px 1fr 44px 76px; align-items: center; gap: 8px; margin: 0; line-height: 1.3; }
+.bio-bars li b { font-size: 14.5px; color: var(--ink); } .bio-bars strong { font-size: 18px; text-align: right; font-variant-numeric: tabular-nums; } .bio-bars small { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.bio-bars.two li { grid-template-columns: 34px 1fr 52px; }
+.bb { position: relative; height: 12px; border-radius: 6px; background: var(--line-soft); overflow: hidden; } .bb::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--faint); } .two .bb::after { display: none; }
+.bb i { position: absolute; top: 0; bottom: 0; } .p .bb i { background: var(--p); } .e .bb i { background: var(--e); } .i .bb i { background: var(--i); }
+.bio-c svg { display: block; width: 100%; height: auto; margin-top: 10px; } .bio-c path { fill: none; stroke-width: 2; stroke-linejoin: round; } .bio-c text { font-size: 10px; fill: var(--muted); } .bio-c .ax { stroke: var(--faint); stroke-width: 1; } .bio-c .tk { stroke: var(--line-soft); stroke-width: 1; }
+.bio-c path.p { stroke: var(--p); } .bio-c path.e { stroke: var(--e); stroke-dasharray: 6 3; } .bio-c path.i { stroke: var(--i); stroke-dasharray: 2 2.5; } .bio-c circle { stroke: #fff; stroke-width: 1.5; } .bio-c circle.p { fill: var(--p); } .bio-c circle.e { fill: var(--e); } .bio-c circle.i { fill: var(--i); }
+.fact.p { border-top: 3px solid var(--p); } .fact.e { border-top: 3px solid var(--e); } .fact.i { border-top: 3px solid var(--i); }
+.bio-at { display: grid; grid-template-columns: 44px 1fr 44px auto; gap: 6px; margin-top: 10px; } .bio-at button, .bio-at input { min-width: 0; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: 16px var(--sans); text-align: center; } .bio-at button { cursor: pointer; } .bio-at #bio-now { padding: 0 14px; }
+.bio-m { padding-top: 10px; border-top: 1px dashed var(--line); } .bio-m p { margin: 0; } .bio-m p b { font-family: var(--serif); font-size: 26px; color: var(--seal); }

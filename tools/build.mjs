@@ -7,6 +7,8 @@
  *  /zodiac/{slug}/   12별자리
  *  /army/ /couple/ /wedding/ /suneung/  날짜 계산기 (tools/calc.mjs, 계산은 src/js/calc.js)
  *  /janchi/          환갑·칠순·팔순·백일·돌 날짜 (tools/janchi.mjs, 셈은 src/js/janchi.js)
+ *  /cal/print/       달력 인쇄(A4)·휴대폰 배경화면 (tools/calprint.mjs, 그리기는 src/js/calprint.js)
+ *  /biorhythm/       바이오리듬 (tools/biorhythm.mjs, 셈은 src/js/biorhythm.js)
  *  /holidays/{y}/    연차 꿀팁 — 월력요항이 나온 해만 (tools/hubs.mjs, 조합 계산은 tools/leave.mjs)
  *  /school/{y}/      출생연도별 학년·입학·졸업 연도·법적 나이 (tools/school.mjs, 1950 ~ 올해)
  *  사용: node tools/build.mjs [--from 1990 --to 1995]  (범위 생략 시 1940 ~ 올해)
@@ -23,6 +25,8 @@ import { buildCalc } from './calc.mjs';
 import { buildBaby } from './baby.mjs';
 import { buildLunar } from './lunar.mjs';
 import { buildJanchi } from './janchi.mjs';
+import { buildCalprint } from './calprint.mjs';
+import { buildBio } from './biorhythm.mjs';
 import { schoolOf, gradeList, seasonYears, gradeInYear, agesInYear, entryText, earlyLastMonth } from '../data/school.mjs';
 import { ALMANAC } from '../data/holidays.mjs';
 import { publishedTime } from '../data/solar-terms.mjs';
@@ -242,7 +246,7 @@ ${_dyn ? `<div data-nshop="${o.nshop || ''}" hidden></div>` : ''}
 ${_dyn}
 <footer class="foot2">
   <p class="flabel">찾아보기</p>
-  <nav class="fgrid" aria-label="찾아보기"><a href="/age/">만 나이</a><a href="/school/">학년</a><a href="/cal/${today.y}/">달력</a><a href="/ddi/">띠</a><a href="/zodiac/">별자리</a><a href="/md/">월일별 생일</a><a href="/lunar/">음력 생일</a><a href="/my/">생일 모음</a></nav>
+  <nav class="fgrid" aria-label="찾아보기"><a href="/age/">만 나이</a><a href="/school/">학년</a><a href="/cal/${today.y}/">달력</a><a href="/ddi/">띠</a><a href="/zodiac/">별자리</a><a href="/md/">월일별 생일</a><a href="/lunar/">음력 생일</a><a href="/my/">생일 모음</a><a href="/cal/print/">달력 인쇄</a></nav>
   <div class="frow2"><nav><a href="/about/">소개</a><a href="/terms/">이용약관</a><a href="/privacy/">개인정보</a></nav><span>© 생일첩 · <a href="${SAJU}/">사주첩</a> · <a href="https://dream.sajucheop.com/">꿈해몽</a> · <a href="${TAROT}/">타로</a> · <a href="https://bodyzip.com/">바디집</a> 자매 사이트</span></div>
   <p class="fnote">${o.footNote || '나이·기념일은 계산 결과이며, 띠·별자리·사주 풀이는 전통 명리학과 점성술 이론을 바탕으로 한 참고용 콘텐츠입니다.'}</p>
 </footer>
@@ -761,7 +765,10 @@ function homePage() {
 <a href="/cal/${today.y}/"><b>${today.y}년 달력</b><small>공휴일·연휴</small></a>
 <a href="/cal/${today.y + 1}/"><b>${today.y + 1}년 달력</b><small>공휴일·대체공휴일</small></a>
 <a href="/cal/${today.y + 2}/"><b>${today.y + 2}년 달력</b><small>설날·추석 날짜</small></a>
+<a href="/cal/print/"><b>달력 인쇄</b><small>A4 한 장, 음력까지</small></a>
+<a href="/cal/print/#wall"><b>배경화면</b><small>휴대폰 달력 그림</small></a>
 ${[today.y, today.y + 1].filter((y) => ALMANAC[y]).map((y) => `<a href="/holidays/${y}/"><b>${y}년 연차</b><small>쓰면 며칠 쉬나</small></a>`).join('\n')}
+<a href="/biorhythm/"><b>바이오리듬</b><small>오늘 몸·기분·머리</small></a>
 </div>
 <h3>날짜 계산기</h3>
 <div class="grid g2">
@@ -926,12 +933,13 @@ ZODIAC.forEach(zodiacPage);
 indexPages();
 homePage();
 const ctx = { shell, write, esc, pad, iso, fmt, num, WD, today, Y0, Y1, SITE, SAJU, dayUrl, monthUrl, yearUrl, mdUrl, dn, civ, weekday, isLeap, dim, addDays, addYears, lunarOf, lunarNewYear, yearTerms, ddiOfYear, stemOfYear, colorDdi, colorDdiShort, yearGanji, crumbs, faqLd, lastmod: LASTMOD, M, I, Lunar, DDI, BUILD_ISO, ipchunKst, lnyScript };
-buildHubs(ctx);
+buildCalprint(ctx, buildHubs(ctx));
 buildSchool(ctx);
 buildCalc(ctx);
 buildBaby(ctx);
 buildLunar(ctx);
 buildJanchi(ctx);
+buildBio(ctx);
 staticPages();
 /* /cal/ 로 바로 들어온 사람은 올해 달력으로 (2026-12-26) */
 fs.mkdirSync(path.join(OUT, 'cal'), { recursive: true });
