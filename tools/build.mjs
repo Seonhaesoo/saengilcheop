@@ -608,7 +608,7 @@ ${dayActs(`<a href="#years">연도별 표 보기</a>`)}
 <div class="tw"><table id="md-t"><thead><tr><th>연도</th><th>요일</th><th>띠</th><th>일주</th><th>음력</th></tr></thead><tbody>
 ${trs}
 </tbody></table></div>
-<p class="note">연도를 누르면 그 날 태어난 사람의 나이·기념일·사주 풀이 페이지로 이동합니다.${m === 2 && d === 29 ? ' 2월 29일은 윤년에만 있어 4년에 한 번 생일이 돌아옵니다. 평년에는 보통 2월 28일에 생일을 지냅니다.' : ''}</p>
+<p class="note">연도를 누르면 그 날 태어난 사람의 나이·기념일·사주 풀이 페이지로 이동합니다.${m === 2 && d === 29 ? ' 2월 29일은 윤년에만 있어 4년에 한 번 생일이 돌아옵니다. 평년에는 2월 28일이나 3월 1일에 생일을 지내고, 만 나이는 3월 1일에 올라갑니다.' : ''}</p>
 </section>
 <section>
 <h2>자주 묻는 질문</h2>
@@ -933,6 +933,9 @@ buildBaby(ctx);
 buildLunar(ctx);
 buildJanchi(ctx);
 staticPages();
+/* /cal/ 로 바로 들어온 사람은 올해 달력으로 (2026-12-26) */
+fs.mkdirSync(path.join(OUT, 'cal'), { recursive: true });
+fs.writeFileSync(path.join(OUT, 'cal', 'index.html'), `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${today.y}년 달력 | 생일첩</title><meta name="robots" content="noindex"><link rel="canonical" href="${SITE}/cal/${today.y}/"><meta http-equiv="refresh" content="0;url=/cal/${today.y}/"></head><body><a href="/cal/${today.y}/">${today.y}년 달력 보기</a></body></html>`);
 myPage();
 sitemaps();
 console.log(`생일첩 빌드 완료: ${Y0}~${Y1}, 날짜 ${count}장 + 기타 ${urls.pages.length}장, ${((Date.now() - t0) / 1000).toFixed(1)}s${FULL ? '' : ' (부분 빌드)'}`);

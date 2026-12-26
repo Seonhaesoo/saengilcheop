@@ -16,10 +16,10 @@
     var by = p[0], bm = p[1], bd = p[2];
     var man = ty - by - ((tm < bm || (tm === bm && td < bd)) ? 1 : 0);
     var days = Math.round((utc(ty, tm, td) - utc(by, bm, bd)) / 864e5);
-    /* 다음 생일 (2/29 생은 평년 2/28) */
+    /* 다음 생일 (2/29 생은 평년에 나이가 오르는 3/1) */
     function bdayIn(y) {
       var m = bm, d = bd;
-      if (m === 2 && d === 29 && !((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0)) d = 28;
+      if (m === 2 && d === 29 && !((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0)) { m = 3; d = 1; }
       return { y: y, m: m, d: d, t: utc(y, m, d) };
     }
     var nb = bdayIn(ty);

@@ -49,7 +49,9 @@
       var before = b.m < bm || (b.m === bm && b.d < bd);
       var man = b.y - by - (before ? 1 : 0);
       var nbY = before ? b.y : b.y + 1;
-      var nb = fromUtc(utc(nbY, bm, (bm === 2 && bd === 29 && !isLeap(nbY)) ? 28 : bd));
+      /* 2월 29일생은 평년이면 3월 1일에 나이가 오르므로 생일도 그날로 맞춘다 */
+      var bornOn = function (Y) { return fromUtc(bm === 2 && bd === 29 && !isLeap(Y) ? utc(Y, 3, 1) : utc(Y, bm, bd)); };
+      var nb = days && !daysBetween(b, bornOn(b.y)) ? bornOn(b.y) : bornOn(nbY);
       var dday = daysBetween(b, nb);
       var months = (b.y - by) * 12 + (b.m - bm) - (b.d < bd ? 1 : 0);
       /* 며칠째 — 태어난 날이 1일째(날짜 페이지의 10,000일과 같은 셈) */
@@ -121,8 +123,8 @@
     var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
     var FEST = [['첫돌', 1], ['성년', 19], ['환갑', 60], ['칠순', 69], ['팔순', 79], ['구순', 89]];
     var fam = [];
-    /* 2월 29일생: 평년 생일은 2월 28일로 적고, 만 나이는 3월 1일에 오른다 — 위 계산기와 같다 */
-    var bdayIn = function (p, Y) { return fromUtc(utc(Y, p.m, p.m === 2 && p.d === 29 && !isLeap(Y) ? 28 : p.d)); };
+    /* 2월 29일생: 평년에는 3월 1일에 나이가 오르니 생일도 그날로 — 위 계산기와 같다 */
+    var bdayIn = function (p, Y) { return fromUtc(p.m === 2 && p.d === 29 && !isLeap(Y) ? utc(Y, 3, 1) : utc(Y, p.m, p.d)); };
     var upDay = function (p, Y) { return p.m === 2 && p.d === 29 && !isLeap(Y) ? { m: 3, d: 1 } : { m: p.m, d: p.d }; };
     var valid = function (p, N) {
       if (!p || typeof p !== 'object' || p.y !== Math.floor(p.y) || p.y < 1900 || p.y > N.y) return null;
