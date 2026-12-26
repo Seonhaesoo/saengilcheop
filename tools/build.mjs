@@ -13,6 +13,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { loadEngine, kstToday, ROOT_DIR } from './engine.mjs';
 import { ILJU, UN_LINE, SPOUSE_LINE } from '../data/ilju.mjs';
 import { DDI, STEM_COLOR, STEM_COLOR_WORD, ZODIAC, BIRTHSTONE, pensionAge, zodiacOf } from '../data/meta.mjs';
@@ -271,10 +272,14 @@ const LASTMOD = { '/age/': '2026-12-26', '/dday/': CALC_DATE, '/school/': SEASON
 /* 나이를 함께 보여 줄 두 해 — 10월~12월은 올해와 내년, 1~9월은 올해와 내년이되 앞세우는 해는 올해. 10월부터 내년 나이를 찾는 철 */
 const AGE_A = today.y, AGE_B = today.y + 1, AGE_F = today.m >= 10 ? AGE_B : AGE_A, AGE_O = AGE_F === AGE_A ? AGE_B : AGE_A;
 const manOf = (y, Y) => agesInYear(y, Y).man;
+/* 디자인·스크립트 주소에 내용 번호를 붙인다 — 앞에 있는 클라우드플레어가 옛 파일을 네 시간 붙들어 새 페이지가 깨져 보였다(2026-12-26) */
+const VER = {};
+const ver = (f) => (VER[f] ??= createHash('md5').update(fs.readFileSync(path.join(ROOT_DIR, 'src', f))).digest('hex').slice(0, 8));
+const stamp = (html) => html.replace(/(href|src)="\/((?:css|js)\/[\w.-]+\.(?:css|js))"/g, (m, k, f) => (fs.existsSync(path.join(ROOT_DIR, 'src', f)) ? `${k}="/${f}?v=${ver(f)}"` : m));
 function write(url, html, kind) {
   const file = path.join(OUT, url, 'index.html');
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, html);
+  fs.writeFileSync(file, stamp(html));
   const g = !html.includes('<meta name="googlebot" content="noindex');   /* 구글 색인 대상인지 */
   if (kind === 'day') { const dec = url.slice(1, 4) + '0'; (urls.days[dec] = urls.days[dec] || []).push(url); if (g) urls.keepDays.push(url); }
   else { urls.pages.push(url); if (g) urls.keepPages.push(url); }
