@@ -19,7 +19,7 @@ import { buildHubs } from './hubs.mjs';
 import { buildSchool, schoolUrl, SCHOOL_Y0, SEASON_DATE } from './school.mjs';
 import { buildCalc, CALC_DATE } from './calc.mjs';
 import { buildBaby } from './baby.mjs';
-import { schoolOf, gradeList, seasonYears, gradeInYear, agesInYear } from '../data/school.mjs';
+import { schoolOf, gradeList, seasonYears, gradeInYear, agesInYear, entryText, earlyLastMonth } from '../data/school.mjs';
 import { ALMANAC } from '../data/holidays.mjs';
 import { publishedTime } from '../data/solar-terms.mjs';
 /* 2026-10-08 구글 스팸 업데이트 뒤 정리 — 검색 수요가 있던 날짜·연월 페이지만 구글 색인(data/index-keep.json).
@@ -366,12 +366,12 @@ ${calBox}
 <section>
 <h2>학교와 학번</h2>
 <ul>
-  <li><strong>초등학교 입학</strong>: ${sc.elem}년 3월${sc.early ? ' (1~2월생 빠른 입학 기준)' : ''}</li>
+  <li><strong>초등학교 입학</strong>: ${entryText(sc.elem)}${sc.early ? ` (1~${earlyLastMonth(y)}월생 빠른 입학 기준)` : ''}</li>
   <li><strong>고등학교 졸업</strong>: ${sc.hsGrad}년 2월</li>
   <li><strong>대학 입학 (재수 없이)</strong>: ${sc.univ}년, <strong>${sc.hakbun}학번</strong></li>
   <li><strong>성년</strong>: ${addYears(y, m, d, 19).y}년 ${m}월 ${d}일 (만 19세)</li>
 </ul>
-<p class="note">${sc.early ? `${y}년 1~2월생은 이른바 '빠른 ${pad(y % 100)}'에 해당해 제도상 ${y - 1}년생과 같은 학년으로 입학했습니다. 실제 입학 연도는 취학 유예·조기 입학 여부에 따라 다를 수 있습니다.` : (y >= 2003 && m <= 2 ? '2003년생부터는 1~2월생도 같은 해 출생자와 함께 입학합니다(빠른 생일 제도 폐지).' : '취학 유예·조기 입학·재수 여부에 따라 실제와 다를 수 있습니다.')}${y >= SCHOOL_Y0 ? ` <a href="${schoolUrl(y)}">${y}년생 지금 몇 학년? 입학·졸업 연도표</a>` : ''}</p>
+<p class="note">${sc.early ? `${y}년 1~${earlyLastMonth(y)}월생은 이른바 '빠른 ${pad(y % 100)}'에 해당해 제도상 ${y - 1}년생과 같은 학년으로 입학했습니다. 실제 입학 연도는 취학 유예·조기 입학 여부에 따라 다를 수 있습니다.` : (y >= 2003 && m <= 2 ? '2003년생부터는 1~2월생도 같은 해 출생자와 함께 입학합니다(빠른 생일 제도 폐지).' : '취학 유예·조기 입학·재수 여부에 따라 실제와 다를 수 있습니다.')}${y >= SCHOOL_Y0 ? ` <a href="${schoolUrl(y)}">${y}년생 지금 몇 학년? 입학·졸업 연도표</a>` : ''}</p>
 </section>
 
 <section>
@@ -506,7 +506,7 @@ function yearPage(y) {
 <div class="facts f3">
   <div class="fact"><small>띠</small><b>${ddi.animal}</b><i>${STEM_COLOR[stemOfYear(y)]}(${STEM_COLOR_WORD[STEM_COLOR[stemOfYear(y)]]}) ${ddi.han}</i></div>
   <div class="fact"><small>설날 · 입춘</small><b>${lny.m}월 ${lny.d}일</b><i>입춘 ${ip.m}월 ${ip.d}일 ${pad(ip.hh)}:${pad(ip.mm)}</i></div>
-  <div class="fact"><small>학번</small><b>${sc.hakbun}학번</b><i>1~2월생 ${scE.early ? scE.hakbun + '학번' : '동일'}</i></div>
+  <div class="fact"><small>학번</small><b>${sc.hakbun}학번</b><i>1~${earlyLastMonth(y)}월생 ${scE.early ? scE.hakbun + '학번' : '동일'}</i></div>
 </div>
 <section>
 <h2>${y}년 몇 월생인가요?</h2>
@@ -516,7 +516,7 @@ function yearPage(y) {
 <section>
 <h2>${y}년생의 나이와 기념일</h2>
 <ul>
-  <li><strong>초등학교 입학</strong>: ${sc.elem}년 3월${scE.early ? ` (1~2월생은 ${scE.elem}년, 빠른 ${pad(y % 100)})` : ''}</li>
+  <li><strong>초등학교 입학</strong>: ${entryText(sc.elem)}${scE.early ? ` (1~${earlyLastMonth(y)}월생은 ${scE.elem}년, 빠른 ${pad(y % 100)})` : ''}</li>
   <li><strong>고등학교 졸업</strong>: ${sc.hsGrad}년 2월</li>
 ${y >= SCHOOL_Y0 ? `  <li><strong>지금 몇 학년?</strong>: <a href="${schoolUrl(y)}">${y}년생 학년·입학·졸업 연도표와 성인이 되는 해</a></li>
 ` : ''}  <li><strong>성년(만 19세)</strong>: ${y + 19}년 생일</li>

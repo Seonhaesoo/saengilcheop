@@ -328,3 +328,25 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 .cal-btns a { border: 1px solid #2A2420; background: transparent; color: #2A2420; }
 .cal-add .cal-msg:empty { display: none; }
 .cal-add > .note { margin: 0; font-size: 12.5px; }
+
+/* 학년 페이지 — 이력서용 입학·졸업 연도(2026-12-26) */
+.cv { margin-top: 14px; padding: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.cv h2 { margin-bottom: 8px; }
+.cv-t { width: 100%; border-collapse: collapse; }
+.cv-t th, .cv-t td { padding: 11px 4px; border-bottom: 1px solid var(--line-soft); text-align: left; font-size: 18px; color: var(--ink); white-space: nowrap; }
+.cv-t td { font-weight: 700; font-variant-numeric: tabular-nums; }
+.cv-t tbody th { font-size: 16px; font-weight: 500; }
+.cv-t thead th { padding: 4px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.cv-t td small { display: block; font-size: 12px; font-weight: 500; color: var(--seal-deep); }
+.cv-copy { display: block; width: 100%; min-height: 52px; margin-top: 12px; border: 0; border-radius: 12px; background: var(--ink); color: #F6F1E8; font: 700 17px var(--sans); cursor: pointer; }
+.cv-msg { min-height: 24px; margin: 6px 0; font-size: 14px; font-weight: 500; color: var(--seal-deep); text-align: center; }
+.cv-ta { display: block; width: 100%; height: 118px; margin-bottom: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font: 15px/1.6 var(--sans); color: var(--ink); }
+.cv-sw { display: flex; align-items: center; gap: 6px; margin: 6px 0; }
+.cv-sw > span { flex: 0 0 62px; font-size: 14px; color: var(--muted); }
+.cv-sw button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 2px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: 500 15px/1.25 var(--sans); cursor: pointer; }
+.cv-sw button[aria-pressed="true"] { background: #FBF3E6; border-color: var(--seal); color: var(--seal-deep); font-weight: 700; }
+.cv-sw button:disabled { opacity: .45; cursor: default; }
+.cv .note { margin-top: 10px; }
+.cv-next { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin-top: 10px; border: 1px solid var(--underline); border-radius: 12px; font-size: 16px; font-weight: 700; text-decoration: none; }
+.cv-next small { font-size: 12px; font-weight: 500; color: var(--muted); }
+@media (max-width: 400px) { .cv-t th, .cv-t td { font-size: 17px; } .cv-t tbody th { font-size: 15px; } }

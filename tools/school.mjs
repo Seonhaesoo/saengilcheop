@@ -1,6 +1,6 @@
 /* 생일첩 학년 계산 — /school/ (인덱스·라이브 폼), /school/{y}/ 출생연도별 학년·입학·졸업 연도·법적 나이 (1950 ~ 올해)
  * build.mjs 가 헬퍼를 담은 컨텍스트로 buildSchool(c) 를 호출한다. schoolTitle·schoolDesc 는 순수 함수라 test-school.mjs 에서 길이를 검사한다. */
-import { schoolOf, gradeOn, gradeList, legalAges, schoolYearOf, seasonYears, gradeInYear, agesInYear, EARLY_LAST_YEAR, EARLY_OPTIONAL_YEAR } from '../data/school.mjs';
+import { schoolOf, gradeOn, gradeList, legalAges, schoolYearOf, seasonYears, gradeInYear, agesInYear, entryText, earlyLastMonth, SUNEUNG_FIRST, cvRows, EARLY_LAST_YEAR, EARLY_OPTIONAL_YEAR } from '../data/school.mjs';
 import { pensionAge } from '../data/meta.mjs';
 
 /* 2026-11-25 쿠팡 파트너스 '간편 링크'(초등학교 입학 준비물 검색 결과) — 학년 계산기는 방문 1위이고, 다음 해 입학할
@@ -48,7 +48,7 @@ export function schoolDesc(y, today, ddiWord) {
   const kind = schoolKind(y, today);
   if (kind === 'pre') return `${y}년생은 ${F}년 미취학(만 ${aF.man}세, 연나이 ${aF.yeon}세). 초등학교 입학 ${s.elem}년 3월, 중학교 ${s.mid}년, 고등학교 ${s.high}년, 수능 ${s.suneung}년, 대학 ${s.univ}년(${s.hakbun}학번). ${Math.min(F, O)}·${Math.max(F, O)}년 학년과 나이, 성년이 되는 해까지.`;
   if (kind !== 'adult') return `${y}년생은 ${F}학년도(${F}년 3월~${F + 1}년 2월) ${gF.label}, ${O}학년도 ${gO.label}. ${F}년 만 ${aF.man}세(연나이 ${aF.yeon}세). 초등학교 입학 ${s.elem}년, 중학교 ${s.mid}년, 고등학교 ${s.high}년, 수능 ${s.suneung}년, 대학 ${s.univ}년(${s.hakbun}학번).`;
-  const early = e.early ? ` 1~2월생은 빠른 ${pad2(y % 100)}(${e.elem}년 입학·${e.hakbun}학번).` : y === EARLY_OPTIONAL_YEAR ? ' 1~2월생 조기입학 시 2002년생과 같은 학년.' : '';
+  const early = e.early ? ` 1~${earlyLastMonth(y)}월생은 빠른 ${pad2(y % 100)}(${e.elem}년 입학·${e.hakbun}학번).` : y === EARLY_OPTIONAL_YEAR ? ' 1~2월생 조기입학 시 2002년생과 같은 학년.' : '';
   return `${y}년생은 ${F}년 만 ${aF.man}세(연나이 ${aF.yeon}세, 세는나이 ${aF.se}세), ${O}년 만 ${aO.man}세, ${ddiWord}. 초등학교 입학 ${s.elem}년, 고등학교 졸업 ${s.hsGrad}년, 대학 ${s.univ}년(${s.hakbun}학번).${early} 성년·국민연금 받는 해까지.`;
 }
 
@@ -76,6 +76,8 @@ export function buildSchool(c) {
     const legal = legalAges(y);
     const inSchool = g.k >= 0 && g.k < 12;
     const twoCol = e.early;
+    const eM = `1~${earlyLastMonth(y)}월`, rM = `${earlyLastMonth(y) + 1}~12월`;   /* 빠른 생일 달 — 1950~1955년생은 1~3월(학년초가 4월이던 때) */
+    const suneung = s.suneung >= SUNEUNG_FIRST;   /* 수능 전 세대(예비고사·학력고사)에는 수능을 적지 않는다 */
     const optional = y === EARLY_OPTIONAL_YEAR;
     const child = g.stage === 'pre' || g.stage === 'elem' || g.stage === 'mid';
     const title = schoolTitle(y, today), desc = schoolDesc(y, today, color);
@@ -105,7 +107,7 @@ export function buildSchool(c) {
       ? `${y}년에 태어난 아이는 <strong>${today.y}년 ${today.m}월</strong> 기준 <strong>미취학</strong>(만 ${man}세, 연나이 ${yeon}세)입니다. <strong>${s.elem}년 3월</strong>에 초등학교에 입학해 ${s.elemGrad}년 2월 졸업, ${s.mid}년 중학교, ${s.high}년 고등학교 입학, ${s.suneung}년 11월 수능, ${s.hsGrad}년 2월 고등학교 졸업 순서로 이어집니다. 재수 없이 대학에 가면 <strong>${s.univ}년 ${s.hakbun}학번</strong>입니다.`
       : inSchool
         ? `${y}년에 태어난 사람은 <strong>${today.y}년 ${today.m}월</strong> 기준 <strong>${g.label}</strong>입니다. ${s.elem}년 3월에 초등학교에 입학했고, ${past(s.suneung, 11) ? `${s.suneung}년 11월 수능을 거쳐 ` : `${s.suneung}년 11월 수능을 보고 `}${s.hsGrad}년 2월에 고등학교를 ${past(s.hsGrad, 2) ? '졸업했습니다' : '졸업합니다'}. 만 나이는 생일 전 ${yeon - 1}세·생일 후 ${yeon}세, 연나이 ${yeon}세, 세는나이 ${yeon + 1}세이고 ${color}입니다.`
-        : `${y}년에 태어난 사람은 <strong>${today.y}년</strong> 기준 <strong>만 ${man}세</strong>(연나이 ${yeon}세, 세는나이 ${yeon + 1}세)이고 ${color}입니다. 초등학교는 ${s.elem}년 3월 입학, 고등학교는 ${s.hsGrad}년 2월 졸업, 재수 없이 대학에 갔다면 <strong>${s.univ}년 ${s.hakbun}학번</strong>입니다.${twoCol ? ` 1~2월생은 이른바 '빠른 ${yy}'에 해당해 한 해 먼저 ${e.elem}년에 입학했고 ${e.hakbun}학번입니다.` : ''}`;
+        : `${y}년에 태어난 사람은 <strong>${today.y}년</strong> 기준 <strong>만 ${man}세</strong>(연나이 ${yeon}세, 세는나이 ${yeon + 1}세)이고 ${color}입니다. 초등학교는 ${entryText(s.elem)} 입학, 고등학교는 ${s.hsGrad}년 2월 졸업, 재수 없이 대학에 갔다면 <strong>${s.univ}년 ${s.hakbun}학번</strong>입니다.${twoCol ? ` ${eM}생은 이른바 '빠른 ${yy}'에 해당해 한 해 먼저 ${e.elem}년에 입학했고 ${e.hakbun}학번입니다.` : ''}`;
 
     /* 사실 칸 — 앞세운 학년도(F)를 먼저, 나머지 해(O)는 아랫줄 */
     const facts = kind === 'adult'
@@ -117,14 +119,14 @@ export function buildSchool(c) {
   <div class="fact"><small>연나이 / 세는나이 (${F}년)</small><b>${aF.yeon} / ${aF.se}세</b><i>${F} − ${y}</i></div>`;
 
     const ms = [
-      ['초등학교 입학 (1학년)', (o) => `${o.elem}년 3월`, s.elem, 3],
+      ['초등학교 입학 (1학년)', (o) => entryText(o.elem), s.elem, 3],
       ['초등학교 6학년', (o) => `${o.elem + 5}년`, s.elem + 5, 3],
       ['초등학교 졸업', (o) => `${o.elemGrad}년 2월`, s.elemGrad, 2],
       ['중학교 입학 (1학년)', (o) => `${o.mid}년 3월`, s.mid, 3],
       ['중학교 3학년', (o) => `${o.mid + 2}년`, s.mid + 2, 3],
       ['중학교 졸업', (o) => `${o.midGrad}년 2월`, s.midGrad, 2],
       ['고등학교 입학 (1학년)', (o) => `${o.high}년 3월`, s.high, 3],
-      ['고등학교 3학년 · 수능', (o) => `${o.suneung}년 (수능 11월)`, s.suneung, 11],
+      suneung ? ['고등학교 3학년 · 수능', (o) => `${o.suneung}년${o.suneung >= SUNEUNG_FIRST ? ' (수능 11월)' : ''}`, s.suneung, 11] : ['고등학교 3학년', (o) => `${o.suneung}년`, s.suneung, 3],
       ['고등학교 졸업', (o) => `${o.hsGrad}년 2월`, s.hsGrad, 2],
       ['대학 입학 (재수 없이)', (o) => `${o.univ}년 3월 · <b>${o.hakbun}학번</b>`, s.univ, 3],
       ['대학 졸업 (4년제)', (o) => `${o.univGrad}년 2월`, s.univGrad, 2]
@@ -140,12 +142,12 @@ export function buildSchool(c) {
         : g.stage === 'univ'
           ? `고등학교를 ${s.hsGrad}년 2월에 졸업했습니다. 재수·휴학 없이 4년제 대학에 갔다면 ${today.y}년 ${today.m}월 기준 <strong>대학 ${g.k - 11}학년</strong>(${s.hakbun}학번)이고, ${s.univGrad}년 2월에 졸업합니다.`
           : `고등학교는 ${s.hsGrad}년 2월에 졸업했고, 재수 없이 대학에 갔다면 ${s.univ}년 입학 ${s.hakbun}학번, ${s.univGrad}년 2월 졸업입니다. ${today.y}년 기준 만 ${man}세입니다.`;
-    const classmates = y < EARLY_LAST_YEAR ? `같은 학년은 ${y}년 3월생부터 ${y + 1}년 2월생까지입니다.` : y === EARLY_LAST_YEAR ? `같은 학년은 ${y}년 3~12월생입니다(2003년 1~2월생부터는 다음 학년).` : `같은 학년은 ${y}년 1월생부터 12월생까지입니다.`;
+    const classmates = y < EARLY_LAST_YEAR ? `같은 학년은 ${y}년 ${earlyLastMonth(y) + 1}월생부터 ${y + 1}년 ${earlyLastMonth(y + 1)}월생까지입니다.` : y === EARLY_LAST_YEAR ? `같은 학년은 ${y}년 3~12월생입니다(2003년 1~2월생부터는 다음 학년).` : `같은 학년은 ${y}년 1월생부터 12월생까지입니다.`;
 
     const earlySection = twoCol ? `
 <section>
-<h2>${y}년 1~2월생 — '빠른 ${yy}'</h2>
-<p>${y}년 1~2월생은 옛 초·중등교육법의 "만 6세가 된 날의 다음 날 이후 첫 학년초(3월 1일)" 규정에 따라 <strong>${y - 1}년생과 같은 학년</strong>으로 ${e.elem}년 3월에 입학했습니다. 이른바 '빠른 ${yy}'에 해당하며, 고등학교 졸업은 ${e.hsGrad}년 2월, 재수 없이 대학에 갔다면 <strong>${e.hakbun}학번</strong>입니다. 위 표의 '1~2월생' 열이 이 경우입니다.</p>
+<h2>${y}년 ${eM}생 — '빠른 ${yy}'</h2>
+<p>${y}년 ${eM}생은 옛 ${y <= 1991 ? '교육법' : '초·중등교육법'}의 "만 6세가 된 날의 다음 날 이후 첫 학년초(${e.elem <= 1961 ? 4 : 3}월 1일)" 규정에 따라 <strong>${y - 1}년생과 같은 학년</strong>으로 ${entryText(e.elem)}에 입학했습니다. 이른바 '빠른 ${yy}'에 해당하며, 고등학교 졸업은 ${e.hsGrad}년 2월, 재수 없이 대학에 갔다면 <strong>${e.hakbun}학번</strong>입니다. 위 표의 '${eM}생' 열이 이 경우입니다.</p>
 <p class="note">빠른 년생은 2007년 법 개정으로 2009학년도 입학생부터 없어졌고, ${EARLY_LAST_YEAR}년 1~2월생이 마지막입니다. 취학 유예나 조기 입학을 했다면 실제 학년은 다를 수 있습니다.</p>
 </section>` : optional ? `
 <section>
@@ -163,17 +165,37 @@ export function buildSchool(c) {
         : gF.k <= 15 ? `${F}학년도에는 고등학교를 마친 나이(${s.hsGrad}년 2월 졸업)로, 재수·휴학 없이 4년제 대학에 갔다면 ${gF.label}(${s.hakbun}학번)입니다. ${F}년 나이는 연나이 ${aF.yeon}세, 만 ${aF.man}세입니다.`
           : `이미 고등학교를 졸업한 나이입니다(${s.hsGrad}년 2월 졸업). ${F}년 나이는 연나이 ${aF.yeon}세, 만 ${aF.man}세(생일 전 ${aF.manLo}세·생일 후 ${aF.manHi}세), 세는나이 ${aF.se}세입니다.`;
 
+    /* 이력서용 학력 칸(2026-12-26) — 고등학교를 마쳤거나 곧 마치는 해까지만. 고른 것은 화면에서만 쓰고 어디에도 남기지 않는다(js/school-cv.js) */
+    const hasCv = s.hsGrad <= today.y + 1;
+    const seg = (name, label, opts, cur) => `<div class="cv-sw" role="group" aria-label="${label}"><span>${label}</span>${opts.map(([v, t]) => `<button type="button" data-k="${name}" data-v="${v}" aria-pressed="${v === cur}">${t}</button>`).join('')}</div>`;
+    const cvWhen = ([yr, mo]) => (yr <= 1956 ? `${yr}년` : `${yr}년 ${mo}월`);
+    const cvTr = cvRows(y).map((r) => `<tr><th scope="row">${r.name}</th><td>${cvWhen(r.a)}</td><td>${cvWhen(r.z)}</td></tr>`).join('');
+    const cvBox = !hasCv ? '' : `<section class="cv" id="cv" data-y="${y}">
+<h2>이력서에 쓸 입학·졸업 연도</h2>
+${twoCol ? seg('early', '생일', [[0, `${rM}생`], [1, `${eM}생<br>빠른 ${yy}`]], 0) : optional ? seg('early', '초등 입학', [[0, '2010년'], [1, '2009년<br>조기입학']], 0) : ''}
+<table class="cv-t"><thead><tr><th scope="col">학교</th><th scope="col">입학</th><th scope="col">졸업</th></tr></thead><tbody aria-live="polite">${cvTr}</tbody></table>
+<button type="button" class="cv-copy" disabled>학력 복사하기</button>
+<p class="cv-msg" role="status"></p>
+<textarea class="cv-ta" readonly hidden aria-label="복사할 학력"></textarea>
+${seg('col', '최종 학력', [[0, '고졸'], [2, '2년제'], [3, '3년제'], [4, '4년제']], 4)}
+${seg('re', '재수', [[0, '없음'], [1, '1년'], [2, '2년']], 0)}
+${seg('mil', '군 휴학', [[0, '없음'], [2, '2년'], [3, '3년']], 0)}
+<p class="note">${s.elemGrad <= 1996 ? '1996년 2월까지 졸업했다면 그때 이름은 <a href="https://encykorea.aks.ac.kr/Article/E0056985" rel="nofollow noopener" target="_blank">국민학교</a>예요. ' : s.elem <= 1995 ? '초등학교는 1996년 3월에 <a href="https://encykorea.aks.ac.kr/Article/E0056985" rel="nofollow noopener" target="_blank">국민학교에서 바뀐 이름</a>이에요. ' : ''}제때 다녔을 때의 연도라, 제출 전에 졸업증명서와 맞춰 보세요.${y <= 1955 ? ` 새 학년은 <a href="https://theme.archives.go.kr/next/monthly/viewMain.do?year=2012&month=02" rel="nofollow noopener" target="_blank">1961년까지 4월</a>에 시작해서 ${eM}생이 한 해 먼저 들어갔어요.` : ''}</p>
+<a class="cv-next" href="${FILE}/photo/">이력서 사진 3×4cm로 맞추기 <small>파일첩</small></a>
+</section>
+`;
+
     const near = [];
     for (let z = y - 6; z <= y + 6; z++) if (z >= SCHOOL_Y0 && z <= Y1s) near.push(`<a href="${schoolUrl(z)}"${z === y ? ' class="cur"' : ''}><b>${z}년생</b><small>${shortOf(z)}</small></a>`);
 
     const body = `
 <div class="overline"><a href="/school/">생일첩 · 학년 계산</a> · ${yLink(y)}</div>
 <h1>${y}년생 — ${headline}</h1>
-<p class="lead">${lead}${pairSentence}</p>
+${cvBox}<p class="lead">${lead}${pairSentence}</p>
 <div class="facts">
   ${facts}
-  <div class="fact"><small>초등학교 입학</small><b>${s.elem}년 3월</b><i>${twoCol ? `1~2월생 ${e.elem}년 (빠른 ${yy})` : '1~2월생 동일'}</i></div>
-  <div class="fact"><small>고등학교 졸업</small><b>${s.hsGrad}년 2월</b><i>수능 ${s.suneung}년 11월</i></div>
+  <div class="fact"><small>초등학교 입학</small><b>${entryText(s.elem)}</b><i>${twoCol ? `${eM}생 ${e.elem}년 (빠른 ${yy})` : '1~2월생 동일'}</i></div>
+  <div class="fact"><small>고등학교 졸업</small><b>${s.hsGrad}년 2월</b><i>${suneung ? `수능 ${s.suneung}년 11월` : `고등학교 입학 ${s.high}년 3월`}</i></div>
   <div class="fact"><small>학번 · 띠</small><b>${s.hakbun}학번</b><i>${color}</i></div>
 </div>
 
@@ -187,7 +209,7 @@ ${pairRows}
 
 <section>
 <h2>${y}년생 학교 입학·졸업 연도</h2>
-<div class="tw"><table><thead><tr><th>과정</th><th>${twoCol ? '3~12월생' : '연도'}</th>${twoCol ? `<th>1~2월생 (빠른 ${yy})</th>` : ''}<th>지금</th></tr></thead><tbody>
+<div class="tw"><table><thead><tr><th>과정</th><th>${twoCol ? `${rM}생` : '연도'}</th>${twoCol ? `<th>${eM}생 (빠른 ${yy})</th>` : ''}<th>지금</th></tr></thead><tbody>
 ${msRows}
 </tbody></table></div>
 <p class="note">${classmates} ${ruleNote} 남성은 군 복무 기간만큼 대학 졸업이 늦어져 보통 ${s.univGradMil}년 전후에 졸업합니다.${!twoCol && !optional && y > EARLY_OPTIONAL_YEAR ? ' 2003년생부터는 1~2월생도 같은 해 출생자와 함께 입학합니다(빠른 년생 폐지).' : ''}</p>
@@ -196,7 +218,7 @@ ${msRows}
 <section>
 <h2>${y}년생은 지금 몇 학년인가요?</h2>
 <p>${now}</p>
-<div class="tw"><table><thead><tr><th>학년도</th><th>학년</th><th>연나이</th>${twoCol ? '<th>1~2월생 학년도</th>' : ''}</tr></thead><tbody>
+<div class="tw"><table><thead><tr><th>학년도</th><th>학년</th><th>연나이</th>${twoCol ? `<th>${eM}생 학년도</th>` : ''}</tr></thead><tbody>
 ${gRows}
 </tbody></table></div>
 <p class="note">학년도는 3월 1일에 시작해 다음 해 2월 말에 끝납니다. 1~2월은 아직 이전 학년도입니다. 연나이는 그 학년도가 시작하는 해 기준입니다.</p>
@@ -224,7 +246,7 @@ ${y === F - 7 ? entryBox(F) : ''}
 <h3>${y}년생은 ${F}년에 ${kind === 'adult' ? '몇 살인가요' : '몇 학년인가요'}?</h3>
 <p>${faq1}</p>
 <h3>${y}년생 초등학교 입학 연도와 학번은?</h3>
-<p>${s.elem}년 3월 초등학교 입학, ${s.hsGrad}년 2월 고등학교 졸업, 재수 없이 대학에 갔다면 ${s.univ}년 입학 ${s.hakbun}학번입니다.${twoCol ? ` 1~2월생(빠른 ${yy})은 ${e.elem}년 입학, ${e.hakbun}학번입니다.` : ''}</p>
+<p>${entryText(s.elem)} 초등학교 입학, ${s.hsGrad}년 2월 고등학교 졸업, 재수 없이 대학에 갔다면 ${s.univ}년 입학 ${s.hakbun}학번입니다.${twoCol ? ` ${eM}생(빠른 ${yy})은 ${e.elem}년 입학, ${e.hakbun}학번입니다.` : ''}</p>
 ${faq3}
 </section>
 
@@ -234,7 +256,7 @@ ${faq3}
 `;
     c.lastmod[url] = SEASON_DATE;
     write(url, shell({
-      url, title, desc, body,
+      url, title, desc, body, extraBody: hasCv ? '<script src="/js/school-cv.js" defer></script>' : '',
       jsonld: [crumbs([{ name: '생일첩', url: '/' }, { name: '학년 계산', url: '/school/' }, { name: `${y}년생`, url }]),
         { '@context': 'https://schema.org', '@type': 'Article', headline: title, description: desc, datePublished: SCHOOL_PUBLISHED, dateModified: SEASON_DATE, inLanguage: 'ko', author: { '@type': 'Organization', name: '생일첩' }, publisher: { '@type': 'Organization', name: '생일첩' }, mainEntityOfPage: c.SITE + url }]
     }));

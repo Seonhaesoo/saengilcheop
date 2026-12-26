@@ -1,5 +1,5 @@
 /* 생일첩 — 학년·입학 연도·법적 나이 계산 테스트 (node tools/test-school.mjs) */
-import { schoolOf, gradeOn, gradeList, legalAges, schoolYearOf, isEarly, EARLY_LAST_YEAR, seasonYears, gradeInYear, agesInYear } from '../data/school.mjs';
+import { schoolOf, gradeOn, gradeList, legalAges, schoolYearOf, isEarly, EARLY_LAST_YEAR, seasonYears, gradeInYear, agesInYear, entryText, cvRows } from '../data/school.mjs';
 import { schoolTitle, schoolDesc, SCHOOL_Y0 } from './school.mjs';
 import { pensionAge } from '../data/meta.mjs';
 
@@ -101,6 +101,22 @@ eq('설명 160자 이하', longDesc, 0);
 eq('2002년생 설명에 빠른 02', schoolDesc(2002, T, '검은 말띠').includes('빠른 02(2008년 입학·20학번)'), true);
 eq('2003년생 설명에 조기입학', schoolDesc(2003, T, '푸른 양띠').includes('조기입학 시 2002년생과 같은 학년'), true);
 eq('2019년생 설명에 두 학년도', schoolDesc(2019, N, '노란 돼지띠').startsWith('2019년생은 2027학년도(2027년 3월~2028년 2월) 초등학교 2학년, 2026학년도 초등학교 1학년. 2027년 만 7~8세(연나이 8세)'), true);
+
+/* 이력서용 학력 — 학년초 4월(1961년까지)·국민학교 이름·브라우저 쪽(src/js/school-cv.js)과 같은 답 */
+eq('1954년생 4월 입학, 1955년생 3월 입학', [entryText(schoolOf(1954).elem), entryText(schoolOf(1955).elem)], ['1961년 4월', '1962년 3월']);
+eq('1955년 3월생은 1961년 4월 입학, 1956년 3월생은 1963년', [schoolOf(1955, 3).elem, schoolOf(1955, 4).elem, schoolOf(1956, 3).elem, schoolOf(1956, 2).elem], [1961, 1962, 1963, 1962]);
+eq('1970년생 이력서', cvRows(1970), [{ name: '국민학교', a: [1977, 3], z: [1983, 2] }, { name: '중학교', a: [1983, 3], z: [1986, 2] }, { name: '고등학교', a: [1986, 3], z: [1989, 2] }, { name: '대학교', a: [1989, 3], z: [1993, 2] }]);
+eq('1983·1984년생 초등 이름', [cvRows(1983)[0].name, cvRows(1984)[0].name, cvRows(1984, { early: true })[0].name], ['국민학교', '초등학교', '국민학교']);
+eq('재수 1·휴학 2·4년제', cvRows(1991, { re: 1, mil: 2 })[3], { name: '대학교', a: [2011, 3], z: [2017, 2] });
+eq('고졸은 세 줄', cvRows(1970, { col: 0 }).length, 3);
+const winBak = globalThis.window; delete globalThis.window;
+await import('../src/js/school-cv.js');
+let cvDiff = 0;
+for (let y = 1950; y <= 2008; y++) for (const early of [0, 1]) for (const col of [0, 2, 3, 4]) for (const re of [0, 1, 2]) for (const mil of [0, 2, 3]) {
+  if (JSON.stringify(globalThis.__cvRows(y, { early, col, re, mil })) !== JSON.stringify(cvRows(y, { early: !!early, col, re, mil }))) cvDiff++;
+}
+eq('브라우저 계산과 같음 (1950~2008 × 모든 고르기)', cvDiff, 0);
+if (winBak !== undefined) globalThis.window = winBak;
 
 console.log(`${fail ? 'FAIL' : 'PASS'} — ${pass} 통과, ${fail} 실패`);
 process.exit(fail ? 1 : 0);

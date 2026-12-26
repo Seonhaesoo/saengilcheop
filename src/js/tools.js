@@ -198,7 +198,7 @@
     });
   }
 
-  /* ---------- 학년 계산 (data/school.mjs 와 같은 규칙: 출생연도+7년 3월 입학, 2002년생까지 1~2월생은 한 해 먼저) ---------- */
+  /* ---------- 학년 계산 (data/school.mjs 와 같은 규칙: 출생연도+7년 3월 입학, 2002년생까지 1~2월생은 한 해 먼저, 학년초가 4월이던 1950~1955년생은 1~3월생) ---------- */
   var sf = document.getElementById('school-form');
   if (sf) {
     var T5 = today();
@@ -211,7 +211,7 @@
     sf.addEventListener('submit', function (e) {
       e.preventDefault();
       var by = +sy5.value, bm = +sm5.value;
-      var early = by <= 2002 && bm <= 2;
+      var eLast = by >= 1950 && by <= 1955 ? 3 : 2, early = by <= 2002 && bm <= eLast;
       var base = early ? by - 1 : by;
       var elem = base + 7, hsGrad = base + 19, univ = base + 19;
       var syr = T5.m >= 3 ? T5.y : T5.y - 1;
@@ -222,7 +222,7 @@
       var man = yeon <= 0 ? '0' : bm < T5.m ? String(yeon) : bm > T5.m ? String(yeon - 1) : (yeon - 1) + '~' + yeon;
       var now = gradeAt(syr);
       var nY = T5.y + 1, nYeon = nY - by;
-      var note = early ? ' 1~2월생이라 <b>빠른 ' + pad(by % 100) + '</b>에 해당해 ' + (by - 1) + '년생과 같은 학년입니다.' : (by === 2003 && bm <= 2 ? ' 2003년 1~2월생은 법 기준으로 2003년생과 같은 학년이지만, 2009년에 조기입학했다면 한 해 위(2002년생과 같은 학년)입니다.' : '');
+      var note = early ? ' 1~' + eLast + '월생이라 <b>빠른 ' + pad(by % 100) + '</b>에 해당해 ' + (by - 1) + '년생과 같은 학년입니다.' : (by === 2003 && bm <= 2 ? ' 2003년 1~2월생은 법 기준으로 2003년생과 같은 학년이지만, 2009년에 조기입학했다면 한 해 위(2002년생과 같은 학년)입니다.' : '');
       show(document.getElementById('school-out'),
         '<p class="lead"><b>' + by + '년 ' + bm + '월생</b>은 ' + T5.y + '년 ' + T5.m + '월 기준 <b>' + now + '</b>입니다. ' + (syr + 1) + '학년도(' + (syr + 1) + '년 3월부터)에는 <b>' + gradeAt(syr + 1) + '</b>입니다.' + note + '</p>' +
         '<div class="facts">' +
@@ -230,8 +230,8 @@
         fact(sO + '학년도', gradeAt(sO), sO + '년 3월 ~ ' + (sO + 1) + '년 2월' + (sO === syr ? ' (지금)' : '')) +
         fact('만 나이 (' + T5.y + '년 ' + T5.m + '월)', man + '세', '연나이 ' + yeon + ' · 세는나이 ' + (yeon + 1)) +
         fact(nY + '년 나이', '만 ' + Math.max(nYeon - 1, 0) + '~' + nYeon + '세', '연나이 ' + nYeon + ' · 세는나이 ' + (nYeon + 1)) +
-        fact('초등학교 입학', elem + '년 3월', '졸업 ' + (elem + 6) + '년 2월') +
-        fact('고등학교 졸업', hsGrad + '년 2월', '수능 ' + (hsGrad - 1) + '년 11월') +
+        fact('초등학교 입학', elem + '년 ' + (elem <= 1961 ? 4 : 3) + '월', '졸업 ' + (elem + 6) + '년 2월') +
+        fact('고등학교 졸업', hsGrad + '년 2월', hsGrad > 1993 ? '수능 ' + (hsGrad - 1) + '년 11월' : '입학 ' + (hsGrad - 3) + '년 3월') +
         fact('대학 입학', univ + '년', pad(univ % 100) + '학번 · 졸업 ' + (univ + 4) + '년') +
         fact('성년 (만 19세)', (by + 19) + '년', '술·담배는 ' + (by + 19) + '년 1월 1일부터') +
         '</div>' +

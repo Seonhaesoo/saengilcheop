@@ -9,7 +9,29 @@ import { pensionAge } from './meta.mjs';
 
 export const EARLY_LAST_YEAR = 2002;      /* 1~2월생이 한 해 먼저 입학한 마지막 출생연도 */
 export const EARLY_OPTIONAL_YEAR = 2003;  /* 폐지 첫해 — 1~2월생 조기입학이 잦았던 해 */
-export const isEarly = (y, m) => y <= EARLY_LAST_YEAR && m >= 1 && m <= 2;
+/* 학년초 — 1961년까지는 4월 1일, 1962년부터 3월 1일(1961.8.12 교육법 개정, 법률 제680호. 국가기록원 '이달의 기록' 2012년 2월).
+ * 학년초가 4월이던 1956~1961년 입학은 3월생도 한 해 먼저 들어갔다 → 1950~1955년생은 1~3월생이 빠른 생일 */
+export const APRIL_LAST = 1961;
+export const entryMonth = (yr) => (yr <= APRIL_LAST ? 4 : 3);
+export const earlyLastMonth = (y) => (y >= 1950 && y <= 1955 ? 3 : 2);
+export const isEarly = (y, m) => y <= EARLY_LAST_YEAR && m >= 1 && m <= earlyLastMonth(y);
+/* 국민학교 → 초등학교: 1996년 3월 1일 (한국민족문화대백과 '초등학교'). 졸업할 때의 이름을 쓴다 */
+/* 입학 시기 — 1956년 이전은 학년초가 여러 번 바뀌어 달을 적지 않는다 */
+export const entryText = (yr) => (yr <= 1956 ? `${yr}년` : `${yr}년 ${entryMonth(yr)}월`);
+export const elemName = (gradYear) => (gradYear <= 1996 ? '국민학교' : '초등학교');
+export const SUNEUNG_FIRST = 1993;   /* 첫 수능(1994학년도) */
+
+/* 이력서용 학력 줄 — early 한 해 먼저 입학, col 대학 햇수(0·2·3·4), re 재수, mil 휴학. src/js/school-cv.js 와 같은 규칙(test-school.mjs 가 맞춰 본다) */
+export function cvRows(y, { early = false, col = 4, re = 0, mil = 0 } = {}) {
+  const b = early ? y - 1 : y;
+  const rows = [
+    { name: elemName(b + 13), a: [b + 7, entryMonth(b + 7)], z: [b + 13, 2] },
+    { name: '중학교', a: [b + 13, 3], z: [b + 16, 2] },
+    { name: '고등학교', a: [b + 16, 3], z: [b + 19, 2] }
+  ];
+  if (col) rows.push({ name: col === 4 ? '대학교' : '전문대학', a: [b + 19 + re, 3], z: [b + 19 + re + col + mil, 2] });
+  return rows;
+}
 
 /* 출생연도(·월) → 입학·졸업 연도. base 는 같은 학년의 3~12월생 출생연도 */
 export function schoolOf(y, m = 6) {
