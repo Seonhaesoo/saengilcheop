@@ -190,9 +190,10 @@ ${others(url)}
     const main = coming[0] || list[list.length - 1];
     const dd = (s) => (s.left < 0 ? '끝남' : K.dday(s.left));
     const nth = (o) => `${o.m}월 ${['첫째', '둘째', '셋째', '넷째', '다섯째'][Math.floor((o.d - 1) / 7)]} ${W(o)}요일`;
-    const marks = [300, 200, 100, 50, 30, 10, 1];
+    const marks = [300, 200, 100, 50, 30, 10, 1], pad2 = (n) => String(n).padStart(2, '0'), sd = (o) => `<span class="su-n">${o.y}. ${o.m}. ${o.d}. (${W(o)})</span>`;
+    list.sort((a, b) => (a === main ? -1 : b === main ? 1 : 0));   /* 다가오는 시험을 앞에 — 끝난 시험은 표에만 (2026-12-26) */
     const title = `수능 D-day — ${list.map((s) => s.name).join('·')} 수능 날짜와 남은 날`;
-    const desc = `${list.map((s) => `${s.name} 수능은 ${dW(s.e)}`).join(', ')}입니다. 오늘 기준 D-day와 남은 시간, 성적 통지일, 수능 100일 전 날짜를 한눈에. 교육부 발표 기준.`;
+    const desc = `${list.map((s) => `${s.name} 수능은 ${dW(s.e)}`).join(', ')}입니다. 오늘 기준 D-day와 남은 시간, 성적 통지일, D-300부터 D-1까지 날짜를 한눈에. 교육부 발표 기준.`;
     const faq = [
       ...list.map((s) => [`${s.name} 수능은 언제인가요?`, `${dW(s.e)}입니다. 성적은 ${dW(s.sc)}에 통지됩니다. ${s.grade3}년생이 고3으로 치르는 시험입니다.`]),
       [`${main.name} 수능 100일 전은 언제인가요?`, `${dW(K.addDays(main.e, -100))}입니다. 시험일에서 100일을 거꾸로 센 날짜입니다.`],
@@ -202,27 +203,25 @@ ${others(url)}
     const body = `
 <div class="overline">생일첩 · 디데이</div>
 <h1>수능 D-day</h1>
-<p class="lead"><strong>${main.name} 대학수학능력시험</strong>은 <strong>${dW(main.e)}</strong>에 치릅니다.${main.left >= 0 ? ` ${K.fmt(T)} 기준 <strong>${dd(main)}</strong>입니다.` : ''} 아래 숫자는 오늘 날짜에 맞춰 자동으로 바뀝니다.</p>
-${list.map((s) => `<div class="facts" data-suneung="${s.iso}">
-  <div class="fact hi"><small>${s.name} 수능</small><b data-k="dday">${dd(s)}</b><i>${dW(s.e)}</i></div>
-  <div class="fact"><small>남은 시간</small><b class="cd" data-k="count">${s.left > 0 ? s.left + '일' : s.left === 0 ? '오늘이 시험일입니다' : '시험이 끝났습니다'}</b><i>시험일 0시까지 · 한국 시각</i></div>
-  <div class="fact"><small>성적 통지</small><b>${s.sc.m}월 ${s.sc.d}일</b><i>${s.sc.y}년 · ${W(s.sc)}요일</i></div>
-</div>`).join('\n')}
+<div class="su-big" data-suneung="${main.iso}">
+  <small>${main.name} 수능</small>
+  <b data-k="dday">${dd(main)}</b>
+  <span>${dW(main.e)}</span>
+  <i data-k="count">${main.left > 0 ? main.left + '일 남음' : main.left === 0 ? '오늘이 시험일입니다' : '시험이 끝났습니다'}</i>
+</div>
+<h2 class="su-h">앞으로 이런 날이 와요</h2>
+<ol class="su-line">
+${marks.map((n) => [n, K.addDays(main.e, -n)]).filter(([, o]) => K.diff(T, o) > 0).map(([n, o]) => `<li data-day="${o.y}-${pad2(o.m)}-${pad2(o.d)}"><b>D-${n}</b><span>${dW(o)}</span></li>`).join('\n')}
+<li class="on"><b>수능</b><span>${dW(main.e)}</span></li>
+<li><b>성적</b><span>${dW(main.sc)}</span></li>
+</ol>
 <section>
 <h2>수능 날짜</h2>
-<div class="tw"><table><thead><tr><th>학년도</th><th>시험일</th><th>요일</th><th>성적 통지</th><th>고3</th></tr></thead><tbody>
-${list.map((s) => `<tr><td><b>${s.name}</b></td>${tdW(s.e)}<td>${s.sc.m}월 ${s.sc.d}일 (${W(s.sc)})</td><td><a href="/school/${s.grade3}/">${s.grade3}년생</a></td></tr>`).join('\n')}
+<div class="tw"><table><thead><tr><th>학년도</th><th>시험일</th><th>성적 통지</th><th>고3</th></tr></thead><tbody>
+${list.map((s) => `<tr><td><b>${s.name}</b></td><td>${sd(s.e)}</td><td><span class="su-n">${s.sc.m}. ${s.sc.d}. (${W(s.sc)})</span></td><td><a href="/school/${s.grade3}/">${s.grade3}년생</a></td></tr>`).join('\n')}
 </tbody></table></div>
 <p class="note">${new Set(list.map((s) => nth(s.e))).size === 1 ? `${list.length > 1 ? '모두 ' : ''}${nth(list[0].e)}` : list.map((s) => `${s.name} 수능은 ${nth(s.e)}`).join(', ')}입니다. 고3 출생연도는 재수·조기입학 없이 다닌 경우입니다.</p>
 <p class="note">출처: ${list.map((s) => `<a href="${s.href}" rel="noopener">${s.src}</a>`).join(' · ')}. 원서 접수 기간과 시간표 같은 세부 일정은 <a href="https://www.suneung.re.kr/" rel="noopener">한국교육과정평가원 수능 누리집</a>의 시행기본계획·세부계획에서 확인하세요.</p>
-</section>
-<section>
-<h2>D-100, D-30은 언제</h2>
-<div class="tw"><table><thead><tr><th>남은 날</th>${list.map((s) => `<th>${s.name}</th>`).join('')}</tr></thead><tbody>
-${marks.map((n) => `<tr><td><b>D-${n}</b></td>${list.map((s) => `<td>${dW(K.addDays(s.e, -n))}</td>`).join('')}</tr>`).join('\n')}
-<tr class="sub"><td><b>D-day</b></td>${list.map((s) => `<td>${dW(s.e)}</td>`).join('')}</tr>
-</tbody></table></div>
-<p class="note">D-day는 시험 당일, D-1은 시험 전날입니다. 오늘은 빼고 시험일까지 남은 날을 셉니다.</p>
 </section>
 ${faqHtml(faq)}
 <p class="note"><a href="/school/">학년 계산기 — 출생연도별 수능 연도·학번</a> · <a href="/dday/">디데이·100일 계산기</a> · <a href="/age/">만 나이 계산기</a></p>

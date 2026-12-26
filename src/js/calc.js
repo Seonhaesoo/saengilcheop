@@ -186,6 +186,7 @@
   /* 수능 D-day — 시험일은 한국 시각 기준. 페이지에 박아 둔 날짜(data-date)로 D-day·남은 시간을 다시 계산 */
   var su = document.querySelectorAll('[data-suneung]');
   if (su.length) {
+    [].forEach.call(document.querySelectorAll('.su-line li[data-day]'), function (li) { var a = li.getAttribute('data-day').split('-').map(Number); if (K.diff(K.from(Date.now() + 9 * 3600e3), K.date(a[0], a[1], a[2])) < 0) li.hidden = true; });   /* 지난 고비는 감춘다 */
     var KST = 9 * 3600e3;
     var tick = function () {
       var now = Date.now();
