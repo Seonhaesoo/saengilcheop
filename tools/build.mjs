@@ -4,7 +4,7 @@
  *  /{y}/             연도별 (띠·나이·학번)
  *  /md/{mm}-{dd}/    월일별 (별자리·탄생석·연도표)
  *  /ddi/{slug}/      12띠
- *  /zodiac/{slug}/   12별자리
+ *  /zodiac/{slug}/   12별자리 · /zodiac/match/ 별자리 궁합 (tools/zodiac.mjs)
  *  /army/ /couple/ /wedding/ /suneung/  날짜 계산기 (tools/calc.mjs, 계산은 src/js/calc.js)
  *  /janchi/          환갑·칠순·팔순·백일·돌 날짜 (tools/janchi.mjs, 셈은 src/js/janchi.js)
  *  /cal/print/       달력 인쇄(A4)·휴대폰 배경화면 (tools/calprint.mjs, 그리기는 src/js/calprint.js)
@@ -27,6 +27,7 @@ import { buildLunar } from './lunar.mjs';
 import { buildJanchi } from './janchi.mjs';
 import { buildCalprint } from './calprint.mjs';
 import { buildBio } from './biorhythm.mjs';
+import { buildZodiac, zChips, zMatchSection } from './zodiac.mjs';
 import { schoolOf, gradeList, seasonYears, gradeInYear, agesInYear, entryText, earlyLastMonth } from '../data/school.mjs';
 import { ALMANAC } from '../data/holidays.mjs';
 import { publishedTime } from '../data/solar-terms.mjs';
@@ -692,12 +693,14 @@ function zodiacPage(z) {
   const body = `
 <div class="overline"><a href="/zodiac/">생일첩 · 12별자리</a></div>
 <h1>${z.sym} ${z.kor} — ${z.from[0]}월 ${z.from[1]}일 ~ ${z.to[0]}월 ${z.to[1]}일</h1>
-<p class="lead">${z.kor}(${z.en})는 <strong>${z.el}</strong>의 별자리입니다. 탄생석은 ${z.from[0]}월생 ${BIRTHSTONE[z.from[0]].name}, ${z.to[0]}월생 ${BIRTHSTONE[z.to[0]].name}.</p>
+${zChips(z.slug)}
+<p class="lead">탄생석은 ${z.from[0]}월생 ${BIRTHSTONE[z.from[0]].name}, ${z.to[0]}월생 ${BIRTHSTONE[z.to[0]].name}.</p>
 <section>
 <h2>${z.kor}의 성격</h2>
 <p>${z.trait}</p>
-<p class="callout">별자리는 태어난 달의 태양 위치로 보는 서양 점성술이고, 띠와 일주는 동양 명리의 관점입니다. 두 가지를 함께 보면 자신을 더 입체적으로 이해할 수 있습니다. <a href="/">생년월일로 내 페이지 열기</a></p>
+<p><a href="/">생년월일을 넣으면 띠와 일주까지 나와요</a></p>
 </section>
+${zMatchSection(z)}
 <section>
 <h2>${z.kor} 생일 날짜</h2>
 <div class="grid g6">${dates.join('')}</div>
@@ -728,7 +731,6 @@ ${ddiYearBox(true)}
 <section><h2>띠별 태어난 해</h2>
 ${dyRows}
 <p class="note">띠는 보통 설날에 바뀝니다. 1~2월생은 그해 설날 전에 태어났으면 앞 해의 띠입니다. 사주에서는 입춘(2월 3~5일)을 기준으로 봅니다.</p></section>`, extraBody: lnyScript() + '<script src="/js/tools.js" defer></script>', jsonld: crumbs([{ name: '생일첩', url: '/' }, { name: '12띠', url: '/ddi/' }]) }));
-  write('/zodiac/', shell({ url: '/zodiac/', title: '12별자리 날짜와 성격', desc: '물병자리부터 염소자리까지 12별자리의 날짜 범위와 성격, 탄생석.', body: `<div class="overline">생일첩</div><h1>12별자리</h1><p class="lead">태어난 날짜로 별자리를 찾고, 별자리별 성격과 날짜별 생일 페이지까지 볼 수 있습니다.</p><section><div class="grid g3">${zList}</div></section>`, jsonld: crumbs([{ name: '생일첩', url: '/' }, { name: '12별자리', url: '/zodiac/' }]) }));
   const mdList = Array.from({ length: 12 }, (_, i) => i + 1).map((m) => `<h3>${m}월</h3><div class="grid g6">${Array.from({ length: dim(2000, m) }, (_, j) => j + 1).map((d) => `<a href="${mdUrl(m, d)}">${d}일</a>`).join('')}</div>`).join('');
   write('/md/', shell({ url: '/md/', title: '월일별 생일 — 별자리·탄생석·연도별 일주', desc: '1월 1일부터 12월 31일까지 366개 생일의 별자리, 탄생석, 연도별 요일·띠·일주표.', body: `<div class="overline">생일첩</div><h1>월일별 생일</h1><p class="lead">태어난 해와 상관없이 월일로 보는 페이지입니다. 별자리와 탄생석, 그리고 ${Y0}~${Y1}년 각 해의 요일·띠·일주를 한 표로 볼 수 있습니다.</p><section>${mdList}</section>`, jsonld: crumbs([{ name: '생일첩', url: '/' }, { name: '월일별', url: '/md/' }]) }));
 }
@@ -769,6 +771,7 @@ function homePage() {
 <a href="/cal/print/#wall"><b>배경화면</b><small>휴대폰 달력 그림</small></a>
 ${[today.y, today.y + 1].filter((y) => ALMANAC[y]).map((y) => `<a href="/holidays/${y}/"><b>${y}년 연차</b><small>쓰면 며칠 쉬나</small></a>`).join('\n')}
 <a href="/biorhythm/"><b>바이오리듬</b><small>오늘 몸·기분·머리</small></a>
+<a href="/zodiac/match/"><b>별자리 궁합</b><small>두 사람 별자리로</small></a>
 </div>
 <h3>날짜 계산기</h3>
 <div class="grid g2">
@@ -940,6 +943,7 @@ buildBaby(ctx);
 buildLunar(ctx);
 buildJanchi(ctx);
 buildBio(ctx);
+buildZodiac(ctx);
 staticPages();
 /* /cal/ 로 바로 들어온 사람은 올해 달력으로 (2026-12-26) */
 fs.mkdirSync(path.join(OUT, 'cal'), { recursive: true });
