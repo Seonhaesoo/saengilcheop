@@ -164,6 +164,7 @@ ${leaveUrl ? `<p class="note">연차 2~4일로 9~10일을 쉬는 방법은 <a hr
 <h2>${y}년 공휴일 표</h2>
 ${holYearTable(hol)}
 <p class="note">${SUBST_NOTE}</p>
+${y === 2027 || y === 2028 ? `<p class="note">일정을 적을 달력이 필요하면 <a href="https://filecheop.com/excel-calendar/">${y}년 엑셀 달력</a>(파일첩)에 공휴일이 표시되어 있습니다.</p>` : ''}
 <p class="note">${alm ? `출처: ${alm.by} '${y}년도 월력요항'(${alm.published.slice(0, 4)}년 ${+alm.published.slice(5, 7)}월 ${+alm.published.slice(8)}일 관보 게재)과 대조했습니다. 월력요항 기준 공휴일 ${alm.total}일, 3일 이상 연휴 ${alm.long}번, 주 5일 기준 쉬는 날 ${alm.rest}일로 이 페이지의 계산과 같습니다. <a href="${alm.href}" rel="noopener">한국천문연구원 ${y}년 달력자료</a> · <a href="${LAW_HOL}" rel="noopener">관공서의 공휴일에 관한 규정</a>` : `「<a href="${LAW_HOL}" rel="noopener">관공서의 공휴일에 관한 규정</a>」으로 계산한 날짜입니다.${y > today.y ? ` ${y}년 월력요항은 보통 ${y - 1}년 6월쯤 우주항공청이 발표하며, 발표되면 대조해 고칩니다.` : ''}`}</p>
 </section>
 
