@@ -67,6 +67,13 @@ table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 10px 
 th, td { padding: 7px 8px; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: top; }
 th { background: var(--paper); font-weight: 700; white-space: nowrap; font-size: 12.5px; color: var(--muted); }
 td a { text-decoration: none; }
+/* 연도 페이지 — 올해·내년 나이 표 (2026-12-26) */
+.facts.f3 { grid-template-columns: repeat(3, 1fr); }
+.age2 th:not(:first-child), .age2 td:not(:first-child) { text-align: center; }
+.age2 td { font-size: 14.5px; }
+.age2 td small { color: var(--muted); font-size: 12.5px; }
+.age2 .man { background: #FBF3E6; }
+.age2 .man b { font-family: var(--serif); font-size: 18px; color: var(--ink); }
 .tw { overflow-x: auto; }
 .r { text-align: right; }
 
@@ -247,6 +254,7 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 /* 임신 주수 — 결과 링크·지우기 (2026-12-26) */
 .preg-keep { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 .preg-del, .preg-save, .preg-mine { min-height: 44px; padding: 0 14px; border: 0; background: none; font: inherit; font-size: 14px; color: var(--seal-deep); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.preg-cal { margin-top: 10px; }
 .preg-keep .note { flex-basis: 100%; margin: 0; }
 .preg-keep input { flex: 1 1 100%; min-width: 0; font: inherit; font-size: 14px; padding: 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--ink); }
 .card-ex { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; }

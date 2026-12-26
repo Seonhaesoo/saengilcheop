@@ -483,7 +483,6 @@ ${zs.map((z) => `<h3>${z.sym} ${z.kor} (${z.from[0]}월 ${z.from[1]}일 ~ ${z.to
 function yearPage(y) {
   const url = yearUrl(y);
   const ddi = ddiOfYear(y), g = yearGanji(y), lny = lunarNewYear(y), ip = ipchunKst(y);
-  const yeon = today.y - y;
   const sc = school(y, 6), scE = school(y, 1);
   const sameDdi = [];
   for (let yy = y - 60; yy <= y + 60; yy += 12) if (yy >= Y0 && yy <= Y1) sameDdi.push(`<a href="${yearUrl(yy)}"${yy === y ? ' class="cur"' : ''}><b>${yy}</b><small>${colorDdiShort(yy)}</small></a>`);
@@ -495,11 +494,15 @@ function yearPage(y) {
   const body = `
 <div class="overline">생일첩 · 연도별</div>
 <h1>${y}년생 — ${g.kor}년 ${colorDdi(y)}</h1>
-<p class="lead">${y}년에 태어난 사람은 <strong>${g.kor}(${g.han})년 ${colorDdi(y)}</strong>입니다. <span data-live="year">${today.y}</span>년 기준 <strong>만 ${manOf(y, today.y)}세</strong>${yeon > 0 ? `(생일이 지났으면 ${yeon}세)` : ''}, 연나이 <strong>${yeon}세</strong>, 세는나이 <strong>${yeon + 1}세</strong>입니다. ${AGE_B}년에는 <strong>만 ${aB.man}세</strong>(생일 전 ${aB.manLo}세·생일 후 ${aB.manHi}세), 연나이 ${aB.yeon}세, 세는나이 ${aB.se}세가 됩니다. 재수 없이 대학에 갔다면 <strong>${sc.hakbun}학번</strong>입니다.</p>
-<div class="facts">
-  <div class="fact hi"><small>만 나이 (${AGE_F}년)</small><b>${aF.man}세</b><i>${aF.yeon <= 0 ? '그 해 태어남' : `생일 전 ${aF.manLo} · 생일 후 ${aF.manHi}`}</i></div>
-  <div class="fact"><small>만 나이 (${AGE_O}년)</small><b>${aO.man}세</b><i>${aO.yeon <= 0 ? '그 해 태어남' : `생일 전 ${aO.manLo} · 생일 후 ${aO.manHi}`}</i></div>
-  <div class="fact"><small>연나이 / 세는나이 (${AGE_F}년)</small><b>${aF.yeon} / ${aF.se}세</b><i>${AGE_O}년 ${aO.yeon} / ${aO.se}세</i></div>
+<p class="lead">${y}년생은 올해(${AGE_A}년) <strong>만 ${aA.man}세</strong>, 내년에는 <strong>만 ${aB.man}세</strong>예요. ${g.kor}(${g.han})년 ${colorDdi(y)}이고, 재수 없이 대학에 갔다면 <strong>${sc.hakbun}학번</strong>이에요.</p>
+<div class="tw"><table class="age2"><thead><tr><th>${y}년생 나이</th><th>올해 (${AGE_A}년)</th><th>내년 (${AGE_B}년)</th></tr></thead><tbody>
+<tr class="man"><td>만 나이 <small>생일 전</small></td><td>${aA.yeon > 0 ? `<b>${aA.manLo}세</b>` : '–'}</td><td>${aB.yeon > 0 ? `<b>${aB.manLo}세</b>` : '–'}</td></tr>
+<tr class="man"><td>만 나이 <small>생일부터</small></td><td><b>${aA.manHi}세</b></td><td><b>${aB.manHi}세</b></td></tr>
+<tr><td>연나이</td><td>${aA.yeon}세</td><td>${aB.yeon}세</td></tr>
+<tr><td>세는나이</td><td>${aA.se}세</td><td>${aB.se}세</td></tr>
+</tbody></table></div>
+<p class="note">만 나이는 해가 바뀔 때가 아니라 생일에 한 살 올라가요.${isLeap(y) ? ' 2월 29일생은 평년이면 3월 1일부터 올라가요.' : ''} <a href="/age/">생일로 정확히 계산하기</a></p>
+<div class="facts f3">
   <div class="fact"><small>띠</small><b>${ddi.animal}</b><i>${STEM_COLOR[stemOfYear(y)]}(${STEM_COLOR_WORD[STEM_COLOR[stemOfYear(y)]]}) ${ddi.han}</i></div>
   <div class="fact"><small>설날 · 입춘</small><b>${lny.m}월 ${lny.d}일</b><i>입춘 ${ip.m}월 ${ip.d}일 ${pad(ip.hh)}:${pad(ip.mm)}</i></div>
   <div class="fact"><small>학번</small><b>${sc.hakbun}학번</b><i>1~2월생 ${scE.early ? scE.hakbun + '학번' : '동일'}</i></div>

@@ -76,6 +76,7 @@ ${ex.map((e) => `<tr><td>${dW(e.lmp)}</td><td><b>${e.w}주</b></td><td>${dW(e.du
 <h2>이렇게 계산해요</h2>
 <div class="formula"><span>마지막 생리<br>시작일</span><i>+</i><span>280일</span><i>+</i><span>주기<br>− 28일</span><i>=</i><span class="hl">출산<br>예정일</span></div>
 <p>임신 기간은 마지막 생리 첫날부터 약 280일, 40주예요(<a href="${KDCA}" rel="noopener">질병관리청 국가건강정보포털</a>). 생리 주기는 28일을 기준으로 하고, 다르면 그 차이만큼 예정일을 옮겨요.</p>
+<p>결과에 나오는 검사·접종 시기도 같은 글을 따랐어요. 받을 검사와 날짜는 병원에서 정해요.</p>
 <p class="callout">참고용 계산이에요. 병원에서 받은 예정일이 있으면 그쪽이 더 정확해요.</p>
 </section>
 <section>

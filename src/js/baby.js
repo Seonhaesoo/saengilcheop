@@ -55,7 +55,31 @@
       for (var i = 0; i < z.length; i++) if (o.m > z[i][2] || (o.m === z[i][2] && o.d >= z[i][3])) cur = z[i];   /* z 는 1월(물병)부터 시작일 순 */
       return cur;
     };
-    var shown = null;
+    /* 산전 검사·접종 시기 — 질병관리청 국가건강정보포털 '정상임신관리'(tools/baby.mjs KDCA). [이름, 시작 주, 끝 주] (2026-12-26) */
+    var CHECK = [['목덜미투명대 검사', 11, 14], ['정밀 초음파', 20, 22], ['임신당뇨병 검사', 24, 28], ['백일해(Tdap) 접종', 27, 36]];
+    var md = function (o) { return o.m + '월\u00a0' + o.d + '일'; };
+    /* 휴대폰 달력 파일 — 이 기기에서 만들어 내려받는다. 앞으로 올 날짜만 담는다 */
+    var calItems = function (lmp) {
+      var t = today().t;
+      return CHECK.map(function (k) { return [k[0] + ' 시기 (' + k[1] + '~' + k[2] + '주)', lmp + k[1] * 7 * DAY]; })
+        .concat([['만삭 시작 (37주)', lmp + 259 * DAY], ['출산 예정일', lmp + 280 * DAY]]).filter(function (k) { return k[1] >= t; });
+    };
+    var fold = function (l) {   /* 한 줄은 75바이트까지(RFC 5545) */
+      var s = '', n = 0;
+      Array.from(l).forEach(function (ch) { var c = ch.codePointAt(0), w = c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4; if (n + w > 73) { s += '\r\n '; n = 1; } s += ch; n += w; });
+      return s;
+    };
+    var icsFile = function (list) {
+      var day = function (t) { return iso(obj(t)).replace(/-/g, ''); }, stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+      var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//saengil.sajucheop.com//pregnancy//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+      list.forEach(function (k, i) {
+        L.push('BEGIN:VEVENT', 'UID:' + day(k[1]) + '-preg' + i + '@saengil.sajucheop.com', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + day(k[1]), 'DTEND;VALUE=DATE:' + day(k[1] + DAY),
+          'SUMMARY:' + k[0], 'DESCRIPTION:계산한 날짜예요. 병원에서 잡아 준 날이 있으면 그날을 따르세요.', 'TRANSP:TRANSPARENT',
+          'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + k[0], 'TRIGGER:-PT15H', 'END:VALARM', 'END:VEVENT');
+      });
+      return L.concat('END:VCALENDAR').map(fold).join('\r\n') + '\r\n';
+    };
+    var shown = null, shownLmp = 0;
     /* from: 'form'(직접 넣음 — 기기에 저장) · 'saved'(저장해 둔 날짜) · 'link'(받은 링크 — 저장하지 않음) */
     var show = function (from) {
       var p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateIn.value || '');
@@ -69,7 +93,7 @@
       var stage = days < 0 ? '' : w < 14 ? '임신 초기' : w < 28 ? '임신 중기' : w < 37 ? '임신 후기' : w < 42 ? '만삭' : '';
       var ok = days >= 0 && w < 42, cur = { m: pf.mode.value, d: dateIn.value, c: cyc };
       if (from === 'saved' && !ok) { forget(); setMode('lmp'); out.hidden = true; return; }   /* 예정일이 2주 넘게 지난 날짜는 다시 보여 주지 않는다 */
-      shown = cur;
+      shown = cur; shownLmp = lmp;
       var kept = ok && (from === 'saved' || (from === 'form' && load() && save(cur)));   /* 저절로 저장하지 않는다 — '기억하기'를 누른 사람만 이어서 고친다 */
       var dz = ddiOf(due), zz = zodiacOf(due);
       var lead;
@@ -80,6 +104,10 @@
       var ms = [[12, '초기 끝 무렵'], [20, '절반'], [28, '후기 시작'], [37, '만삭 시작'], [40, '출산 예정일']].map(function (x) {
         var o = obj(lmp + x[0] * 7 * DAY), past = o.t < T.t;
         return '<tr' + (past ? ' class="past"' : '') + '><td>' + x[0] + '주 0일</td><td>' + x[1] + '</td><td>' + fmt(o) + '</td></tr>';
+      }).join('');
+      var chk = CHECK.map(function (k) {
+        var a = obj(lmp + k[1] * 7 * DAY), z = obj(lmp + k[2] * 7 * DAY);
+        return '<tr' + (z.t < T.t ? ' class="past"' : '') + '><td>' + k[0] + (a.t <= T.t && z.t >= T.t ? ' <b>지금</b>' : '') + '</td><td>' + k[1] + '~' + k[2] + '주</td><td>' + (a.y !== T.y ? a.y + '년\u00a0' : '') + md(a) + ' ~ ' + (z.y !== a.y ? z.y + '년\u00a0' : '') + md(z) + '</td></tr>';
       }).join('');
       out.innerHTML = '<p class="lead">' + lead + '</p>' +
         (days >= 0 && w < 42 ? '<div class="bar" role="img" aria-label="280일 중 ' + days + '일"><span style="width:' + pct + '%"></span></div>' : '') +
@@ -95,6 +123,8 @@
         fact('아기 별자리', '<a href="/zodiac/' + zz[0] + '/">' + zz[1] + '</a>', '예정일 기준') +
         '</div>' +
         '<div class="tw"><table><thead><tr><th>주수</th><th>시기</th><th>날짜</th></tr></thead><tbody>' + ms + '</tbody></table></div>' +
+        (ok ? '<div class="tw"><table><thead><tr><th>검사·접종</th><th>시기</th><th>내 날짜</th></tr></thead><tbody>' + chk + '</tbody></table></div>' +
+          (calItems(lmp).length ? '<div class="preg-keep preg-cal"><button type="button" class="card-share preg-ics">휴대폰 달력에 넣기</button><p class="note">앞으로 올 검사 시기와 예정일을 달력 파일로 받아요. 검사 날짜는 병원마다 조금씩 달라요.</p></div>' : '') : '') +
         '<p class="note">참고용 계산이에요. 병원에서 받은 예정일이 있으면 "출산 예정일로 계산"을 골라 넣으세요.</p>';
       pf.parentNode.insertBefore(out, from === 'form' ? pf.nextSibling : pf);   /* 다시 온 사람·링크로 온 사람에게는 결과가 칸보다 위에 */
       out.hidden = false;
@@ -123,6 +153,13 @@
     out.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       if (b.classList.contains('preg-share')) shareLink(b);
+      else if (b.classList.contains('preg-ics')) {
+        var list = calItems(shownLmp), a = document.createElement('a'), say = b.parentNode.querySelector('.note');
+        a.href = URL.createObjectURL(new Blob([icsFile(list)], { type: 'text/calendar;charset=utf-8' })); a.download = 'pregnancy.ics';
+        document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+        say.setAttribute('role', 'status'); say.textContent = '일정 ' + list.length + '개를 담은 파일을 받았어요. 파일을 열면 달력에 추가돼요.';
+        ev('cal_add', { kind: 'preg' });   /* 개수·날짜는 주수를 짐작하게 하니 보내지 않는다 */
+      }
       else if (b.classList.contains('preg-save')) { if (!shown) return; var okSave = save(shown), n = b.parentNode.querySelector('.note'); if (okSave) { b.className = 'preg-del'; b.textContent = '지우기'; } else b.remove(); n.setAttribute('role', 'status'); n.textContent = okSave ? '기억했어요. 날짜는 이 기기에만 저장돼요.' : '이 브라우저에는 날짜를 저장할 수 없어요.'; }
       else if (b.classList.contains('preg-del')) { forget(); setMode('lmp'); pf.cycle.value = 28; out.innerHTML = '<p class="note" role="status">저장한 날짜를 지웠어요.</p>'; }
       else if (b.classList.contains('preg-mine')) { var o = load(); if (o) { dropLink(); fill(o); show('saved'); } }
