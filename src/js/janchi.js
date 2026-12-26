@@ -18,7 +18,7 @@
     var old = K.diff(s, today);
     if (old < 0) return { err: 'future' };
     var at = function (n) {   /* n번째 생일 — 음력은 그해 평달 같은 날(30일이 없으면 29일), 자료가 2050년까지라 그 뒤는 null */
-      if (!b.lunar) return K.addYears(s, n);
+      if (!b.lunar) return b.m === 2 && b.d === 29 && !K.isLeap(b.y + n) ? K.date(b.y + n, 3, 1) : K.addYears(s, n);   /* 2월 29일생은 다른 쪽과 같게 3월 1일 */
       var r = b.y + n > 2049 ? null : near(L, b.y + n, b.m, b.d, false); return r ? K.date(r.s.y, r.s.m, r.s.d) : null;
     };
     var baby = K.diff(K.addYears(s, 3), today) < 0, rows;

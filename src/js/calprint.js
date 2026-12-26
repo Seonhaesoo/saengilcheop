@@ -127,7 +127,7 @@
   }
   function near(y, m, d) { return lunar() && root.SaengilLunar ? root.SaengilLunar.near(L, y, m, d, false) : null; }
   function f(r, n) { return r.querySelector('[data-f=' + n + ']'); }
-  function read(r) { return { lunar: f(r, 'c').value === '1', m: +f(r, 'm').value || 0, d: +f(r, 'd').value || 0, name: f(r, 'n').value.trim().slice(0, 12) }; }
+  function read(r) { return { lunar: f(r, 'c').value === '1', m: +f(r, 'm').value.normalize('NFKC') || 0, d: +f(r, 'd').value.normalize('NFKC') || 0, name: f(r, 'n').value.trim().slice(0, 12) }; }
   function anns() {
     var out = [], err = '';
     rows.forEach(function (r) {
