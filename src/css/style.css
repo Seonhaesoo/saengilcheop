@@ -141,6 +141,22 @@ td.sun { color: var(--seal); } td.sat { color: var(--el-su); }
 .frow-label { white-space: nowrap; }
 .frow-label.chk { white-space: normal; }
 .out { margin-top: 14px; }
+/* 만 나이 계산기 — 우리 가족 나이 (2026-12-26) */
+.fam { margin-top: 30px; }
+.fam #fam-y { flex: 1.5; }
+.fam .form input[type=text] { display: block; width: 100%; margin-top: 8px; font: inherit; font-size: 16px; padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--ink); }
+.fam-msg { margin: 8px 0 0; font-size: 13.5px; color: var(--seal); }
+.fam-msg:empty { display: none; }
+.fam .frow-label.chk { min-height: 40px; margin-top: 6px; color: var(--ink-body); font-size: 14px; }
+.fam-t { table-layout: fixed; }
+.fam-t th:first-child { width: 31%; }
+.fam-t th, .fam-t td { padding: 9px 5px; }
+.fam-t td b { display: block; font-size: 15px; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
+.fam-t .man b { font-size: 16px; }
+.fam-t td small { display: block; line-height: 1.5; }
+.fam-t td small.fam-bd { color: var(--seal); font-weight: 700; }
+.fam-ddi { display: block; font-size: 13px; line-height: 1.5; }
+.fam-x { margin-top: 4px; min-height: 32px; padding: 4px 12px; font: inherit; font-size: 12.5px; color: var(--muted); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
 /* 날짜 계산기(2026-11-11) — 복무율 막대, 2열 타일, 남은 시간 */
 .bar { height: 10px; margin: 12px 0 2px; background: var(--line-soft); border-radius: 999px; overflow: hidden; }
 .bar span { display: block; height: 100%; background: var(--seal); border-radius: 999px; }

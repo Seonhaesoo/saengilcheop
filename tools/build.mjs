@@ -262,7 +262,8 @@ const faqLd = (faq) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', 
 const urls = { pages: [], days: {}, keepPages: [], keepDays: [] };
 /* 주소별 lastmod — 글을 고친 페이지만 여기에 날짜를 적는다(없으면 CONTENT_DATE). 2026-11-11: 날짜 계산기 4장을 새로 내고 만 나이·디데이·학년 계산기에 링크를 더함.
  * 2026-11-21(SEASON_DATE): 만 나이 계산기·학년 계산기와 학년 페이지(/school/{y}/, tools/school.mjs)·연도 페이지(/{y}/)에 두 해(2026·2027) 나이·학년을 더함 */
-const LASTMOD = { '/age/': SEASON_DATE, '/dday/': CALC_DATE, '/school/': SEASON_DATE };
+/* 2026-12-26: 만 나이 계산기에 '우리 가족 나이' 표를 더함 */
+const LASTMOD = { '/age/': '2026-12-26', '/dday/': CALC_DATE, '/school/': SEASON_DATE };
 /* 나이를 함께 보여 줄 두 해 — 10월~12월은 올해와 내년, 1~9월은 올해와 내년이되 앞세우는 해는 올해. 10월부터 내년 나이를 찾는 철 */
 const AGE_A = today.y, AGE_B = today.y + 1, AGE_F = today.m >= 10 ? AGE_B : AGE_A, AGE_O = AGE_F === AGE_A ? AGE_B : AGE_A;
 const manOf = (y, Y) => agesInYear(y, Y).man;

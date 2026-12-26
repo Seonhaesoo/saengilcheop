@@ -59,6 +59,110 @@
     });
   }
 
+  /* ---------- 우리 가족 나이(/age/, 2026-12-26) ----------
+   * 태어난 날(또는 해)만 넣으면 올해·내년 나이와 띠, 다음 잔치를 한 표로. '이 기기에 기억하기'를 켠 동안만 localStorage(saengil.fam.v1)에 둔다.
+   * 칸에 name 을 두지 않아 스크립트가 멈춰도 주소에 실리지 않는다. 잔치 나이는 날짜 페이지(tools/build.mjs mile)와 같다 */
+  var ff = document.getElementById('fam-form');
+  if (ff) {
+    var FKEY = 'saengil.fam.v1', FMAX = 20;
+    var $ = function (id) { return document.getElementById(id); };
+    var fy = $('fam-y'), fm = $('fam-m'), fd = $('fam-d'), fn = $('fam-n'), keep = $('fam-keep'), fmsg = $('fam-msg'), fout = $('fam-out');
+    var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
+    var FEST = [['첫돌', 1], ['성년', 19], ['환갑', 60], ['칠순', 69], ['팔순', 79], ['구순', 89]];
+    var fam = [];
+    /* 2월 29일생: 평년 생일은 2월 28일로 적고, 만 나이는 3월 1일에 오른다 — 위 계산기와 같다 */
+    var bdayIn = function (p, Y) { return fromUtc(utc(Y, p.m, p.m === 2 && p.d === 29 && !isLeap(Y) ? 28 : p.d)); };
+    var upDay = function (p, Y) { return p.m === 2 && p.d === 29 && !isLeap(Y) ? { m: 3, d: 1 } : { m: p.m, d: p.d }; };
+    var valid = function (p, N) {
+      if (!p || typeof p !== 'object' || p.y !== Math.floor(p.y) || p.y < 1900 || p.y > N.y) return null;
+      var q = { n: (typeof p.n === 'string' ? p.n : '').trim().slice(0, 10), y: p.y, m: 0, d: 0 };
+      if (p.m || p.d) {
+        var x = fromUtc(utc(p.y, p.m, p.d));
+        if (x.y !== p.y || x.m !== p.m || x.d !== p.d || daysBetween(x, N) < 0) return null;
+        q.m = p.m; q.d = p.d;
+      }
+      return q;
+    };
+    var ddiCell = function (p) {
+      var at = function (y) { return DDI[((y - 4) % 12 + 12) % 12]; }, l = (window.LNY || {})[p.y];
+      if (!p.m) return at(p.y) + '띠' + (l ? '<small>' + l[0] + '월 ' + l[1] + '일 설 전에 태어났으면 ' + at(p.y - 1) + '띠</small>' : '');
+      var a = ddiOf(p.y, p.m, p.d), ip = +(window.IPD || '').charAt(p.y - 1900);
+      if (ip && p.m === 2 && p.d === ip) return a + '띠<small>입춘 날이라 사주 띠는 태어난 시각에 따라 달라요</small>';
+      var s = ip ? at(p.m < 2 || (p.m === 2 && p.d < ip) ? p.y - 1 : p.y) : a;
+      return a + '띠' + (s !== a ? '<small>사주(입춘)로는 ' + s + '띠</small>' : '');
+    };
+    var nextFest = function (p, N) {
+      var when = function (Y) { return Y === N.y ? '올해' : Y === N.y + 1 ? '내년' : (Y - N.y) + '년 뒤'; };
+      if (p.m) {
+        var h = fromUtc(utc(p.y, p.m, p.d) + 99 * 864e5), k = daysBetween(N, h);
+        if (k >= 0) return '<b>백일</b><small>' + h.y + '.' + h.m + '.' + h.d + '</small><small>' + (k ? k + '일 남음' : '오늘') + '</small>';
+      }
+      for (var i = 0; i < FEST.length; i++) {
+        var Y = p.y + FEST[i][1];
+        if (!p.m) { if (Y >= N.y) return '<b>' + FEST[i][0] + '</b><small>' + Y + '년</small><small>' + when(Y) + '</small>'; continue; }
+        var b = bdayIn(p, Y), left = daysBetween(N, b);
+        if (left >= 0) return '<b>' + FEST[i][0] + '</b><small>' + b.y + '.' + b.m + '.' + b.d + '</small><small>' + (left === 0 ? '오늘' : left <= 100 ? left + '일 남음' : when(Y)) + '</small>';
+      }
+      return '<small>구순 지남</small>';
+    };
+    var ageCells = function (p, N) {
+      var a = N.y - p.y, se = function (n) { return '<small>세는나이 ' + n + '</small>'; };
+      if (!p.m) return ['<b>만 ' + (a ? (a - 1) + '~' + a : 0) + '세</b>' + se(a + 1), '<b>만 ' + a + '~' + (a + 1) + '세</b>' + se(a + 2)];
+      var u = upDay(p, N.y), wait = N.m < u.m || (N.m === u.m && N.d < u.d), v = upDay(p, N.y + 1);
+      var man = a - (wait ? 1 : 0), bd = bdayIn(p, N.y), sub = '';
+      if (a > 0 && bd.m === N.m && bd.d === N.d) sub = '<small class="fam-bd">오늘 생일!</small>';
+      else if (a > 0 && wait) sub = '<small>' + u.m + '.' + u.d + '부터 ' + a + '세</small>';
+      else if (man === 0) { var mo = (N.y - p.y) * 12 + N.m - p.m - (N.d < p.d ? 1 : 0); sub = '<small>' + (mo > 0 ? mo + '개월' : (daysBetween({ y: p.y, m: p.m, d: p.d }, N) + 1) + '일째') + '</small>'; }
+      return ['<b>만 ' + man + '세</b>' + se(a + 1) + sub, '<b>만 ' + (a + 1) + '세</b>' + se(a + 2) + '<small>' + v.m + '.' + v.d + '부터</small>'];
+    };
+    var paintFam = function () {
+      var N = today();
+      fout.hidden = !fam.length;
+      fout.innerHTML = !fam.length ? '' : '<table class="age2 fam-t"><thead><tr><th>가족</th><th>' + N.y + '년</th><th>' + (N.y + 1) + '년</th><th>다음 잔치</th></tr></thead><tbody>' + fam.map(function (p, i) {
+        var c = ageCells(p, N), born = p.m ? p.y + '.' + p.m + '.' + p.d : p.y + '년생', who = p.n || born;
+        return '<tr><td><b>' + esc(who) + '</b>' + (p.n ? '<small>' + born + '</small>' : '') + '<span class="fam-ddi">' + ddiCell(p) + '</span><button type="button" class="fam-x" data-i="' + i + '" aria-label="' + esc(who) + ' 빼기">빼기</button></td><td class="man">' + c[0] + '</td><td>' + c[1] + '</td><td>' + nextFest(p, N) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+    };
+    var say = function (t) { fmsg.textContent = t; };
+    var forgetFam = function () { try { localStorage.removeItem(FKEY); } catch (e) { /* 무시 */ } };
+    var storeFam = function () {
+      if (!keep.checked) return true;
+      try { localStorage.setItem(FKEY, JSON.stringify(fam)); return true; } catch (e) { keep.checked = false; forgetFam(); say('이 브라우저에서는 기억해 둘 수 없어요. 표는 지금 화면에서만 볼 수 있어요.'); return false; }
+    };
+    var famDays = function () {
+      var cur = +fd.value || 0, n = fm.value ? new Date(+fy.value || 2000, +fm.value, 0).getDate() : 0;
+      fd.length = 1; for (var i = 1; i <= n; i++) fd.appendChild(new Option(i + '일', i));
+      fd.value = cur && cur <= n ? cur : '';
+    };
+    for (var y6 = today().y; y6 >= 1900; y6--) fy.appendChild(new Option(y6 + '년', y6));
+    for (var m6 = 1; m6 <= 12; m6++) fm.appendChild(new Option(m6 + '월', m6));
+    fy.value = ''; fm.value = ''; famDays(); keep.checked = false;
+    fy.addEventListener('change', famDays); fm.addEventListener('change', famDays);
+    try {
+      var kept = JSON.parse(localStorage.getItem(FKEY) || 'null');
+      if (Array.isArray(kept)) { fam = kept.map(function (p) { return valid(p, today()); }).filter(Boolean).slice(0, FMAX); keep.checked = true; }
+    } catch (e) { /* 깨진 값은 없는 셈 친다 */ }
+    paintFam();
+    ff.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!fy.value) { say('태어난 해를 골라 주세요.'); fy.focus(); return; }
+      if (fm.value && !fd.value) { say('날짜도 골라 주세요. 모르면 월을 비워 두세요.'); fd.focus(); return; }
+      if (fam.length >= FMAX) { say(FMAX + '명까지 넣을 수 있어요.'); return; }
+      var p = valid({ n: fn.value, y: +fy.value, m: +fm.value, d: +fd.value }, today());
+      if (!p) { say('아직 오지 않은 날이에요. 날짜를 다시 봐 주세요.'); return; }
+      fam.push(p); say(''); paintFam(); storeFam();
+      fn.value = ''; fy.value = ''; fm.value = ''; famDays();
+      fout.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+    fout.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.fam-x') : null;
+      if (!b) return;
+      fam.splice(+b.getAttribute('data-i'), 1); say(''); paintFam(); storeFam();
+    });
+    keep.addEventListener('change', function () { say(''); if (keep.checked) storeFam(); else forgetFam(); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) paintFam(); });   /* 자정·새해를 넘긴 채 다시 열었을 때 */
+  }
+
   /* ---------- 100일·기념일 ---------- */
   var df = document.getElementById('dday-form');
   if (df) {

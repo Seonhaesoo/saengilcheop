@@ -264,7 +264,8 @@ ${days.map((x) => { const href = cellLink(x); return `<tr class="${x.hol.length 
   function agePage() {
     const url = '/age/';
     const lny = {};
-    for (let y = 1900; y <= 2050; y++) { const l = lunarNewYear(y); lny[y] = [l.m, l.d]; }
+    let ipd = '';   /* 1900년부터 입춘 날짜(2월 3~5일) 한 자리씩 — 가족 표에서 설날 띠와 사주 띠가 다른 사람을 가린다 */
+    for (let y = 1900; y <= 2050; y++) { const l = lunarNewYear(y); lny[y] = [l.m, l.d]; ipd += c.ipchunKst(y).d; }
     const rows = [];
     /* 두 해(올해·내년) 나이 — 10월부터는 내년(예: 2027년) 나이를 제목에 앞세운다 */
     const YA = today.y, YB = today.y + 1, YF = today.m >= 10 ? YB : YA, YO = YF === YA ? YB : YA;
@@ -275,13 +276,26 @@ ${days.map((x) => { const href = cellLink(x); return `<tr class="${x.hol.length 
     const body = `
 <div class="overline">생일첩 · 계산기</div>
 <h1>만 나이 계산기 — ${YF}년 나이</h1>
-<p class="lead">생년월일을 고르면 <strong>만 나이</strong>(2023년 6월 28일부터 법적 나이), <strong>연나이</strong>, <strong>세는나이</strong>를 한 번에 계산합니다. 기준일을 바꾸면 "그 날짜에 몇 살인지"도 알 수 있습니다. 계산은 브라우저 안에서만 이뤄지고 아무것도 저장되지 않습니다.</p>
+<p class="lead">생년월일을 고르면 <strong>만 나이</strong>(2023년 6월 28일부터 법적 나이), <strong>연나이</strong>, <strong>세는나이</strong>를 한 번에 계산합니다. 기준일을 바꾸면 "그 날짜에 몇 살인지"도 알 수 있습니다. 계산은 브라우저 안에서만 이뤄지고, 넣은 생일은 어디로도 보내지 않습니다.</p>
 <form class="form" id="age-form">
   <div class="row"><select name="y" data-min="1900" data-max="${today.y}" aria-label="년"></select><select name="m" aria-label="월"></select><select name="d" aria-label="일"></select></div>
   <label class="frow-label">기준일 <input type="date" name="base" aria-label="기준일"></label>
   <button type="submit">나이 계산하기</button>
 </form>
 <div id="age-out" class="out" hidden></div>
+<div class="fam" id="family">
+<h2>우리 가족 나이</h2>
+<p>태어난 날을 넣으면 가족 나이를 한 표에 모아 드려요. 태어난 해만 알아도 돼요.</p>
+<form class="form" id="fam-form">
+  <div class="row"><select id="fam-y" aria-label="태어난 해"><option value="">태어난 해</option></select><select id="fam-m" aria-label="태어난 달"><option value="">월</option></select><select id="fam-d" aria-label="태어난 날"><option value="">일</option></select></div>
+  <input type="text" id="fam-n" maxlength="10" placeholder="별명 (안 써도 돼요)" aria-label="별명" autocomplete="off">
+  <button type="submit">가족 추가하기</button>
+  <p class="fam-msg" id="fam-msg" role="status"></p>
+</form>
+<div id="fam-out" hidden></div>
+<label class="frow-label chk"><input type="checkbox" id="fam-keep"> 이 기기에 기억하기</label>
+<p class="note">체크하면 이 기기에만 남고, 체크를 풀면 바로 지워져요. 생일과 별명은 어디로도 보내지 않아요.</p>
+</div>
 <section>
 <h2>세 가지 나이, 무엇이 다른가요</h2>
 <div class="tw"><table><thead><tr><th>나이</th><th>계산법</th><th>쓰는 곳</th></tr></thead><tbody>
@@ -313,7 +327,7 @@ ${rows.join('\n')}
 <p class="note"><a href="/school/">학년 계산기(출생연도별 입학·졸업 연도)</a> · <a href="/dday/">디데이·100일 계산기</a> · <a href="${calUrl(today.y)}">${today.y}년 달력·공휴일</a> · <a href="/">생년월일로 내 페이지 열기</a></p>
 <p class="note">날짜 계산기: <a href="/army/">전역일 계산기</a> · <a href="/suneung/">수능 D-day</a> · <a href="/couple/">연애 기념일</a> · <a href="/wedding/">결혼기념일</a></p>
 `;
-    write(url, shell({ url, title, desc, body, extraBody: `<script>window.LNY=${JSON.stringify(lny)};</script><script src="/js/tools.js" defer></script>`, jsonld: [crumbs([{ name: '생일첩', url: '/' }, { name: '만 나이 계산기', url }]), { '@context': 'https://schema.org', '@type': 'WebApplication', name: '만 나이 계산기', url: c.SITE + url, applicationCategory: 'UtilityApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0' } }] }));
+    write(url, shell({ url, title, desc, body, extraBody: `<script>window.LNY=${JSON.stringify(lny)};window.IPD='${ipd}';</script><script src="/js/tools.js" defer></script>`, jsonld: [crumbs([{ name: '생일첩', url: '/' }, { name: '만 나이 계산기', url }]), { '@context': 'https://schema.org', '@type': 'WebApplication', name: '만 나이 계산기', url: c.SITE + url, applicationCategory: 'UtilityApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0' } }] }));
   }
 
   /* ---------- 디데이·100일 계산기 ---------- */
