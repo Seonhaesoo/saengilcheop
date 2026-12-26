@@ -414,3 +414,39 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 .gl { table-layout: fixed; } .gl th:first-child { width: 24%; } .gl th:nth-child(2) { width: 34%; }
 .gl td { padding: 9px 6px; } .gl td b { display: block; font-size: 14.5px; line-height: 1.4; color: var(--ink); } .gl td small { display: block; margin-bottom: 3px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
 .gl td em { font-style: normal; color: var(--seal); font-family: var(--serif); font-size: 17px; }
+
+/* 2026-12-26 날짜·월일 페이지 첫 화면 — 답 칸과 카드 (js/bcard.js) */
+@media (max-width: 480px) { .facts.b6 { grid-template-columns: repeat(2, 1fr); gap: 6px; } .b6 .fact { padding: 8px 10px; } .b6 .fact small { margin: 0; } .b6 .fact i { margin-top: 1px; } }
+.facts.f2 { grid-template-columns: 1fr 1fr; }
+.gem { display: inline-block; width: 13px; height: 13px; margin-right: 6px; border: 1px solid var(--underline); border-radius: 50%; vertical-align: 0; }
+.b-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 0; }
+.b-acts button, .b-acts a, .b-acts a.my-addlink { display: flex; align-items: center; justify-content: center; min-height: 46px; margin: 0; padding: 0 8px; border-radius: 10px; font: 700 15px var(--sans); text-align: center; text-decoration: none; cursor: pointer; }
+.b-acts button { border: 0; background: #2A2420; color: #F3EDE0; }
+.b-acts a, .b-acts a.my-addlink { border: 1px solid #2A2420; color: #2A2420; background: transparent; }
+.mdy { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 8px; margin-top: 8px; padding: 12px 14px; }
+.mdy label { font-size: 15px; font-weight: 700; } .mdy label small { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.mdy select { width: 100%; min-height: 46px; font-size: 16px; }
+.mdy-out { grid-column: 1 / -1; display: grid; gap: 2px; margin: 0; padding-top: 10px; border-top: 1px dashed var(--line); }
+.mdy-out b { font-family: var(--serif); font-size: 19px; color: var(--ink); } .mdy-out span { font-size: 14px; }
+.mdy-out a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 700; }
+#years { scroll-margin-top: 10px; } tr.me td { background: #F3DFC4; }
+
+/* 2026-12-26 /school/ 입학·/ddi/ 새해 띠 칸, 띠별 연도, /dday/ 바로 고르기 */
+.ent { display: grid; gap: 2px; margin-top: 14px; padding: 14px 16px; border: 1px solid var(--seal); border-radius: 14px; background: #FBF3E6; color: var(--ink-body); text-decoration: none; }
+.ent small { font-size: 13px; color: var(--muted); } .ent b { font-family: var(--serif); font-size: 21px; line-height: 1.35; color: var(--ink); }
+.ent b i { font-family: var(--sans); font-size: 13.5px; font-style: normal; font-weight: 400; color: var(--ink-body); }
+.ent span { font-size: 14px; line-height: 1.6; } .ent em { margin-top: 4px; font-size: 14px; font-style: normal; font-weight: 700; color: var(--seal-deep); }
+.dy { display: grid; grid-template-columns: 92px 1fr; gap: 4px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line-soft); }
+.dy.cur { background: #FBF3E6; border-radius: 10px; }
+.dy-n { display: flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; font-size: 14.5px; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.dy p { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); margin: 0; }
+.dy p a, .dy p b { display: flex; align-items: center; justify-content: center; min-height: 40px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.dt4 { table-layout: fixed; } .dt4 th { white-space: normal; padding: 7px 5px; vertical-align: middle; } .dt4 th:first-child { width: 31%; } .dt4 td { padding: 8px 5px; vertical-align: middle; }
+.dt4 td a { display: inline-flex; align-items: center; min-height: 28px; font-weight: 700; } .dt4 td small { display: block; line-height: 1.4; }
+.dq button { min-height: 72px; padding: 8px 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: 14px var(--sans); text-align: center; cursor: pointer; }
+.dq { margin-top: 12px; } .dq small, .dq b, .dq i { display: block; font-style: normal; } .dq small { font-size: 13.5px; font-weight: 600; } .dq b { font-family: var(--serif); font-size: 18px; line-height: 1.35; } .dq i { font-size: 12px; color: var(--muted); }
+.dq button[aria-pressed=true] { border-color: var(--seal); background: #FBF3E6; }
+.form.dt { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; margin-top: 10px; padding: 10px 12px; } .form.dt .frow-label { margin: 0; min-width: 0; } .form.dt input { min-height: 44px; }
+.form.dt button { width: auto; margin: 0; min-height: 44px; padding: 0 14px; white-space: nowrap; } .form.dt button::before { display: none; }
+#dday-form input[type=date] { min-height: 44px; } #dday-form .chk { min-height: 40px; margin-top: 4px; }
+.d-acts { margin-top: 10px; } .d-t td { padding: 9px 8px; } .d-t td:last-child { white-space: nowrap; } .d-t tr.sub td { background: #FBF3E6; font-weight: 600; }

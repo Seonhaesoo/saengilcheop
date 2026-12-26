@@ -97,7 +97,7 @@
     'couple-out': function () { var f = document.getElementById('couple-form'), s = f.querySelector('[name=start]').value; return parse(s) == null ? null : { k: 'couple', label: '연애 기념일', s: s, inc: f.querySelector('[name=inclusive]').checked ? 1 : 0 }; },
     'wedding-out': function () { var s = document.querySelector('#wedding-form [name=start]').value; return parse(s) == null ? null : { k: 'wedding', label: '결혼기념일', s: s }; },
     'dday-out': function () { var f = document.getElementById('dday-form'), s = f.querySelector('[name=start]').value; return parse(s) == null ? null : { k: 'since', label: '기념일 (' + s.replace(/-/g, '.') + '부터)', s: s, inc: f.querySelector('[name=inclusive]').checked ? 1 : 0 }; },
-    'target-out': function () { var s = document.querySelector('#target-form [name=target]').value; return parse(s) == null ? null : { k: 'target', label: '목표일', name: '목표일', s: s }; }
+    'target-out': function () { var s = document.querySelector('#target-form [name=target]').value; var n = document.getElementById('target-form').getAttribute('data-name') || '목표일'; return parse(s) == null ? null : { k: 'target', label: n, name: n, s: s }; }
   };
   function sameDd(a, b) { return a.k === b.k && a.s === b.s && (a.e || '') === (b.e || ''); }
   Object.keys(CALC).forEach(function (id) {
@@ -140,15 +140,8 @@
   /* 날짜(생일) 페이지 — 이 생일을 모음에 넣기 */
   var app = document.querySelector('.app[data-birth]');
   if (app) {
-    var h1 = app.querySelector('h1');
-    if (h1) {
-      var add = document.createElement('a');
-      add.className = 'my-addlink'; add.href = '/my/#add=' + app.getAttribute('data-birth');
-      add.textContent = '＋ 가족·친구 생일이면 생일 모음에 넣기';
-      add.addEventListener('click', function () { ev('my_bd_from_day'); });
-      var anchor = h1.nextElementSibling && h1.nextElementSibling.classList.contains('lead') ? h1.nextElementSibling : h1;
-      anchor.parentNode.insertBefore(add, anchor.nextSibling);
-    }
+    var add = app.querySelector('.my-addlink');
+    if (add) add.addEventListener('click', function () { ev('my_bd_from_day'); });
   }
 
   /* ---------- 첫 화면 ---------- */

@@ -34,7 +34,8 @@
     for (var y = +ys.getAttribute('data-max'); y >= +ys.getAttribute('data-min'); y--) ys.appendChild(new Option(y + '년', y));
     for (var m = 1; m <= 12; m++) ms.appendChild(new Option(m + '월', m));
     var fillDays = function () { var n = new Date(+ys.value, +ms.value, 0).getDate(); var cur = +ds.value || 1; ds.innerHTML = ''; for (var d = 1; d <= n; d++) ds.appendChild(new Option(d + '일', d)); ds.value = Math.min(cur, n); };
-    ys.value = T.y - 30; ms.value = T.m; fillDays(); ds.value = T.d;
+    ys.value = T.y - 30; ms.value = T.m; for (var d0 = 1; d0 <= 31; d0++) ds.appendChild(new Option(d0 + '일', d0)); ds.value = T.d;
+    window.addEventListener('pageshow', fillDays);   /* 처음엔 31일까지 두어야 '뒤로' 왔을 때 브라우저가 고른 날을 되살린다. 그 뒤 달에 맞춘다 */
     base.value = isoOf(T);
     ys.addEventListener('change', fillDays); ms.addEventListener('change', fillDays);
     af.addEventListener('submit', function (e) {
@@ -213,7 +214,9 @@
     };
     for (var y6 = today().y; y6 >= 1900; y6--) fy.appendChild(new Option(y6 + '년', y6));
     for (var m6 = 1; m6 <= 12; m6++) fm.appendChild(new Option(m6 + '월', m6));
-    fy.value = ''; fm.value = ''; famDays(); keep.checked = false;
+    for (var d6 = 1; d6 <= 31; d6++) fd.appendChild(new Option(d6 + '일', d6));
+    fy.value = ''; fm.value = ''; fd.value = ''; keep.checked = false;
+    window.addEventListener('pageshow', famDays);   /* '뒤로' 왔을 때 되살아난 달에 맞춘다 */
     fy.addEventListener('change', famDays); fm.addEventListener('change', famDays);
     try {
       var kept = JSON.parse(localStorage.getItem(FKEY) || 'null');
@@ -241,38 +244,88 @@
   }
 
   /* ---------- 100일·기념일 ---------- */
+  /* 날짜 칸 — 1900~2100년만. 비었거나 벗어나면 null */
+  function dateIn(input) { var o = parseDate(input.value); return o && /^(19|20|2100)/.test(input.value) && o.y >= 1900 && o.y <= 2100 ? o : null; }
+  var BADDATE = '<p class="callout">날짜를 1900년부터 2100년 사이로 골라 주세요.</p>';
+  function dLabel(n) { return n === 0 ? 'D-day' : n > 0 ? 'D-' + num(n) : 'D+' + num(-n); }
+  /* 달력 파일(js/cal.js)·복사 단추 — list: [{ name, o: 날짜 }] */
+  var ACTS = '<div class="cal-btns d-acts"><button type="button" class="ghost" data-a="copy">복사하기</button><button type="button" data-a="ics">달력에 넣기</button></div>';
+  function acts(out, text, list) {
+    var ics = out.querySelector('[data-a=ics]');
+    out.querySelector('[data-a=copy]').addEventListener('click', function () { copy(this, text); });
+    if (!list.length || !window.SaengilIcs) { ics.disabled = true; ics.hidden = true; return; }
+    ics.addEventListener('click', function () {
+      window.SaengilIcs.save(list.map(function (x) { return { sum: x.name, y: x.o.y, m: x.o.m, d: x.o.d, seed: 'dday', desc: '생일첩 https://saengil.sajucheop.com/dday/' }; }), 'dday.ics');
+      ics.textContent = '파일을 받았어요'; setTimeout(function () { ics.textContent = '달력에 넣기'; }, 2000);
+    });
+  }
+
   var df = document.getElementById('dday-form');
   if (df) {
     var T2 = today();
     var st = df.querySelector('[name=start]'); st.value = isoOf(T2);
-    df.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var s = parseDate(st.value); if (!s) return;
-      var inc = df.querySelector('[name=inclusive]').checked ? 1 : 0;
-      var rows = [100, 200, 300, 365, 500, 1000, 1500, 2000, 3000, 5000, 10000].map(function (n) {
-        var dt = fromUtc(utc(s.y, s.m, s.d) + (n - inc) * 864e5);
-        var diff = daysBetween(T2, dt);
-        return '<tr><td><b>' + num(n) + '일</b></td><td>' + fmt(dt) + '</td><td class="note">' + (diff === 0 ? '오늘' : diff > 0 ? 'D-' + num(diff) : num(-diff) + '일 지남') + '</td></tr>';
+    var KEYS = [['100일', 100], ['200일', 200], ['300일', 300], ['1주년', 0, 1], ['500일', 500], ['2주년', 0, 2], ['1,000일', 1000], ['3주년', 0, 3], ['1,500일', 1500], ['5주년', 0, 5], ['2,000일', 2000], ['3,000일', 3000], ['10주년', 0, 10], ['5,000일', 5000], ['10,000일', 10000]];
+    var paintDd = function (first) {
+      var out = document.getElementById('dday-out'), s = dateIn(st);
+      if (!s) { show(out, BADDATE); return; }
+      var inc = df.querySelector('[name=inclusive]').checked ? 1 : 0, next = null;
+      var list = KEYS.map(function (k) {
+        var Y = s.y + (k[2] || 0), o = k[1] ? fromUtc(utc(s.y, s.m, s.d) + (k[1] - inc) * 864e5) : fromUtc(utc(Y, s.m, s.m === 2 && s.d === 29 && !isLeap(Y) ? 28 : s.d));
+        return { name: k[0], o: o, left: daysBetween(T2, o) };
+      });
+      var rows = list.map(function (x) {
+        if (x.left >= 0 && !next) next = x;
+        return '<tr class="' + (x === next ? 'sub' : x.left < 0 ? 'past' : '') + '"><td><b>' + x.name + '</b></td><td>' + fmt(x.o) + '</td><td>' + (x.left === 0 ? '오늘' : x.left > 0 ? 'D-' + num(x.left) : '지남') + '</td></tr>';
       });
       var diff0 = daysBetween(s, T2);
-      var since = diff0 < 0 ? '시작까지 D-' + num(-diff0) : num(diff0 + inc) + '일째';
-      show(document.getElementById('dday-out'), '<p class="lead">' + fmt(s) + '부터 오늘은 <b>' + since + '</b>입니다.</p><div class="tw"><table><thead><tr><th>기념일</th><th>날짜</th><th>오늘 기준</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>');
-    });
+      var since = diff0 < 0 ? '시작까지 D-' + num(-diff0) : diff0 + inc === 0 ? '시작한 날' : num(diff0 + inc) + '일째';
+      var html = '<p class="lead">' + fmt(s) + '부터 오늘은 <b>' + since + '</b>입니다.' + (next ? ' 다음은 <b>' + next.name + '</b>, ' + fmt(next.o) + '입니다.' : '') + '</p><div class="tw"><table class="d-t"><thead><tr><th>기념일</th><th>날짜</th><th>남은 날</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' + ACTS;
+      if (first) { out.innerHTML = html; out.hidden = false; } else show(out, html);   /* 처음 열 때는 화면을 옮기지 않는다 */
+      var future = list.filter(function (x) { return x.left >= 0; });
+      acts(out, fmt(s) + '부터 ' + since + '\n' + (future.length ? future : list).slice(0, 7).map(function (x) { return x.name + ' ' + fmt(x.o); }).join('\n') + '\nhttps://saengil.sajucheop.com/dday/', future);
+    };
+    df.addEventListener('submit', function (e) { e.preventDefault(); paintDd(); });
+    paintDd(true);
   }
 
   /* ---------- 목표일 D-day ---------- */
   var tf = document.getElementById('target-form');
   if (tf) {
-    var T3 = today();
-    tf.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var t = parseDate(tf.querySelector('[name=target]').value); if (!t) return;
-      var diff = daysBetween(T3, t);
-      show(document.getElementById('target-out'), '<div class="facts">' +
-        fact('D-day', diff === 0 ? 'D-day' : diff > 0 ? 'D-' + num(diff) : 'D+' + num(-diff), fmt(t), true) +
-        fact('주로 환산', num(Math.floor(Math.abs(diff) / 7)) + '주 ' + (Math.abs(diff) % 7) + '일', diff >= 0 ? '남음' : '지남') +
-        fact('오늘', T3.m + '월 ' + T3.d + '일', fmt(T3)) + '</div>');
+    var T3 = today(), ti = tf.querySelector('[name=target]'), tOut = document.getElementById('target-out');
+    var quick = [].slice.call(document.querySelectorAll('#dq button'));
+    var paintT = function (name) {
+      var t = dateIn(ti);
+      quick.forEach(function (b) { b.setAttribute('aria-pressed', String(!!name && b.getAttribute('data-name') === name)); });
+      if (!t) { tf.removeAttribute('data-name'); show(tOut, BADDATE); return; }
+      if (name) tf.setAttribute('data-name', name); else tf.removeAttribute('data-name');   /* js/my.js 가 첫 화면에 저장할 때 쓰는 이름 */
+      var diff = daysBetween(T3, t), label = name || '목표일';
+      show(tOut, '<div class="facts f2">' +
+        fact(name || 'D-day', dLabel(diff), fmt(t), true) +
+        fact('주로 환산', num(Math.floor(Math.abs(diff) / 7)) + '주 ' + (Math.abs(diff) % 7) + '일', diff > 0 ? '남음' : diff ? '지남' : '오늘') + '</div>' + ACTS);
+      acts(tOut, label + ' ' + dLabel(diff) + '\n' + fmt(t) + '\nhttps://saengil.sajucheop.com/dday/', diff >= 0 ? [{ name: label, o: t }] : []);
+    };
+    /* 자주 찾는 날 — 빌드가 넣어 둔 날짜 가운데 오늘 이후 첫 날 */
+    quick.forEach(function (b) {
+      var o = b.getAttribute('data-d').split(',').map(parseDate).filter(function (x) { return daysBetween(T3, x) >= 0; })[0];
+      if (!o) { b.hidden = true; return; }
+      b.querySelector('b').textContent = dLabel(daysBetween(T3, o));
+      b.querySelector('i').textContent = o.y + '.' + o.m + '.' + o.d + ' ' + WD[o.w];
+      b.addEventListener('click', function () { ti.value = isoOf(o); paintT(b.getAttribute('data-name')); });
     });
+    tf.addEventListener('submit', function (e) { e.preventDefault(); paintT(); });
+  }
+
+  /* ---------- 태어난 해 → 띠(/ddi/) ---------- */
+  var dp = document.getElementById('ddi-y');
+  if (dp) {
+    var dOut = document.getElementById('ddi-out');
+    for (var dy = +dp.getAttribute('data-max'); dy >= 1920; dy--) dp.appendChild(new Option(dy + '년', dy));
+    var paintP = function () {
+      var y = +dp.value; dOut.hidden = !y; if (!y) return;
+      var at = function (v) { return DDI[((v - 4) % 12 + 12) % 12] + '띠'; }, l = window.LNY[y], ip = window.IPD.charAt(y - 1900);
+      dOut.innerHTML = '<b>' + y + '년생은 ' + at(y) + '</b><span>' + l[0] + '월 ' + l[1] + '일 설날 전에 태어났으면 ' + at(y - 1) + '</span><span>사주로는 2월 ' + ip + '일 입춘 전이면 ' + at(y - 1) + '</span>' + (y >= 1940 && y <= today().y ? '<a href="/' + y + '/">' + y + '년생 나이·학번 보기 →</a>' : '');
+    };
+    dp.addEventListener('change', paintP); paintP();
   }
 
   /* ---------- 학년 계산 (data/school.mjs 와 같은 규칙: 출생연도+7년 3월 입학, 2002년생까지 1~2월생은 한 해 먼저, 학년초가 4월이던 1950~1955년생은 1~3월생) ---------- */
@@ -285,8 +338,10 @@
     sy5.value = T5.y - 10; sm5.value = T5.m;
     var GRADES = [];
     [['초등학교', 6], ['중학교', 3], ['고등학교', 3]].forEach(function (s) { for (var i = 1; i <= s[1]; i++) GRADES.push(s[0] + ' ' + i + '학년'); });
-    sf.addEventListener('submit', function (e) {
-      e.preventDefault();
+    /* 고르기만 해도 바로 나온다 */
+    sy5.addEventListener('change', function () { paintS(); }); sm5.addEventListener('change', function () { paintS(); });
+    sf.addEventListener('submit', function (e) { e.preventDefault(); paintS(); });
+    var paintS = function () {
       var by = +sy5.value, bm = +sm5.value;
       var eLast = by >= 1950 && by <= 1955 ? 3 : 2, early = by <= 2002 && bm <= eLast;
       var base = early ? by - 1 : by;
@@ -313,7 +368,7 @@
         fact('성년 (만 19세)', (by + 19) + '년', '술·담배는 ' + (by + 19) + '년 1월 1일부터') +
         '</div>' +
         '<p class="note"><a href="/school/' + by + '/">' + by + '년생 입학·졸업 연도표와 법적 나이 전체 보기 →</a></p>');
-    });
+    };
   }
 
   /* ---------- N일 후·전 ---------- */

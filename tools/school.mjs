@@ -280,12 +280,13 @@ ${faq3}
     const body = `
 <div class="overline">생일첩 · 계산기</div>
 <h1>학년 계산기 — ${F}년 몇 학년</h1>
-<p class="lead">출생연도를 고르면 <strong>${F}학년도(${F}년 3월 ~ ${F + 1}년 2월)와 ${O}학년도에 몇 학년인지</strong>, 초등학교·중학교·고등학교 입학과 졸업 연도, 수능 연도, 학번, 그리고 주민등록증·투표·운전면허·성년처럼 <strong>법적으로 어른이 되는 해</strong>를 계산합니다. 2002년생까지의 1~2월생(빠른 년생)도 반영합니다. 계산은 브라우저 안에서만 이뤄지고 아무것도 저장되지 않습니다. 오늘(${today.y}년 ${today.m}월)은 ${sy}학년도이고, 학년은 3월 1일에 올라갑니다.</p>
+<p class="lead">태어난 해를 고르면 학년·나이와 입학·졸업 연도, 학번이 바로 나옵니다.</p>
 <form class="form" id="school-form">
   <div class="row"><select name="y" data-min="${SCHOOL_Y0}" data-max="${Y1s}" aria-label="출생연도"></select><select name="m" aria-label="출생 월"></select></div>
   <button type="submit">학년·입학 연도 계산하기</button>
 </form>
 <div id="school-out" class="out" hidden></div>
+<a class="ent" href="/school/entry/"><small>${F}년 3월 초등학교 입학</small><b>${F - 7}년생 <i>1월 1일 ~ 12월 31일생</i></b><span>조기입학은 ${F - 6}년생 · 한 해 늦추면 ${F + 1}년 입학${today.y < F ? `<br>두 신청 모두 ${F - 1}년 12월 31일까지` : ''}</span><em>취학통지서·예비소집·신청 기간 보기 →</em></a>
 <section>
 <h2>${F}학년도 학년별 출생연도 (${O}학년도 함께)</h2>
 <div class="tw"><table><thead><tr><th>학년</th><th><b>${F}학년도</b></th><th>${O}학년도</th><th>만 나이 (${F}년)</th><th>대학 입학</th></tr></thead><tbody>
@@ -294,11 +295,11 @@ ${gradeRows}
 </tbody></table></div>
 <p class="note">${F}학년도는 ${F}년 3월 ~ ${F + 1}년 2월, ${O}학년도는 ${O}년 3월 ~ ${O + 1}년 2월입니다. 만 나이와 대학 입학은 ${F}학년도 출생연도 기준이고, 만 나이는 생일 전이면 앞의 숫자, 생일이 지났으면 뒤의 숫자입니다. 출생연도를 누르면 그 해 태어난 사람의 입학·졸업 연도표와 법적 나이가 나옵니다.</p>
 </section>
-<p class="note"><a href="/school/entry/"><b>${F}년 초등학교 입학 안내 — 취학통지서·예비소집·입학 연기</b></a></p>
+<p class="note">빠른 년생(2002년생까지의 1~2월생)도 반영합니다. 계산은 브라우저 안에서만 하고 저장하지 않습니다. 오늘(${today.y}년 ${today.m}월)은 ${sy}학년도이고, 학년은 3월 1일에 올라갑니다.</p>
 ${entryBox(F)}
 <section>
 <h2>학년 계산 기준</h2>
-<p><strong>초등학교 입학</strong>은 초·중등교육법에 따라 만 6세가 되는 해의 다음 해 3월 1일, 즉 <strong>출생연도 + 7년 3월</strong>입니다. 초등학교 6년, 중학교 3년, 고등학교 3년이 이어지고 모두 3월에 입학해 2월에 졸업합니다. 수능은 고3 11월, 학번은 대학 입학 연도의 뒤 두 자리입니다. 4년제 대학은 입학 4년 뒤 2월에 졸업하고, 남성은 군 복무 기간만큼 늦어집니다.</p>
+<p><strong>초등학교 입학</strong>은 <a href="https://www.law.go.kr/${encodeURI('법령/초·중등교육법')}" rel="nofollow noopener" target="_blank">초·중등교육법 제13조</a>에 따라 만 6세가 된 해의 다음 해 3월 1일, 즉 <strong>출생연도 + 7년 3월</strong>입니다. 보호자가 원하면 만 5세가 된 해의 다음 해(조기입학)나 만 7세가 된 해의 다음 해(입학 연기)에 보낼 수도 있습니다. 초등학교 6년, 중학교 3년, 고등학교 3년이 이어지고 모두 3월에 입학해 2월에 졸업합니다. 수능은 고3 11월, 학번은 대학 입학 연도의 뒤 두 자리입니다. 4년제 대학은 입학 4년 뒤 2월에 졸업하고, 남성은 군 복무 기간만큼 늦어집니다.</p>
 <h3>빠른 년생 (1~2월생)</h3>
 <p>2007년 법 개정 전에는 "만 6세가 된 날의 다음 날 이후 첫 학년초"에 입학했기 때문에 1~2월생이 전년도 출생자와 같은 학년이 됐습니다. 그래서 생긴 말이 '빠른 95', '빠른 02' 같은 <strong>빠른 년생</strong>입니다. 개정 규정은 2009학년도 입학생부터 적용되어 <strong>${EARLY_LAST_YEAR}년 1~2월생이 마지막 빠른 년생</strong>이고, 2003년생부터는 1~2월생도 같은 해 출생자와 함께 입학합니다. 2003년 1~2월생은 폐지 첫해 조기입학으로 2002년생과 같은 학년이 된 경우도 있어 <a href="${schoolUrl(2003)}">2003년생 페이지</a>에서 두 경우를 함께 보여 줍니다.</p>
 <h3>만 나이 통일 (2023년 6월 28일)</h3>
@@ -322,7 +323,7 @@ ${decades.join('')}
 </section>
 <p class="note"><a href="/suneung/">수능 D-day(시험일까지 남은 날)</a> · <a href="/age/">만 나이 계산기</a> · <a href="/dday/">디데이·100일 계산기</a> · <a href="/cal/${today.y}/">${today.y}년 달력·공휴일</a> · <a href="/">생년월일로 내 페이지 열기</a></p>
 `;
-    c.lastmod[url] = SEASON_DATE;
+    c.lastmod[url] = '2026-12-26';
     write(url, shell({ url, title, desc, body, extraBody: '<script src="/js/tools.js" defer></script>', jsonld: [crumbs([{ name: '생일첩', url: '/' }, { name: '학년 계산기', url }]), { '@context': 'https://schema.org', '@type': 'WebApplication', name: '학년 계산기', url: c.SITE + url, applicationCategory: 'UtilityApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0' } }] }));
   }
 

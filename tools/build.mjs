@@ -19,7 +19,7 @@ import { ILJU, UN_LINE, SPOUSE_LINE } from '../data/ilju.mjs';
 import { DDI, STEM_COLOR, STEM_COLOR_WORD, ZODIAC, BIRTHSTONE, pensionAge, zodiacOf } from '../data/meta.mjs';
 import { buildHubs } from './hubs.mjs';
 import { buildSchool, schoolUrl, SCHOOL_Y0, SEASON_DATE } from './school.mjs';
-import { buildCalc, CALC_DATE } from './calc.mjs';
+import { buildCalc } from './calc.mjs';
 import { buildBaby } from './baby.mjs';
 import { buildLunar } from './lunar.mjs';
 import { buildJanchi } from './janchi.mjs';
@@ -268,14 +268,17 @@ const urls = { pages: [], days: {}, keepPages: [], keepDays: [] };
 /* 주소별 lastmod — 글을 고친 페이지만 여기에 날짜를 적는다(없으면 CONTENT_DATE). 2026-11-11: 날짜 계산기 4장을 새로 내고 만 나이·디데이·학년 계산기에 링크를 더함.
  * 2026-11-21(SEASON_DATE): 만 나이 계산기·학년 계산기와 학년 페이지(/school/{y}/, tools/school.mjs)·연도 페이지(/{y}/)에 두 해(2026·2027) 나이·학년을 더함 */
 /* 2026-12-26: 만 나이 계산기에 '우리 가족 나이' 표와 한 해 나이표(#table)를 더함 */
-const LASTMOD = { '/age/': '2026-12-26', '/dday/': CALC_DATE, '/school/': SEASON_DATE };
+const LASTMOD = { '/age/': '2026-12-26', '/dday/': '2026-12-26', '/school/': SEASON_DATE, '/ddi/': '2026-12-26' };
 /* 나이를 함께 보여 줄 두 해 — 10월~12월은 올해와 내년, 1~9월은 올해와 내년이되 앞세우는 해는 올해. 10월부터 내년 나이를 찾는 철 */
 const AGE_A = today.y, AGE_B = today.y + 1, AGE_F = today.m >= 10 ? AGE_B : AGE_A, AGE_O = AGE_F === AGE_A ? AGE_B : AGE_A;
 const manOf = (y, Y) => agesInYear(y, Y).man;
 /* 디자인·스크립트 주소에 내용 번호를 붙인다 — 앞에 있는 클라우드플레어가 옛 파일을 네 시간 붙들어 새 페이지가 깨져 보였다(2026-12-26) */
+const LUNAR_JS = 'js/lunar.js';   /* src 가 아니라 engine 에서 복사한다. 스크립트(cal.js·my.js)가 나중에 불러오기도 해서 그 안의 주소에도 번호를 붙인다 */
+const assetText = (f) => (f === LUNAR_JS ? fs.readFileSync(path.join(ROOT_DIR, 'engine', 'vendor-korean-lunar.js'), 'utf8')
+  : fs.readFileSync(path.join(ROOT_DIR, 'src', f), 'utf8').replace(/'\/js\/lunar\.js'/g, () => `'/${LUNAR_JS}?v=${ver(LUNAR_JS)}'`));
 const VER = {};
-const ver = (f) => (VER[f] ??= createHash('md5').update(fs.readFileSync(path.join(ROOT_DIR, 'src', f))).digest('hex').slice(0, 8));
-const stamp = (html) => html.replace(/(href|src)="\/((?:css|js)\/[\w.-]+\.(?:css|js))"/g, (m, k, f) => (fs.existsSync(path.join(ROOT_DIR, 'src', f)) ? `${k}="/${f}?v=${ver(f)}"` : m));
+const ver = (f) => (VER[f] ??= createHash('md5').update(assetText(f)).digest('hex').slice(0, 8));
+const stamp = (html) => html.replace(/(href|src)="\/((?:css|js)\/[\w.-]+\.(?:css|js))"/g, (m, k, f) => (f === LUNAR_JS || fs.existsSync(path.join(ROOT_DIR, 'src', f)) ? `${k}="/${f}?v=${ver(f)}"` : m));
 function write(url, html, kind) {
   const file = path.join(OUT, url, 'index.html');
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -286,6 +289,13 @@ function write(url, html, kind) {
 }
 
 /* ---------- 날짜 페이지 ---------- */
+/* 2026-12-26 첫 화면 여섯 칸(#bcard)과 '카드 만들기' — 그림은 js/bcard.js 가 이 칸에 적힌 글로 이 기기에서 그린다 */
+const DDI_EMO = ['🐭', '🐮', '🐯', '🐰', '🐲', '🐍', '🐴', '🐑', '🐵', '🐔', '🐶', '🐷'];
+const GEM = [null, '#8E1F2F', '#8A5BB5', '#8FD0D8', '#DCE8EE', '#1F8A5B', '#EFE6D8', '#C2183C', '#9DB83A', '#2450A4', '#E8D9E6', '#E2A32B', '#2FA9A8'];
+const gem = (m) => `<span class="gem" style="background:${GEM[m]}" aria-hidden="true"></span>`;
+const zSpan = (z) => `${z.from[0]}.${z.from[1]} ~ ${z.to[0]}.${z.to[1]}`;
+const dayActs = (more) => `<div class="b-acts"><button type="button" id="bcard-go">카드로 보내기</button>${more}</div>
+<div id="bcard-out" class="card-out" hidden></div><script src="/js/bcard.js" defer></script>`;
 const NEXT_BDAY = (nb) => `${fmt(nb.y, nb.m, nb.d)} (${WD[weekday(nb.y, nb.m, nb.d)].slice(0, 1)})`;
 const el = (s) => `<span class="el-${s.el}">${s.el}</span>`;
 
@@ -345,8 +355,16 @@ ${x.lun ? `<label><input type="checkbox" name="lunar"> 음력 생일 <span class
   const body = `
 <div class="overline"><a href="${yearUrl(y)}">${y}년생</a> · <a href="${monthUrl(y, m)}">${m}월</a> · <a href="${mdUrl(m, d)}">${m}월 ${d}일생</a></div>
 <h1>${fmt(y, m, d)}생 — 만 <span data-live="man">${a.man}</span>세, ${x.ddi.animal}, ${x.zodiac.kor}</h1>
-<p class="lead">${fmt(y, m, d)}은 <strong>${wd}</strong>이었습니다. 음력으로는 <strong>${lunTxt}</strong>, 간지로는 <strong>${x.yearG.kor}(${x.yearG.han})년 ${x.monthG.kor}(${x.monthG.han})월 ${x.dayG.kor}(${x.dayG.han})일</strong>입니다. 이 날 태어난 사람은 <span data-live="today">${fmt(today.y, today.m, today.d)}</span> 기준 <strong>만 <span data-live="man">${a.man}</span>세</strong>(연나이 <span data-live="yeon">${a.yeon}</span>세, 세는나이 <span data-live="se">${a.se}</span>세)이고, 태어난 지 <strong><span data-live="days">${num(a.days)}</span>일</strong>째입니다.</p>
-<div class="chips"><span>${wd}</span><span>음력 <b>${x.lun ? (x.lun.leap ? '윤' : '') + x.lun.m + '월 ' + x.lun.d + '일' : '-'}</b></span><span><b>${x.ddi.animal}</b></span><span>${x.zodiac.sym} <b>${x.zodiac.kor}</b></span><span><b>${ilju.kor}일주</b> ${ilju.han}</span><span>주민번호 앞자리 <b>${pad(y % 100)}${pad(m)}${pad(d)}</b></span>${x.lun && x.lun.son ? '<span>손없는 날</span>' : ''}</div>
+<div class="facts b6" id="bcard" data-t="${fmt(y, m, d)}생">
+  <div class="fact"><small>태어난 요일</small><b>${wd}</b><i>${y}년 ${m}월 ${d}일</i></div>
+  <div class="fact"><small>음력 생일</small><b>${x.lun ? `${x.lun.leap ? '윤' : ''}${x.lun.m}월 ${x.lun.d}일` : '-'}</b><i>${x.lun ? `음력 ${x.lun.y}년${x.lun.son ? ' · 손없는 날' : ''}` : ''}</i></div>
+  <div class="fact"><small>띠</small><b>${DDI_EMO[x.ddi.idx]} ${x.ddi.animal}</b><i>${x.ddi !== x.sajuDdi ? `사주로는 ${x.sajuDdi.animal}` : `${colorDdi(x.ddiYear)}(${yearGanji(x.ddiYear).kor}년)`}</i></div>
+  <div class="fact"><small>별자리</small><b>${x.zodiac.sym} ${x.zodiac.kor}</b><i>${zSpan(x.zodiac)}</i></div>
+  <div class="fact"><small>탄생석</small><b>${gem(m)}${x.stone.name}</b><i>${x.stone.meaning}</i></div>
+  <div class="fact"><small>일주</small><b>${ilju.kor}일주</b><i>${x.yearG.kor}년 ${x.monthG.kor}월 ${x.dayG.kor}일</i></div>
+</div>
+${dayActs(`<a class="my-addlink" href="/my/#add=${iso(y, m, d)}">생일 모음에 넣기</a>`)}
+<p class="lead"><span data-live="today">${fmt(today.y, today.m, today.d)}</span> 기준 만 <span data-live="man">${a.man}</span>세, 태어난 지 <strong><span data-live="days">${num(a.days)}</span>일</strong> 지났습니다. 주민번호 앞자리는 ${pad(y % 100)}${pad(m)}${pad(d)}입니다.</p>
 
 <section>
 <h2>나이</h2>
@@ -573,14 +591,21 @@ function mdPage(m, d, rows) {
   const body = `
 <div class="overline">생일첩 · 월일별</div>
 <h1>${m}월 ${d}일 별자리는 ${z.sym} ${z.kor} — 탄생석 ${st.name}</h1>
-<p class="lead">${m}월 ${d}일에 태어난 사람의 별자리는 <strong>${z.kor}</strong>(${z.from[0]}월 ${z.from[1]}일 ~ ${z.to[0]}월 ${z.to[1]}일), 탄생석은 <strong>${st.name}</strong>(${st.en}, ${st.meaning})입니다. 띠와 사주 일주는 태어난 해에 따라 달라지므로 아래 표에서 연도를 고르세요.</p>
+<div class="facts f2" id="bcard" data-t="${m}월 ${d}일생">
+  <div class="fact"><small>별자리</small><b>${z.sym} ${z.kor}</b><i>${zSpan(z)} · ${z.el}의 별자리</i></div>
+  <div class="fact"><small>${m}월 탄생석</small><b>${gem(m)}${st.name}</b><i>${st.meaning}</i></div>
+</div>
+<div class="form mdy" id="mdy"><label for="mdy-y">몇 년생인가요? <small>띠·요일·음력</small></label><select id="mdy-y"><option value="">태어난 해</option>${rows.slice().reverse().map((x) => `<option>${x.y}</option>`).join('')}</select>
+<p id="mdy-out" class="mdy-out" aria-live="polite" hidden></p></div>
+${dayActs(`<a href="#years">연도별 표 보기</a>`)}
+<p class="note">탄생화와 꽃말은 국립원예특작과학원 <a href="https://www.nihhs.go.kr/usr/persnal/Flower_today.do?mc=MN0000000089" target="_blank" rel="noopener">오늘의 꽃</a>에서 ${m}월 ${d}일을 고르면 나옵니다.</p>
 <section>
 <h2>${z.kor}의 성격</h2>
 <p>${z.trait} <a href="/zodiac/${z.slug}/">${z.kor} 더 보기</a></p>
 </section>
-<section>
+<section id="years">
 <h2>${m}월 ${d}일생 연도별 표 (${Y0}~${Y1})</h2>
-<div class="tw"><table><thead><tr><th>연도</th><th>요일</th><th>띠</th><th>일주</th><th>음력</th></tr></thead><tbody>
+<div class="tw"><table id="md-t"><thead><tr><th>연도</th><th>요일</th><th>띠</th><th>일주</th><th>음력</th></tr></thead><tbody>
 ${trs}
 </tbody></table></div>
 <p class="note">연도를 누르면 그 날 태어난 사람의 나이·기념일·사주 풀이 페이지로 이동합니다.${m === 2 && d === 29 ? ' 2월 29일은 윤년에만 있어 4년에 한 번 생일이 돌아옵니다. 평년에는 보통 2월 28일에 생일을 지냅니다.' : ''}</p>
@@ -595,26 +620,37 @@ ${faq.map(([q, a]) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
 }
 
 /* ---------- 띠 페이지 ---------- */
+/* 설날 [월, 일]과 입춘 날짜(2월 3~5일, 1900년부터 한 자리씩) — js/tools.js 가 설날 띠와 사주 띠가 다른 사람을 가린다(/age/·/ddi/) */
+function lnyScript() {
+  const lny = {}; let ipd = '';
+  for (let y = 1900; y <= 2050; y++) { const l = lunarNewYear(y); lny[y] = [l.m, l.d]; ipd += ipchunKst(y).d; }
+  return `<script>window.LNY=${JSON.stringify(lny)};window.IPD='${ipd}';</script>`;
+}
+/* 앞세우는 해(AGE_F)의 띠 — 10월부터는 내년. link 가 있으면 그 띠 페이지로 가는 칸 */
+function ddiYearBox(link) {
+  const x = ddiOfYear(AGE_F), l = lunarNewYear(AGE_F), ip = ipchunKst(AGE_F);
+  const inner = `<small>${AGE_F}년 ${yearGanji(AGE_F).kor}년</small><b>${DDI_EMO[x.idx]} ${colorDdi(AGE_F)}</b><span>${l.m}월 ${l.d}일 설날부터 태어나면 ${x.animal}<br>사주로는 ${ip.m}월 ${ip.d}일 입춘(${pad(ip.hh)}:${pad(ip.mm)})부터</span>`;
+  return link ? `<a class="ent" href="/ddi/${x.slug}/">${inner}<em>${x.animal} 나이·성격 보기 →</em></a>` : `<div class="ent">${inner}</div>`;
+}
 function ddiPage(ddi) {
   const url = `/ddi/${ddi.slug}/`;
   const years = [];
   for (let y = Y0; y <= Y1; y++) if (ddiOfYear(y) === ddi) years.push(y);
   if (!years.length) return;
-  const rows = years.map((y) => { const l = lunarNewYear(y); const ip = ipchunKst(y); return `<tr><td><a href="${yearUrl(y)}">${y}년</a></td><td>${yearGanji(y).kor} · ${colorDdi(y)}</td><td>${today.y - y - 1}~${today.y - y}세</td><td>${today.y - y + 1}세</td><td>${l.m}.${l.d}</td><td>${ip.m}.${ip.d}</td></tr>`; }).join('\n');
-  const title = `${ddi.animal} 해와 나이 — ${years.join(', ')}년생`;
-  const desc = `${ddi.animal}(${ddi.han}) 태어난 해 ${years.join(', ')}년. 각 해의 색띠(${years.slice(-3).map(colorDdiShort).join('·')}), ${today.y}년 기준 나이, 설날과 입춘 날짜, ${ddi.animal}의 성격·연애·직업.`;
+  const front = ddiOfYear(AGE_F) === ddi;   /* 앞세우는 해가 이 띠의 해 */
+  const all = front && !years.includes(AGE_F) ? years.concat(AGE_F) : years;
+  const ageTd = (y, Y) => { const a = agesInYear(y, Y); return y > Y ? '<td>–</td>' : `<td><b>${y === Y ? '0' : a.man}세</b><small>세는나이 ${a.se}</small></td>`; };
+  const rows = all.map((y) => { const l = lunarNewYear(y), ip = ipchunKst(y); return `<tr><td>${y <= Y1 ? `<a href="${yearUrl(y)}">${y}년</a>` : `<b>${y}년</b>`}<small>${yearGanji(y).kor}년 ${STEM_COLOR_WORD[STEM_COLOR[stemOfYear(y)]]} ${ddi.animal}</small></td>${ageTd(y, AGE_A)}${ageTd(y, AGE_B)}<td>설 ${l.m}.${l.d}<small>입춘 ${ip.m}.${ip.d}</small></td></tr>`; }).join('\n');
+  const title = `${ddi.animal} 해와 나이 — ${all.join(', ')}년생`;
+  const desc = `${ddi.animal}(${ddi.han}) 태어난 해 ${all.join(', ')}년. 각 해의 색띠(${all.slice(-3).map(colorDdiShort).join('·')}), ${AGE_A}·${AGE_B}년 나이, 설날과 입춘 날짜, ${ddi.animal}의 성격·연애·직업.`;
   const others = DDI.map((x) => `<a href="/ddi/${x.slug}/"${x === ddi ? ' class="cur"' : ''}><b>${x.kor}</b><small>${x.han}</small></a>`).join('');
   const body = `
 <div class="overline"><a href="/ddi/">생일첩 · 12띠</a></div>
 <h1>${ddi.animal} (${ddi.han}) — 태어난 해와 나이</h1>
-<p class="lead">${ddi.animal}는 ${years.map((y) => `<a href="${yearUrl(y)}">${y}</a>`).join(', ')}년생입니다. 띠는 설날(음력 1월 1일)에 바뀌므로 1~2월생은 표의 설날 날짜를 확인하세요. 사주에서는 입춘을 기준으로 봅니다.</p>
-<section>
-<h2>${ddi.animal} 연도별 나이 (<span data-live="year">${today.y}</span>년 기준)</h2>
-<div class="tw"><table><thead><tr><th>연도</th><th>간지·색띠</th><th>만 나이</th><th>세는나이</th><th>설날</th><th>입춘</th></tr></thead><tbody>
+${front ? ddiYearBox(false) + '\n' : ''}<div class="tw"><table class="age2 dt4"><thead><tr><th>태어난 해</th><th>${AGE_A}년 만 나이</th><th>${AGE_B}년 만 나이</th><th>띠 바뀌는 날</th></tr></thead><tbody>
 ${rows}
 </tbody></table></div>
-<p class="note">천간의 색(갑을 청, 병정 적, 무기 황, 경신 백, 임계 흑)을 붙여 '${colorDdi(years[years.length - 1])}'처럼 부릅니다.</p>
-</section>
+<p class="note">설날 전에 태어난 1~2월생은 앞 해의 띠입니다. 사주에서는 설날 대신 입춘을 기준으로 봅니다. 색은 그해 천간(갑을 청, 병정 적, 무기 황, 경신 백, 임계 흑)에서 따옵니다.</p>
 <section>
 <h2>${ddi.animal}의 성격</h2>
 <p>${ddi.trait}</p>
@@ -627,6 +663,7 @@ ${rows}
 <div class="grid g6">${others}</div>
 </section>
 `;
+  LASTMOD[url] = '2026-12-26';
   write(url, shell({ url, title, desc, body, jsonld: crumbs([{ name: '생일첩', url: '/' }, { name: '12띠', url: '/ddi/' }, { name: ddi.animal, url }]) }));
 }
 
@@ -675,9 +712,18 @@ ${faq.map(([q, a]) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
 
 /* ---------- 인덱스·홈·정적 페이지 ---------- */
 function indexPages() {
-  const ddiList = DDI.map((x) => `<a href="/ddi/${x.slug}/"><b>${x.animal}</b><small>${x.han}</small></a>`).join('');
+  const ddiList = DDI.map((x) => `<a href="/ddi/${x.slug}/"><b>${DDI_EMO[x.idx]} ${x.animal}</b><small>${x.han}</small></a>`).join('');
   const zList = ZODIAC.map((z) => `<a href="/zodiac/${z.slug}/"><b>${z.sym} ${z.kor}</b><small>${z.from[0]}/${z.from[1]}~${z.to[0]}/${z.to[1]}</small></a>`).join('');
-  write('/ddi/', shell({ url: '/ddi/', title: '12띠 — 태어난 해, 나이, 성격', desc: '쥐띠부터 돼지띠까지 12띠의 태어난 해와 올해 나이, 색띠 이름, 성격·연애·직업.', body: `<div class="overline">생일첩</div><h1>12띠</h1><p class="lead">띠를 고르면 그 띠에 해당하는 연도와 올해 나이, 설날·입춘 날짜, 성격을 볼 수 있습니다.</p><section><div class="grid g3">${ddiList}</div></section>`, jsonld: crumbs([{ name: '생일첩', url: '/' }, { name: '12띠', url: '/ddi/' }]) }));
+  const fx = ddiOfYear(AGE_F), last = Math.max(Y1, AGE_F);
+  const dyRows = DDI.map((x) => { const ys = []; for (let y = Y0; y <= last; y++) if (ddiOfYear(y) === x) ys.push(y <= Y1 ? `<a href="${yearUrl(y)}">${y}</a>` : `<b>${y}</b>`); return `<div class="dy${x === fx ? ' cur' : ''}"><a class="dy-n" href="/ddi/${x.slug}/"><span aria-hidden="true">${DDI_EMO[x.idx]}</span>${x.animal}</a><p>${ys.join('')}</p></div>`; }).join('\n');
+  write('/ddi/', shell({ url: '/ddi/', title: `띠 찾기 — 태어난 해별 12띠 표, ${AGE_F}년 ${yearGanji(AGE_F).kor}년은 ${colorDdi(AGE_F)}`, desc: `태어난 해를 고르면 무슨 띠인지 바로 나옵니다. ${AGE_F}년은 ${yearGanji(AGE_F).kor}년 ${colorDdi(AGE_F)}. ${Y0}~${last}년 12띠 연도표와 설날·입춘 기준.`, body: `<div class="overline">생일첩</div><h1>띠 찾기 — 12띠 연도표</h1>
+${ddiYearBox(true)}
+<div class="form mdy" id="ddi-pick"><label for="ddi-y">태어난 해 <small>무슨 띠인지 보기</small></label><select id="ddi-y" data-max="${AGE_F}"><option value="">고르기</option></select>
+<p id="ddi-out" class="mdy-out" aria-live="polite" hidden></p></div>
+<section><h2>12띠</h2><div class="grid g3">${ddiList}</div></section>
+<section><h2>띠별 태어난 해</h2>
+${dyRows}
+<p class="note">띠는 보통 설날에 바뀝니다. 1~2월생은 그해 설날 전에 태어났으면 앞 해의 띠입니다. 사주에서는 입춘(2월 3~5일)을 기준으로 봅니다.</p></section>`, extraBody: lnyScript() + '<script src="/js/tools.js" defer></script>', jsonld: crumbs([{ name: '생일첩', url: '/' }, { name: '12띠', url: '/ddi/' }]) }));
   write('/zodiac/', shell({ url: '/zodiac/', title: '12별자리 날짜와 성격', desc: '물병자리부터 염소자리까지 12별자리의 날짜 범위와 성격, 탄생석.', body: `<div class="overline">생일첩</div><h1>12별자리</h1><p class="lead">태어난 날짜로 별자리를 찾고, 별자리별 성격과 날짜별 생일 페이지까지 볼 수 있습니다.</p><section><div class="grid g3">${zList}</div></section>`, jsonld: crumbs([{ name: '생일첩', url: '/' }, { name: '12별자리', url: '/zodiac/' }]) }));
   const mdList = Array.from({ length: 12 }, (_, i) => i + 1).map((m) => `<h3>${m}월</h3><div class="grid g6">${Array.from({ length: dim(2000, m) }, (_, j) => j + 1).map((d) => `<a href="${mdUrl(m, d)}">${d}일</a>`).join('')}</div>`).join('');
   write('/md/', shell({ url: '/md/', title: '월일별 생일 — 별자리·탄생석·연도별 일주', desc: '1월 1일부터 12월 31일까지 366개 생일의 별자리, 탄생석, 연도별 요일·띠·일주표.', body: `<div class="overline">생일첩</div><h1>월일별 생일</h1><p class="lead">태어난 해와 상관없이 월일로 보는 페이지입니다. 별자리와 탄생석, 그리고 ${Y0}~${Y1}년 각 해의 요일·띠·일주를 한 표로 볼 수 있습니다.</p><section>${mdList}</section>`, jsonld: crumbs([{ name: '생일첩', url: '/' }, { name: '월일별', url: '/md/' }]) }));
@@ -793,7 +839,7 @@ function staticPages() {
 <h3>3. 정보의 보관과 파기</h3><p>사이트가 직접 보관하는 개인정보는 없습니다. 통계·광고 서비스에서 처리되는 정보는 각 서비스의 정책을 따릅니다.</p>
 <h3>4. 문의</h3><p>개인정보 관련 문의는 <a href="${SAJU}/">사주첩</a>의 연락처로 보내 주세요.</p>
 <p class="note">시행일: ${FIRST_PUBLISHED}</p>`);
-  fs.writeFileSync(path.join(OUT, '404.html'), shell({ url: '/404', title: '페이지를 찾을 수 없습니다', desc: '생일첩', body: `<h1>이 날짜는 아직 없어요</h1><p class="lead">주소가 잘못되었거나, ${Y0}년 이전 또는 오늘 이후의 날짜입니다.</p><form class="form" id="bform" data-base="/"><div class="row"><select name="y" data-min="${Y0}" data-max="${Y1}"></select><select name="m"></select><select name="d"></select></div><button type="submit">생일 페이지 열기</button></form><p class="note"><a href="/">홈으로</a></p>` }));
+  fs.writeFileSync(path.join(OUT, '404.html'), stamp(shell({ url: '/404', title: '페이지를 찾을 수 없습니다', desc: '생일첩', body: `<h1>이 날짜는 아직 없어요</h1><p class="lead">주소가 잘못되었거나, ${Y0}년 이전 또는 오늘 이후의 날짜입니다.</p><form class="form" id="bform" data-base="/"><div class="row"><select name="y" data-min="${Y0}" data-max="${Y1}"></select><select name="m"></select><select name="d"></select></div><button type="submit">생일 페이지 열기</button></form><p class="note"><a href="/">홈으로</a></p>` })));
 }
 
 /* ---------- 사이트맵·정적 파일 ---------- */
@@ -817,7 +863,7 @@ function sitemaps() {
 }
 function copyStatic() {
   fs.cpSync(SRC, OUT, { recursive: true });
-  fs.copyFileSync(path.join(ROOT_DIR, 'engine', 'vendor-korean-lunar.js'), path.join(OUT, 'js', 'lunar.js'));   /* 생일 모음(js/my.js)이 음력 생일을 올해 양력으로 바꿀 때만 불러 쓴다 */
+  for (const f of [LUNAR_JS, ...fs.readdirSync(path.join(SRC, 'js')).map((n) => 'js/' + n)]) fs.writeFileSync(path.join(OUT, f), assetText(f));   /* lunar.js 는 생일 모음(js/my.js)·달력 파일(js/cal.js)이 음력을 바꿀 때만 불러 쓴다 */
   fs.writeFileSync(path.join(OUT, 'CNAME'), SITE.replace(/^https?:\/\//, '') + '\n');  // 스킴은 절대 넣지 않는다 — http 임시 전환 때 'http://...' 가 CNAME 에 들어가 인증서 발급이 멈췄던 원인
   fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 }
@@ -846,7 +892,7 @@ function myPage() {
   const html = shell({ url: '/my/', title: '가족·친구 생일 모음 — 음력 생일 올해 날짜 | 생일첩', desc: '가족·친구 생일을 넣어 두면 다가오는 순서대로, 음력 생일은 올해 양력 날짜로 보여 줍니다. 이 기기에만 저장됩니다.', body, noDyn: true })
     .replace('<meta name="robots" content="max-image-preview:large">', '<meta name="robots" content="noindex, follow">');
   fs.mkdirSync(path.join(OUT, 'my'), { recursive: true });
-  fs.writeFileSync(path.join(OUT, 'my', 'index.html'), html);
+  fs.writeFileSync(path.join(OUT, 'my', 'index.html'), stamp(html));
 }
 
 /* ---------- 실행 ---------- */
@@ -879,7 +925,7 @@ DDI.forEach(ddiPage);
 ZODIAC.forEach(zodiacPage);
 indexPages();
 homePage();
-const ctx = { shell, write, esc, pad, iso, fmt, num, WD, today, Y0, Y1, SITE, SAJU, dayUrl, monthUrl, yearUrl, mdUrl, dn, civ, weekday, isLeap, dim, addDays, addYears, lunarOf, lunarNewYear, yearTerms, ddiOfYear, stemOfYear, colorDdi, colorDdiShort, yearGanji, crumbs, faqLd, lastmod: LASTMOD, M, I, Lunar, DDI, BUILD_ISO, ipchunKst };
+const ctx = { shell, write, esc, pad, iso, fmt, num, WD, today, Y0, Y1, SITE, SAJU, dayUrl, monthUrl, yearUrl, mdUrl, dn, civ, weekday, isLeap, dim, addDays, addYears, lunarOf, lunarNewYear, yearTerms, ddiOfYear, stemOfYear, colorDdi, colorDdiShort, yearGanji, crumbs, faqLd, lastmod: LASTMOD, M, I, Lunar, DDI, BUILD_ISO, ipchunKst, lnyScript };
 buildHubs(ctx);
 buildSchool(ctx);
 buildCalc(ctx);

@@ -3,6 +3,7 @@
 import { holidaysOf, samjaeOf, SUBST_NOTE, ALMANAC } from '../data/holidays.mjs';
 import { spanDays, planLeave, yearCounts } from './leave.mjs';
 import { agesInYear, gradeList } from '../data/school.mjs';
+import { SUNEUNG } from '../data/suneung.mjs';
 
 /* 2026-12-26 연차 꿀팁(/holidays/{y}/) 첫 화면을 '연휴 한눈에' 표로, 연도 달력(/cal/{y}/)은 연휴를 공휴일 표 앞으로 — 이 페이지들의 lastmod.
  * 월 달력(/cal/{y}/{mm}/)은 그대로라 날짜를 바꾸지 않는다 */
@@ -264,9 +265,6 @@ ${days.map((x) => { const href = cellLink(x); return `<tr class="${x.hol.length 
   /* ---------- 만나이 계산기 ---------- */
   function agePage() {
     const url = '/age/';
-    const lny = {};
-    let ipd = '';   /* 1900년부터 입춘 날짜(2월 3~5일) 한 자리씩 — 가족 표에서 설날 띠와 사주 띠가 다른 사람을 가린다 */
-    for (let y = 1900; y <= 2050; y++) { const l = lunarNewYear(y); lny[y] = [l.m, l.d]; ipd += c.ipchunKst(y).d; }
     const rows = [];
     /* 두 해(올해·내년) 나이 — 10월부터는 내년(예: 2027년) 나이를 제목에 앞세운다 */
     const YA = today.y, YB = today.y + 1, YF = today.m >= 10 ? YB : YA, YO = YF === YA ? YB : YA;
@@ -343,31 +341,37 @@ ${rows.join('\n')}
 <p class="note"><a href="/janchi/">환갑·칠순·팔순·돌 날짜</a> · <a href="/school/">학년 계산기(출생연도별 입학·졸업 연도)</a> · <a href="/dday/">디데이·100일 계산기</a> · <a href="${calUrl(today.y)}">${today.y}년 달력·공휴일</a> · <a href="/">생년월일로 내 페이지 열기</a></p>
 <p class="note">날짜 계산기: <a href="/army/">전역일 계산기</a> · <a href="/suneung/">수능 D-day</a> · <a href="/couple/">연애 기념일</a> · <a href="/wedding/">결혼기념일</a></p>
 `;
-    write(url, shell({ url, title, desc, body, extraBody: `<script>window.LNY=${JSON.stringify(lny)};window.IPD='${ipd}';</script><script src="/js/tools.js" defer></script>`, jsonld: [crumbs([{ name: '생일첩', url: '/' }, { name: '만 나이 계산기', url }]), { '@context': 'https://schema.org', '@type': 'WebApplication', name: '만 나이 계산기', url: c.SITE + url, applicationCategory: 'UtilityApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0' } }] }));
+    write(url, shell({ url, title, desc, body, extraBody: c.lnyScript() + '<script src="/js/tools.js" defer></script>', jsonld: [crumbs([{ name: '생일첩', url: '/' }, { name: '만 나이 계산기', url }]), { '@context': 'https://schema.org', '@type': 'WebApplication', name: '만 나이 계산기', url: c.SITE + url, applicationCategory: 'UtilityApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0' } }] }));
   }
 
   /* ---------- 디데이·100일 계산기 ---------- */
   function ddayPage() {
     const url = '/dday/';
+    /* 바로 고르는 날 — 다가오는 것부터. 설날·추석은 음양력 계산, 수능은 교육부가 발표한 날(data/suneung.mjs)만. 지난 날은 js/tools.js 가 다음 해 것으로 넘긴다 */
+    const T0 = c.iso(today.y, today.m, today.d), yrs = [0, 1, 2, 3].map((n) => today.y + n), sol = (y, m, d) => { Lunar.setLunarDate(y, m, d, false); const s = Lunar.getSolarCalendar(); return c.iso(s.year, s.month, s.day); };
+    const QUICK = [['새해', yrs.map((y) => c.iso(y, 1, 1))], ['설날', yrs.map((y) => sol(y, 1, 1))], ['어린이날', yrs.map((y) => c.iso(y, 5, 5))], ['추석', yrs.map((y) => sol(y, 8, 15))], ['수능', SUNEUNG.map((s) => c.iso(...s.exam))], ['크리스마스', yrs.map((y) => c.iso(y, 12, 25))]]
+      .map(([name, ds]) => ({ name, ds: ds.filter((d) => d >= T0) })).filter((q) => q.ds.length).sort((a, b) => (a.ds[0] < b.ds[0] ? -1 : 1));
+    const sp = (s) => s.split('-').map(Number), ddayTxt = (s) => { const n = dn(...sp(s)) - dn(today.y, today.m, today.d); return n ? 'D-' + n : 'D-day'; };
+    const mdw = (s) => { const [y, m, d] = sp(s); return `${y}.${m}.${d} ${WD[weekday(y, m, d)].slice(0, 1)}`; };
     const title = '디데이 · 100일 계산기 — 100일·1000일 날짜, 기념일까지 D-day, N일 후 날짜';
     const desc = '시작일을 넣으면 100일·200일·300일·500일·1000일·10000일이 무슨 날짜·요일인지, 목표일까지 D-day가 며칠인지, N일 후가 언제인지 계산합니다. 커플 기념일, 아기 100일·돌, 시험·전역 디데이에.';
     const body = `
 <div class="overline">생일첩 · 계산기</div>
 <h1>디데이 · 100일 계산기</h1>
-<p class="lead">사귄 날, 태어난 날, 시작한 날을 넣으면 <strong>100일·200일·1000일</strong>이 언제인지 요일까지 알려주고, 목표일까지 <strong>D-day</strong>와 <strong>N일 후 날짜</strong>도 계산합니다.</p>
-<form class="form" id="dday-form">
-  <label class="frow-label">시작일 <input type="date" name="start" aria-label="시작일"></label>
+<div class="grid g3 dq" id="dq">${QUICK.map((q) => `<button type="button" data-name="${q.name}" data-d="${q.ds.join(',')}"><small>${q.name}</small><b>${ddayTxt(q.ds[0])}</b><i>${mdw(q.ds[0])}</i></button>`).join('')}</div>
+<form class="form dt" id="target-form" novalidate>
+  <label class="frow-label">날짜 <input type="date" name="target" min="1900-01-01" max="2100-12-31" aria-label="목표일"></label>
+  <button type="submit">D-day 보기</button>
+</form>
+<div id="target-out" class="out" hidden></div>
+<section>
+<h2>100일·200일·1주년</h2>
+<form class="form" id="dday-form" novalidate>
+  <label class="frow-label">시작일 <input type="date" name="start" min="1900-01-01" max="2100-12-31" aria-label="시작일"></label>
   <label class="frow-label chk"><input type="checkbox" name="inclusive" checked> 시작한 날을 1일로 셉니다 (100일 = 시작일 + 99일)</label>
   <button type="submit">기념일 계산하기</button>
 </form>
 <div id="dday-out" class="out" hidden></div>
-<section>
-<h2>목표일까지 D-day</h2>
-<form class="form" id="target-form">
-  <label class="frow-label">목표일 <input type="date" name="target" aria-label="목표일"></label>
-  <button type="submit">D-day 계산하기</button>
-</form>
-<div id="target-out" class="out" hidden></div>
 </section>
 <section>
 <h2>N일 후·전 날짜</h2>
@@ -392,12 +396,12 @@ ${rows.join('\n')}
 <h3>D-day와 D+N은 무엇이 다른가요?</h3>
 <p>D-day는 목표일까지 남은 날(D-30이면 30일 남음), D+N은 시작일부터 지난 날(D+100이면 100일째)입니다. 목표일 당일이 D-day(D-0)입니다.</p>
 <h3>1주년은 365일인가요?</h3>
-<p>1주년은 다음 해 같은 날짜로, 윤년이 끼면 366일입니다. 이 계산기의 365일 행은 "365일째"이고 1주년과 하루 차이가 날 수 있습니다.</p>
+<p>1주년은 다음 해 같은 날짜입니다. 시작한 날을 1일로 세면 365일째는 1주년 하루 전이고, 사이에 2월 29일이 끼면 이틀 전입니다. 2월 29일에 시작했다면 평년 주년은 2월 28일로 계산합니다.</p>
 </section>
 <p class="note"><a href="/age/">만 나이 계산기</a> · <a href="${calUrl(today.y)}">${today.y}년 달력·공휴일</a></p>
 <p class="note">목적별 계산기: <a href="/couple/">연애 기념일(주년·요일까지)</a> · <a href="/wedding/">결혼기념일</a> · <a href="/army/">전역일 계산기</a> · <a href="/suneung/">수능 D-day</a></p>
 `;
-    write(url, shell({ url, title, desc, body, extraBody: '<script src="/js/tools.js" defer></script>', jsonld: [crumbs([{ name: '생일첩', url: '/' }, { name: '디데이 계산기', url }]), { '@context': 'https://schema.org', '@type': 'WebApplication', name: '디데이·100일 계산기', url: c.SITE + url, applicationCategory: 'UtilityApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0' } }] }));
+    write(url, shell({ url, title, desc, body, extraBody: '<script src="/js/cal.js" defer></script><script src="/js/tools.js" defer></script>', jsonld: [crumbs([{ name: '생일첩', url: '/' }, { name: '디데이 계산기', url }]), { '@context': 'https://schema.org', '@type': 'WebApplication', name: '디데이·100일 계산기', url: c.SITE + url, applicationCategory: 'UtilityApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0' } }] }));
   }
 
   /* ---------- 연차 꿀팁 (/holidays/{y}/) — 월력요항이 나온 해만. 조합은 tools/leave.mjs 가 공휴일 데이터로 계산 ---------- */

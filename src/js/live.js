@@ -66,4 +66,30 @@
       location.href = base + ys.value + '/' + pad(+ms.value) + '/' + pad(+ds.value) + '/';
     });
   }
+
+  /* 2026-12-26 다른 페이지에 갔다가 '뒤로' 오면 브라우저가 칸은 되살리지만 결과는 사라진다 — 칸이 되살아난 뒤(pageshow) 다시 셈한다.
+   * 어떤 계산 단추를 눌렀는지만 이 탭의 방문 기록(history.state)에 적고, 넣은 값은 적지 않는다.
+   * 넣으면 쌓이는 폼(생일 모음·가족 나이)과 다른 페이지로 가는 폼(첫 화면)은 빼 둔다 */
+  var RUN = ['age-form', 'dday-form', 'target-form', 'after-form', 'school-form', 'leave-form', 'army-form', 'couple-form', 'wedding-form'];
+  var kept = function () { return (history.state && history.state.sgRun) || []; };
+  var mark = function (id, name) {
+    try { history.replaceState({ sgRun: kept().filter(function (k) { return k[0] !== id; }).concat([[id, name || '']]) }, ''); } catch (e) { /* 무시 */ }
+  };
+  document.addEventListener('submit', function (e) { if (e.isTrusted && RUN.indexOf(e.target.id) >= 0) mark(e.target.id); });
+  document.addEventListener('click', function (e) { var b = e.isTrusted && e.target.closest && e.target.closest('#dq button'); if (b) mark('target-form', b.getAttribute('data-name')); });
+  var fields = [].slice.call(document.querySelectorAll('.app input, .app select')).filter(function (x) { return !x.closest('#preg-form, #card-form, #my-add, #bform') && x.name !== 'solar'; });
+  var valOf = function (x) { return x.type === 'checkbox' || x.type === 'radio' ? x.checked : x.value; };
+  var first = fields.map(valOf);
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) return;   /* 화면째 되살아났다 */
+    var P = Element.prototype, scroll = P.scrollIntoView;
+    P.scrollIntoView = function () {};   /* 결과를 다시 그리면서 화면을 옮기지 않게 */
+    try {
+      fields.forEach(function (x, i) { if (valOf(x) !== first[i] && !(x.type === 'radio' && !x.checked)) x.dispatchEvent(new Event('change', { bubbles: true })); });
+      kept().forEach(function (k) {
+        var q = k[1] && document.querySelector('#dq button[data-name="' + k[1] + '"]'), f = document.getElementById(k[0]);
+        if (q) q.click(); else if (f) f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      });
+    } finally { P.scrollIntoView = scroll; }
+  });
 })();
