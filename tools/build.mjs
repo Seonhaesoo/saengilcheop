@@ -19,6 +19,7 @@ import { buildHubs } from './hubs.mjs';
 import { buildSchool, schoolUrl, SCHOOL_Y0, SEASON_DATE } from './school.mjs';
 import { buildCalc, CALC_DATE } from './calc.mjs';
 import { buildBaby } from './baby.mjs';
+import { buildLunar } from './lunar.mjs';
 import { schoolOf, gradeList, seasonYears, gradeInYear, agesInYear, entryText, earlyLastMonth } from '../data/school.mjs';
 import { ALMANAC } from '../data/holidays.mjs';
 import { publishedTime } from '../data/solar-terms.mjs';
@@ -238,7 +239,7 @@ ${_dyn ? `<div data-nshop="${o.nshop || ''}" hidden></div>` : ''}
 ${_dyn}
 <footer class="foot2">
   <p class="flabel">찾아보기</p>
-  <nav class="fgrid" aria-label="찾아보기"><a href="/age/">만 나이</a><a href="/school/">학년</a><a href="/cal/${today.y}/">달력</a><a href="/ddi/">띠</a><a href="/zodiac/">별자리</a><a href="/md/">월일별 생일</a><a href="/my/">생일 모음</a></nav>
+  <nav class="fgrid" aria-label="찾아보기"><a href="/age/">만 나이</a><a href="/school/">학년</a><a href="/cal/${today.y}/">달력</a><a href="/ddi/">띠</a><a href="/zodiac/">별자리</a><a href="/md/">월일별 생일</a><a href="/lunar/">음력 생일</a><a href="/my/">생일 모음</a></nav>
   <div class="frow2"><nav><a href="/about/">소개</a><a href="/terms/">이용약관</a><a href="/privacy/">개인정보</a></nav><span>© 생일첩 · <a href="${SAJU}/">사주첩</a> · <a href="https://dream.sajucheop.com/">꿈해몽</a> · <a href="${TAROT}/">타로</a> · <a href="https://bodyzip.com/">바디집</a> 자매 사이트</span></div>
   <p class="fnote">${o.footNote || '나이·기념일은 계산 결과이며, 띠·별자리·사주 풀이는 전통 명리학과 점성술 이론을 바탕으로 한 참고용 콘텐츠입니다.'}</p>
 </footer>
@@ -496,7 +497,7 @@ function yearPage(y) {
   const body = `
 <div class="overline">생일첩 · 연도별</div>
 <h1>${y}년생 — ${g.kor}년 ${colorDdi(y)}</h1>
-<p class="lead">${y}년생은 올해(${AGE_A}년) <strong>만 ${aA.man}세</strong>, 내년에는 <strong>만 ${aB.man}세</strong>예요. ${g.kor}(${g.han})년 ${colorDdi(y)}이고, 재수 없이 대학에 갔다면 <strong>${sc.hakbun}학번</strong>이에요.</p>
+<p class="lead">${y}년생은 올해(${AGE_A}년) <strong>만 ${aA.man}세</strong>, 내년에는 <strong>만 ${aB.man}세</strong>예요. ${g.kor}(${g.han})년 ${colorDdi(y)}이고, 재수 없이 대학에 ${sc.univ > today.y || (sc.univ === today.y && today.m < 3) ? '가면' : '갔다면'} <strong>${sc.hakbun}학번</strong>이에요.</p>
 <div class="tw"><table class="age2"><thead><tr><th>${y}년생 나이</th><th>올해 (${AGE_A}년)</th><th>내년 (${AGE_B}년)</th></tr></thead><tbody>
 <tr class="man"><td>만 나이 <small>생일 전</small></td><td>${aA.yeon > 0 ? `<b>${aA.manLo}세</b>` : '–'}</td><td>${aB.yeon > 0 ? `<b>${aB.manLo}세</b>` : '–'}</td></tr>
 <tr class="man"><td>만 나이 <small>생일부터</small></td><td><b>${aA.manHi}세</b></td><td><b>${aB.manHi}세</b></td></tr>
@@ -700,6 +701,7 @@ function homePage() {
 <div class="grid g3">
 <a href="/age/"><b>만 나이 계산기</b><small>만·연·세는나이</small></a>
 <a href="/school/"><b>학년 계산기</b><small>입학·졸업 연도, 학번</small></a>
+<a href="/lunar/"><b>음력 생일 → 양력</b><small>10년치 날짜·제삿날</small></a>
 <a href="/dday/"><b>디데이 · 100일</b><small>기념일 날짜 계산</small></a>
 <a href="/cal/${today.y}/"><b>${today.y}년 달력</b><small>공휴일·연휴</small></a>
 <a href="/cal/${today.y + 1}/"><b>${today.y + 1}년 달력</b><small>공휴일·대체공휴일</small></a>
@@ -829,7 +831,7 @@ function myPage() {
   <label class="my-leap" hidden><input type="checkbox" name="lp"> 윤달</label>
   <button type="submit">생일 넣기</button>
 </form>
-<p class="note">태어난 해는 몰라도 돼요. 넣으면 몇 번째 생일인지도 알려 드려요. 음력 생일은 한국천문연구원 음양력 자료로 바꿉니다.</p>
+<p class="note">태어난 해는 몰라도 돼요. 넣으면 몇 번째 생일인지도 알려 드려요. 음력 생일은 한국천문연구원 음양력 자료로 바꿉니다. 10년치 날짜는 <a href="/lunar/">음력 생일 양력 변환</a>에서 볼 수 있어요.</p>
 </section>
 `;
   const html = shell({ url: '/my/', title: '가족·친구 생일 모음 — 음력 생일 올해 날짜 | 생일첩', desc: '가족·친구 생일을 넣어 두면 다가오는 순서대로, 음력 생일은 올해 양력 날짜로 보여 줍니다. 이 기기에만 저장됩니다.', body, noDyn: true })
@@ -873,6 +875,7 @@ buildHubs(ctx);
 buildSchool(ctx);
 buildCalc(ctx);
 buildBaby(ctx);
+buildLunar(ctx);
 staticPages();
 myPage();
 sitemaps();

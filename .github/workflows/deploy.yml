@@ -5,6 +5,7 @@ on:
     branches: [main]
   schedule:
     - cron: '30 16 * * 0'   # 매주 월요일 01:30 KST — 오늘 기준 나이·새 날짜 페이지 갱신
+    - cron: '5 15 31 12 *'   # 해마다 1월 1일 00:05 KST — '올해·내년' 나이와 새해 출생연도 갱신
   workflow_dispatch:
 
 permissions:

@@ -350,3 +350,22 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 .cv-next { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin-top: 10px; border: 1px solid var(--underline); border-radius: 12px; font-size: 16px; font-weight: 700; text-decoration: none; }
 .cv-next small { font-size: 12px; font-weight: 500; color: var(--muted); }
 @media (max-width: 400px) { .cv-t th, .cv-t td { font-size: 17px; } .cv-t tbody th { font-size: 15px; } }
+
+/* 2026-12-26 /lunar/ 음력 생일 양력 변환 */
+.lb { display: grid; gap: 12px; } .lb .my-seg span { min-height: 42px; }
+.lb-row { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 8px; }
+.lb-row label { display: grid; gap: 5px; font-size: 12.5px; color: var(--muted); }
+.lb-row select, .lb-solar input { width: 100%; min-height: 46px; font-size: 16px; }
+.lb-chk { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.lb-chk label { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14.5px; color: var(--ink-body); }
+.lb-chk input { width: 18px; height: 18px; accent-color: #2A2420; }
+.lb-hint { margin: 0; font-size: 13.5px; color: var(--seal-deep); }
+.lb summary { display: flex; align-items: center; min-height: 40px; font-size: 14px; color: var(--ink-body); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--underline); }
+.lb-solar { display: grid; gap: 5px; font-size: 12.5px; color: var(--muted); }
+.lb-solar input { padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--ink); font-family: inherit; box-sizing: border-box; }
+.lb details .note { margin: 6px 0 0; } .lb details .note:empty { display: none; }
+.lb-next { display: grid; gap: 4px; padding: 18px 16px; border-radius: 14px; background: #2A2420; color: #F3EDE0; }
+.lb-next small, .lb-next span { font-size: 13.5px; color: #D9CDB8; }
+.lb-next b { font-family: var(--serif); font-size: clamp(22px, 6.6vw, 30px); line-height: 1.3; } .lb-next i { font-style: normal; font-size: 0.72em; white-space: nowrap; }
+.lb-t td { white-space: nowrap; } .lb-t td.note { white-space: normal; font-size: 12.5px; }
+.cal-btns button.ghost { border: 1px solid #2A2420; background: transparent; color: #2A2420; }
