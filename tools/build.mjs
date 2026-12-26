@@ -21,6 +21,7 @@ import { buildCalc, CALC_DATE } from './calc.mjs';
 import { buildBaby } from './baby.mjs';
 import { schoolOf, gradeList, seasonYears, gradeInYear, agesInYear } from '../data/school.mjs';
 import { ALMANAC } from '../data/holidays.mjs';
+import { publishedTime } from '../data/solar-terms.mjs';
 /* 2026-10-08 구글 스팸 업데이트 뒤 정리 — 검색 수요가 있던 날짜·연월 페이지만 구글 색인(data/index-keep.json).
  * 나머지는 googlebot 에만 noindex, follow(네이버·빙은 그대로 색인) + 구글용 사이트맵(robots.txt)에서 제외, 전체 목록은 sitemap-all.xml(네이버·빙 제출용) */
 const KEEP = JSON.parse(fs.readFileSync(new URL('../data/index-keep.json', import.meta.url), 'utf8'));
@@ -96,6 +97,9 @@ const termCache = {};
 function yearTerms(y) {
   if (termCache[y]) return termCache[y];
   const out = TERM_NAMES.map((name, i) => {
+    /* 천문연 발표 시각이 있는 해(2026~2028)는 그 값, 없으면 엔진값(몇 분 이르다) */
+    const p = publishedTime(y, i);
+    if (p) return { i, name, jeol: i % 2 === 1, jd: midnightJd(y, p.m, p.d) + (p.hh * 60 + p.mm) / 1440, y, m: p.m, d: p.d, hh: p.hh, mm: p.mm };
     const approx = midnightJd(y, TERM_APPROX[i][0], TERM_APPROX[i][1]);
     const jd = I.findTermJd(i * 15, approx - 6, approx + 6);
     const k = jdToKst(jd);
@@ -105,7 +109,8 @@ function yearTerms(y) {
 }
 const termsOn = (y, m, d) => yearTerms(y).filter((t) => t.m === m && t.d === d);
 const ipchunCache = {};
-function ipchunJd(y) { return ipchunCache[y] || (ipchunCache[y] = I.ipchunJd(y)); }
+function ipchunJd(y) { return ipchunCache[y] || (ipchunCache[y] = I.ipchunJd(y)); }   /* 사주 기둥 계산용 — 엔진값 그대로 */
+const ipchunKst = (y) => publishedTime(y, 21) || jdToKst(ipchunJd(y));   /* 화면에 보여 줄 입춘 시각 */
 
 /* ---------- 하루의 데이터 ---------- */
 const ddiOfYear = (y) => DDI[((y - 4) % 12 + 12) % 12];
@@ -191,7 +196,7 @@ function shell(o) {
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-${GA}
+${o.preHead ? o.preHead + '\n' : ''}${GA}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="max-image-preview:large">${o.noindex ? '\n<meta name="googlebot" content="noindex, follow">' : ''}
 <link rel="alternate" type="application/rss+xml" title="새 글" href="/rss.xml">
@@ -477,7 +482,7 @@ ${zs.map((z) => `<h3>${z.sym} ${z.kor} (${z.from[0]}월 ${z.from[1]}일 ~ ${z.to
 /* ---------- 연도 페이지 ---------- */
 function yearPage(y) {
   const url = yearUrl(y);
-  const ddi = ddiOfYear(y), g = yearGanji(y), lny = lunarNewYear(y), ip = jdToKst(ipchunJd(y));
+  const ddi = ddiOfYear(y), g = yearGanji(y), lny = lunarNewYear(y), ip = ipchunKst(y);
   const yeon = today.y - y;
   const sc = school(y, 6), scE = school(y, 1);
   const sameDdi = [];
@@ -582,7 +587,7 @@ function ddiPage(ddi) {
   const years = [];
   for (let y = Y0; y <= Y1; y++) if (ddiOfYear(y) === ddi) years.push(y);
   if (!years.length) return;
-  const rows = years.map((y) => { const l = lunarNewYear(y); const ip = jdToKst(ipchunJd(y)); return `<tr><td><a href="${yearUrl(y)}">${y}년</a></td><td>${yearGanji(y).kor} · ${colorDdi(y)}</td><td>${today.y - y - 1}~${today.y - y}세</td><td>${today.y - y + 1}세</td><td>${l.m}.${l.d}</td><td>${ip.m}.${ip.d}</td></tr>`; }).join('\n');
+  const rows = years.map((y) => { const l = lunarNewYear(y); const ip = ipchunKst(y); return `<tr><td><a href="${yearUrl(y)}">${y}년</a></td><td>${yearGanji(y).kor} · ${colorDdi(y)}</td><td>${today.y - y - 1}~${today.y - y}세</td><td>${today.y - y + 1}세</td><td>${l.m}.${l.d}</td><td>${ip.m}.${ip.d}</td></tr>`; }).join('\n');
   const title = `${ddi.animal} 해와 나이 — ${years.join(', ')}년생`;
   const desc = `${ddi.animal}(${ddi.han}) 태어난 해 ${years.join(', ')}년. 각 해의 색띠(${years.slice(-3).map(colorDdiShort).join('·')}), ${today.y}년 기준 나이, 설날과 입춘 날짜, ${ddi.animal}의 성격·연애·직업.`;
   const others = DDI.map((x) => `<a href="/ddi/${x.slug}/"${x === ddi ? ' class="cur"' : ''}><b>${x.kor}</b><small>${x.han}</small></a>`).join('');
@@ -858,7 +863,7 @@ DDI.forEach(ddiPage);
 ZODIAC.forEach(zodiacPage);
 indexPages();
 homePage();
-const ctx = { shell, write, esc, pad, iso, fmt, num, WD, today, Y0, Y1, SITE, SAJU, dayUrl, monthUrl, yearUrl, mdUrl, dn, civ, weekday, isLeap, dim, addDays, addYears, lunarOf, lunarNewYear, yearTerms, ddiOfYear, stemOfYear, colorDdi, colorDdiShort, yearGanji, crumbs, faqLd, lastmod: LASTMOD, M, I, Lunar, DDI, BUILD_ISO, ipchunKst: (y) => jdToKst(ipchunJd(y)) };
+const ctx = { shell, write, esc, pad, iso, fmt, num, WD, today, Y0, Y1, SITE, SAJU, dayUrl, monthUrl, yearUrl, mdUrl, dn, civ, weekday, isLeap, dim, addDays, addYears, lunarOf, lunarNewYear, yearTerms, ddiOfYear, stemOfYear, colorDdi, colorDdiShort, yearGanji, crumbs, faqLd, lastmod: LASTMOD, M, I, Lunar, DDI, BUILD_ISO, ipchunKst };
 buildHubs(ctx);
 buildSchool(ctx);
 buildCalc(ctx);

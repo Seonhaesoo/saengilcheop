@@ -1,5 +1,6 @@
 /* 생일첩 — 임신 주수 계산기(/pregnancy/) · 축하 카드(/card/) 화면 (2026-12-13)
- * 모든 계산과 그리기는 브라우저 안에서만. 아무것도 보내거나 저장하지 않는다. */
+ * 모든 계산과 그리기는 브라우저 안에서만. 아무것도 보내지 않는다.
+ * 임신 주수에 넣은 날짜는 이 기기 localStorage(saengil.preg.v1)에만 둔다. 결과 링크는 날짜를 # 뒤에만 싣는다(서버로 가지 않는다). (2026-12-26) */
 (function () {
   'use strict';
   var DAY = 864e5, WD = ['일', '월', '화', '수', '목', '금', '토'];
@@ -19,13 +20,31 @@
     var out = document.getElementById('preg-out'), T0 = today();
     var dateIn = pf.querySelector('[name=date]');
     var iso = function (o) { return o.y + '-' + String(o.m).padStart(2, '0') + '-' + String(o.d).padStart(2, '0'); };
-    dateIn.value = iso(obj(T0.t - 42 * DAY));
-    pf.mode.addEventListener('change', function () {
-      var due = pf.mode.value === 'due';
+    var PKEY = 'saengil.preg.v1';
+    /* 저장값·링크값 검사 — { m: 'lmp' | 'due', d: 'YYYY-MM-DD', c: 주기 }, 어긋나면 null */
+    var clean = function (x) {
+      if (!x || (x.m !== 'lmp' && x.m !== 'due')) return null;
+      var p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(x.d || '');
+      if (!p || iso(obj(utc(+p[1], +p[2], +p[3]))) !== x.d || x.d < dateIn.min || x.d > dateIn.max) return null;
+      return { m: x.m, d: x.d, c: Math.min(45, Math.max(21, Math.round(+x.c) || 28)) };
+    };
+    var load = function () { try { return clean(JSON.parse(localStorage.getItem(PKEY) || 'null')); } catch (e) { return null; } };
+    var save = function (x) { try { localStorage.setItem(PKEY, JSON.stringify(x)); return true; } catch (e) { return false; } };
+    var forget = function () { try { localStorage.removeItem(PKEY); } catch (e) { /* 무시 */ } };
+    var toHash = function (x) { return '#' + x.m + '=' + x.d + (x.m === 'lmp' ? '&c=' + x.c : ''); };
+    var fromHash = function (s) { var p = /^(lmp|due)=(\d{4}-\d{2}-\d{2})(?:&c=(\d{2}))?$/.exec(s || ''); return p ? clean({ m: p[1], d: p[2], c: p[3] }) : null; };
+    var linkState = function () { try { return (history.state && history.state.preg) || ''; } catch (e) { return ''; } };
+    var dropLink = function () { try { if (linkState()) history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 무시 */ } };
+    var setMode = function (m) {
+      var due = m === 'due';
+      pf.mode.value = m;
       document.getElementById('preg-lbl').textContent = due ? '출산 예정일' : '마지막 생리 시작일';
       document.getElementById('preg-cyc').hidden = due;
       dateIn.value = iso(obj(T0.t + (due ? 238 : -42) * DAY));
-    });
+    };
+    var fill = function (x) { setMode(x.m); dateIn.value = x.d; pf.cycle.value = x.c; };
+    setMode('lmp');
+    pf.mode.addEventListener('change', function () { setMode(pf.mode.value); });
     var ddiOf = function (o) {
       var k = D.ip[o.y], before = k && (o.m < k[0] || (o.m === k[0] && o.d < k[1]));
       var y = before ? o.y - 1 : o.y, i = ((y - 4) % 12 + 12) % 12;
@@ -36,17 +55,22 @@
       for (var i = 0; i < z.length; i++) if (o.m > z[i][2] || (o.m === z[i][2] && o.d >= z[i][3])) cur = z[i];   /* z 는 1월(물병)부터 시작일 순 */
       return cur;
     };
-    pf.addEventListener('submit', function (e) {
-      e.preventDefault();
+    var shown = null;
+    /* from: 'form'(직접 넣음 — 기기에 저장) · 'saved'(저장해 둔 날짜) · 'link'(받은 링크 — 저장하지 않음) */
+    var show = function (from) {
       var p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateIn.value || '');
       if (!p) { out.innerHTML = '<p class="callout">날짜를 다시 확인해 주세요.</p>'; out.hidden = false; return; }
-      var base = utc(+p[1], +p[2], +p[3]), cyc = Math.min(45, Math.max(21, +pf.cycle.value || 28));
+      var base = utc(+p[1], +p[2], +p[3]), cyc = Math.min(45, Math.max(21, Math.round(+pf.cycle.value) || 28));
       var lmp = pf.mode.value === 'due' ? base - 280 * DAY : base + (cyc - 28) * DAY;   /* 주기를 반영해 옮긴 생리 시작일 */
       var due = obj(lmp + 280 * DAY), T = today();
       var days = Math.round((T.t - lmp) / DAY), left = Math.round((due.t - T.t) / DAY);
       var w = Math.floor(days / 7), dd = days - w * 7;
       var month = days < 0 ? 0 : Math.min(10, Math.floor(days / 28) + 1);
       var stage = days < 0 ? '' : w < 14 ? '임신 초기' : w < 28 ? '임신 중기' : w < 37 ? '임신 후기' : w < 42 ? '만삭' : '';
+      var ok = days >= 0 && w < 42, cur = { m: pf.mode.value, d: dateIn.value, c: cyc };
+      if (from === 'saved' && !ok) { forget(); setMode('lmp'); out.hidden = true; return; }   /* 예정일이 2주 넘게 지난 날짜는 다시 보여 주지 않는다 */
+      shown = cur;
+      var kept = ok && (from === 'saved' || (from === 'form' && load() && save(cur)));   /* 저절로 저장하지 않는다 — '기억하기'를 누른 사람만 이어서 고친다 */
       var dz = ddiOf(due), zz = zodiacOf(due);
       var lead;
       if (days < 0) lead = '넣은 날짜가 오늘보다 뒤예요. 마지막 생리 시작일은 지난 날짜로 넣어 주세요.';
@@ -59,6 +83,9 @@
       }).join('');
       out.innerHTML = '<p class="lead">' + lead + '</p>' +
         (days >= 0 && w < 42 ? '<div class="bar" role="img" aria-label="280일 중 ' + days + '일"><span style="width:' + pct + '%"></span></div>' : '') +
+        (ok ? '<div class="preg-keep"><button type="button" class="card-share preg-share">결과 링크 보내기</button>' +
+          (kept ? '<button type="button" class="preg-del">지우기</button>' : from === 'form' ? '<button type="button" class="preg-save">이 기기에 기억하기</button>' : from === 'link' && load() ? '<button type="button" class="preg-mine">내 날짜 보기</button>' : '') +
+          '<p class="note">' + (kept ? '넣은 날짜는 이 기기에만 저장돼요.' : from === 'link' ? '받은 링크로 연 결과예요. 이 기기에는 저장하지 않았어요.' : '기억해 두면 다음에 열 때 오늘 몇 주인지 바로 보여요.') + '</p></div>' : '') +
         '<div class="facts">' +
         fact('오늘 주수', days >= 0 ? w + '주 ' + dd + '일' : '-', stage || '', true) +
         fact('출산 예정일', due.m + '월 ' + due.d + '일', due.y + '년 · ' + WD[due.w] + '요일') +
@@ -69,10 +96,42 @@
         '</div>' +
         '<div class="tw"><table><thead><tr><th>주수</th><th>시기</th><th>날짜</th></tr></thead><tbody>' + ms + '</tbody></table></div>' +
         '<p class="note">참고용 계산이에요. 병원에서 받은 예정일이 있으면 "출산 예정일로 계산"을 골라 넣으세요.</p>';
+      pf.parentNode.insertBefore(out, from === 'form' ? pf.nextSibling : pf);   /* 다시 온 사람·링크로 온 사람에게는 결과가 칸보다 위에 */
       out.hidden = false;
+      if (from !== 'form') return;
       out.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      ev('preg_calc', { mode: pf.mode.value, week: w });
+      ev('preg_calc', { mode: pf.mode.value });   /* 주수는 날짜를 짐작하게 하니 보내지 않는다 */
+    };
+    pf.addEventListener('submit', function (e) { e.preventDefault(); dropLink(); show('form'); });
+
+    var shareLink = function (btn) {
+      if (!shown) return;
+      var url = location.origin + location.pathname + toHash(shown);   /* 화면에 나온 결과의 값 — 칸을 나중에 바꿨어도 결과와 링크가 같다 */
+      var say = function (t) { btn.textContent = t; setTimeout(function () { btn.textContent = '결과 링크 보내기'; }, 2000); };
+      var copy = function () {
+        var hand = function () {   /* 복사도 막힌 브라우저 — 길게 눌러 복사하게 주소를 보여 준다 */
+          var box = btn.parentNode, i = box.querySelector('input');
+          if (!i) { i = document.createElement('input'); i.type = 'text'; i.readOnly = true; i.setAttribute('aria-label', '결과 링크'); box.appendChild(i); }
+          i.value = url; i.focus(); i.select();
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { say('링크 복사했어요 ✓'); }, hand);
+        else hand();
+      };
+      if (navigator.share) navigator.share({ title: '임신 주수 계산 결과', url: url }).catch(function (e) { if (!e || e.name !== 'AbortError') copy(); });
+      else copy();
+    };
+    out.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.classList.contains('preg-share')) shareLink(b);
+      else if (b.classList.contains('preg-save')) { if (!shown) return; var okSave = save(shown), n = b.parentNode.querySelector('.note'); if (okSave) { b.className = 'preg-del'; b.textContent = '지우기'; } else b.remove(); n.setAttribute('role', 'status'); n.textContent = okSave ? '기억했어요. 날짜는 이 기기에만 저장돼요.' : '이 브라우저에는 날짜를 저장할 수 없어요.'; }
+      else if (b.classList.contains('preg-del')) { forget(); setMode('lmp'); pf.cycle.value = 28; out.innerHTML = '<p class="note" role="status">저장한 날짜를 지웠어요.</p>'; }
+      else if (b.classList.contains('preg-mine')) { var o = load(); if (o) { dropLink(); fill(o); show('saved'); } }
     });
+
+    /* 처음 열 때 — 받은 링크가 먼저, 없으면 저장해 둔 날짜. 열어 둔 채 다른 링크를 열어도 바뀐다(__pregOpen, <head> 스크립트가 부른다) */
+    var openLink = function (s) { var o = fromHash(s); if (o) { fill(o); show('link'); } else dropLink(); return !!o; };
+    window.__pregOpen = openLink;
+    if (!openLink(window.__preg || linkState())) { var mine = load(); if (mine) { fill(mine); show('saved'); } }
   }
 
   /* ---------- 축하 카드 ---------- */

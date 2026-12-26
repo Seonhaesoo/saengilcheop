@@ -2,6 +2,7 @@
  * src/js/calc.js 의 계산을 만세력 엔진의 날짜 함수와 대조하고, 월말·윤년 경계를 확인한다 */
 import { loadEngine } from './engine.mjs';
 import { K } from './calc.mjs';
+import { PUBLISHED, NAME_INDEX, publishedTime } from '../data/solar-terms.mjs';
 
 const { I } = loadEngine();
 let pass = 0, fail = 0;
@@ -14,6 +15,19 @@ for (const [y, m, d, n] of [[2024, 2, 29, 99], [2025, 12, 31, 1], [2000, 1, 1, 1
   const e = I.civilFromDays(I.daysFromCivil(y, m, d) + n);
   eq(`addDays ${y}-${m}-${d} +${n}`, s(K.addDays(D(y, m, d), n)), s(e));
   eq(`weekday ${y}-${m}-${d}`, D(y, m, d).w, ((I.daysFromCivil(y, m, d) + 4) % 7 + 7) % 7);
+}
+
+/* 절기 발표 시각 — 엔진값과 같은 절기를 가리키는지(20분 안) */
+{
+  const t = publishedTime(2027, 21);
+  eq('2027 입춘 발표 시각', [t.m, t.d, t.hh, t.mm], [2, 4, 10, 46]);
+  eq('표에 없는 해', publishedTime(2025, 21), null);
+  for (const y of Object.keys(PUBLISHED).map(Number)) for (const [name, i] of Object.entries(NAME_INDEX)) {
+    const p = publishedTime(y, i);
+    const jd = I.daysFromCivil(y, p.m, p.d) + I.JDN_EPOCH - 0.5 - 9 / 24 + (p.hh * 60 + p.mm) / 1440;
+    const gap = Math.abs(jd - I.findTermJd(i * 15, jd - 6, jd + 6)) * 1440;
+    eq(`절기 ${y} ${name} (엔진과 ${gap.toFixed(1)}분 차이)`, gap < 20, true);
+  }
 }
 
 /* 전역일 — N개월 뒤 같은 날의 하루 전, 같은 날이 없으면 말일 */

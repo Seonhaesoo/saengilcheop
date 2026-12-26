@@ -244,6 +244,11 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 .card-dl, .card-share { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; }
 .card-dl { background: var(--seal); color: #FFFFFF; border: 0; }
 .card-share { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+/* 임신 주수 — 결과 링크·지우기 (2026-12-26) */
+.preg-keep { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.preg-del, .preg-save, .preg-mine { min-height: 44px; padding: 0 14px; border: 0; background: none; font: inherit; font-size: 14px; color: var(--seal-deep); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.preg-keep .note { flex-basis: 100%; margin: 0; }
+.preg-keep input { flex: 1 1 100%; min-width: 0; font: inherit; font-size: 14px; padding: 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--ink); }
 .card-ex { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; }
 .card-ex button { width: 100%; text-align: left; font: inherit; font-size: 14px; padding: 9px 12px; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--card); color: var(--ink); cursor: pointer; }
 #card-form .frow-label input[type=text] { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--ink); }

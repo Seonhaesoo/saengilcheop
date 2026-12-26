@@ -4,6 +4,7 @@
 import { ZODIAC, DDI } from '../data/meta.mjs';
 
 export const BABY_DATE = '2026-12-13';
+const PREG_DATE = '2026-12-26';   /* 임신 주수 — 기기에 날짜 기억, 결과 링크, 계산 근거 */
 export const BABY_URLS = ['/pregnancy/', '/card/'];
 
 export function buildBaby(c) {
@@ -12,9 +13,9 @@ export function buildBaby(c) {
   const app = (name, url) => ({ '@context': 'https://schema.org', '@type': 'WebApplication', name, url: SITE + url, applicationCategory: 'UtilityApplication', operatingSystem: 'Web', inLanguage: 'ko', offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' } });
   const faqHtml = (faq) => `<section>\n<h2>자주 묻는 질문</h2>\n${faq.map(([q, a]) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}\n</section>`;
   const dW = (o) => `${fmt(o.y, o.m, o.d)} (${WD[weekday(o.y, o.m, o.d)].slice(0, 1)})`;
-  const page = ({ url, name, title, desc, body, faq, nshop }) => {
-    lastmod[url] = BABY_DATE;
-    write(url, shell({ url, title, desc, nshop, body: body + faqHtml(faq), extraBody: '<script src="/js/baby.js" defer></script>', jsonld: [crumbs([{ name: '생일첩', url: '/' }, { name, url }]), app(name, url), faqLd(faq)] }));
+  const page = ({ url, name, title, desc, body, faq, nshop, date, preHead }) => {
+    lastmod[url] = date || BABY_DATE;
+    write(url, shell({ url, title, desc, nshop, preHead, body: body + faqHtml(faq), extraBody: '<script src="/js/baby.js" defer></script>', jsonld: [crumbs([{ name: '생일첩', url: '/' }, { name, url }]), app(name, url), faqLd(faq)] }));
   };
 
   /* ---------- 임신 주수·출산 예정일 ---------- */
@@ -24,20 +25,25 @@ export function buildBaby(c) {
     const ip = {};
     for (let y = today.y - 1; y <= today.y + 2; y++) { const k = ipchunKst(y); ip[y] = [k.m, k.d, k.hh, k.mm]; }
     const data = { ip, z: ZODIAC.map((z) => [z.slug, z.kor, z.from[0], z.from[1]]), d: DDI.map((d) => [d.slug, d.animal]) };
+    /* 계산 근거 — '정상임신관리' 글의 '임신의 기간': 마지막 월경 첫날부터 대략 280일 혹은 40주 (2026-12-26 열어서 확인) */
+    const KDCA = 'https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=7019';
+    /* 받은 결과 링크(#lmp=날짜&c=주기, #due=날짜) — 통계·광고 코드가 주소를 읽기 전에 날짜를 주소창에서 걷어 내고 js/baby.js 에 넘긴다.
+     * 그래서 <head> 맨 앞에서 돈다. 새로고침해도 결과가 남도록 history.state 에 둔다 */
+    const LINK_IN = `<script>(function(w,l,h){function take(){if(!/^#(lmp|due)=/.test(l.hash))return;var s=l.hash.slice(1,40);try{h.replaceState({preg:s},'',l.pathname+l.search)}catch(e){}w.__preg=s;if(w.__pregOpen)w.__pregOpen(s)}w.addEventListener('popstate',take);w.addEventListener('hashchange',take);take()})(window,location,history)</script>`;
     /* 예시 — 오늘로부터 4·12·20·30주 전에 마지막 생리를 시작했다면 */
     const ex = [4, 12, 20, 30].map((w) => { const lmp = addDays(today.y, today.m, today.d, -w * 7); const due = addDays(lmp.y, lmp.m, lmp.d, 280); return { w, lmp, due }; });
     const ddiOfDate = (o) => { const k = ipchunKst(o.y); const before = o.m < k.m || (o.m === k.m && o.d < k.d); return ddiOfYear(before ? o.y - 1 : o.y); };
     const ipThis = ipchunKst(today.y + 1);
-    const months = [[1, '0주 ~ 4주 6일'], [2, '5주 ~ 8주 6일'], [3, '9주 ~ 12주 6일'], [4, '13주 ~ 16주 6일'], [5, '17주 ~ 20주 6일'], [6, '21주 ~ 24주 6일'], [7, '25주 ~ 28주 6일'], [8, '29주 ~ 32주 6일'], [9, '33주 ~ 36주 6일'], [10, '37주 ~ 40주 6일']];
+    const months = [[1, '0주 ~ 3주 6일'], [2, '4주 ~ 7주 6일'], [3, '8주 ~ 11주 6일'], [4, '12주 ~ 15주 6일'], [5, '16주 ~ 19주 6일'], [6, '20주 ~ 23주 6일'], [7, '24주 ~ 27주 6일'], [8, '28주 ~ 31주 6일'], [9, '32주 ~ 35주 6일'], [10, '36주 ~ 39주 6일']];   /* 4주씩 — 계산기(baby.js month)와 같은 구분 */
     const title = '임신 주수 계산기 — 출산 예정일·임신 몇 개월·아기 띠까지 (마지막 생리일로)';
     const desc = '마지막 생리 시작일(또는 출산 예정일)을 넣으면 오늘 임신 몇 주 며칠인지, 출산 예정일과 요일, 남은 날, 임신 개월 수, 아기 띠와 별자리를 계산합니다. 생리 주기도 반영합니다.';
     const faq = [
       ['출산 예정일은 어떻게 계산하나요?', '마지막 생리 시작일에 280일(40주)을 더해요. 생리 주기 28일을 기준으로 한 계산이라, 주기가 길면 그만큼 늦추고 짧으면 당겨요. 위 계산기에 주기를 넣으면 알아서 맞춰 드려요.'],
       ['임신 주수는 언제부터 세나요?', '수정된 날이 아니라 마지막 생리를 시작한 날이 0주 0일이에요. 그래서 임신을 알게 되는 때가 보통 4~6주쯤이고, 예정일이 40주 0일이에요.'],
       ['병원에서 들은 주수와 달라요.', '병원 초음파로 잰 주수가 더 정확해요. 병원에서 예정일을 받았다면 계산기에서 "출산 예정일로 계산"을 고르고 그 날짜를 넣으세요.'],
-      ['임신 개월 수는 어떻게 나누나요?', '4주를 한 달로 쳐요. 0~4주 6일이 1개월, 37~40주 6일이 10개월이에요. 달력의 한 달(30일쯤)과는 조금 달라요.'],
+      ['임신 개월 수는 어떻게 나누나요?', '4주를 한 달로 쳐요. 0주~3주 6일이 1개월, 4주부터 2개월, 36주부터 10개월이에요. 달력의 한 달(30일쯤)과는 조금 달라요.'],
       ['아기 띠는 예정일로 정해지나요?', '띠는 실제로 태어난 날로 정해져요. 여기서는 예정일에 태어난다고 보고 알려 드려요. 사주에서는 입춘에 띠가 바뀌어서, 예정일이 1월~2월 초라면 띠가 달라질 수 있어요.'],
-      ['넣은 날짜는 어디에 저장되나요?', '어디에도 보내지 않아요. 계산은 이 화면 안에서만 하고, 페이지를 닫으면 사라져요.']
+      ['넣은 날짜는 어디에 저장되나요?', '저절로 저장하지 않아요. 결과에서 "이 기기에 기억하기"를 눌렀을 때만 그 기기에 저장하고, "지우기"를 누르면 바로 없어져요. 결과 링크를 보내면 그 링크에는 날짜가 들어가요.']
     ];
     const stage = (m) => (m <= 3 ? 's1' : m <= 7 ? 's2' : 's3');
     const body = `
@@ -69,13 +75,14 @@ ${ex.map((e) => `<tr><td>${dW(e.lmp)}</td><td><b>${e.w}주</b></td><td>${dW(e.du
 <section>
 <h2>이렇게 계산해요</h2>
 <div class="formula"><span>마지막 생리<br>시작일</span><i>+</i><span>280일</span><i>+</i><span>주기<br>− 28일</span><i>=</i><span class="hl">출산<br>예정일</span></div>
+<p>임신 기간은 마지막 생리 첫날부터 약 280일, 40주예요(<a href="${KDCA}" rel="noopener">질병관리청 국가건강정보포털</a>). 생리 주기는 28일을 기준으로 하고, 다르면 그 차이만큼 예정일을 옮겨요.</p>
 <p class="callout">참고용 계산이에요. 병원에서 받은 예정일이 있으면 그쪽이 더 정확해요.</p>
 </section>
 <section>
 <h2>같이 보면 좋아요</h2>
 <div class="grid g2"><a href="${SAJU}/jungguk-dallyeok/"><b>🏮 중국 달력</b><small>아들일까 딸일까</small></a><a href="${DREAM}/taemong/"><b>🌙 태몽 해몽</b><small>그 꿈, 태몽일까</small></a><a href="/dday/"><b>📅 디데이 계산</b><small>50일·100일 언제?</small></a><a href="/ddi/"><b>🐾 12띠</b><small>우리 아기 띠는</small></a></div>
 </section>`;
-    page({ url, name: '임신 주수 계산기', title, desc, body, faq, nshop: '출산' });
+    page({ url, name: '임신 주수 계산기', title, desc, body, faq, nshop: '출산', date: PREG_DATE, preHead: LINK_IN });
   }
 
   /* ---------- 환갑·칠순·팔순 축하 카드 ---------- */
