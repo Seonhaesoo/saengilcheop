@@ -534,3 +534,13 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 .zrk i { position: absolute; left: 0; top: 0; bottom: 0; background: #F3E3CF; } .zrk b, .zrk span { position: relative; z-index: 1; } .zrk .on button { border-color: var(--seal); border-width: 2px; }
 .zt td { font-size: 14.5px; }
 .zgo { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 10px; border-radius: 10px; background: #2A2420; color: #F3EDE0; font-weight: 700; text-decoration: none; }
+/* 해돋이 시각 /sunrise/ (2026-12-26) */
+.sr-f { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .sr-f label { display: grid; gap: 4px; min-width: 0; font-size: 13px; color: var(--muted); }
+.sr-f select, .sr-f input { width: 100%; min-width: 0; min-height: 46px; font: inherit; font-size: 16px; padding: 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--ink); }
+.sr-r { margin-top: 10px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; text-align: center; }
+.sr-pic { display: block; width: 100%; max-width: 320px; margin: 0 auto 10px; color: var(--muted); } .sr-r > small { display: block; font-size: 14px; color: var(--muted); }
+.sr-r strong { display: block; font-family: var(--serif); font-size: 42px; line-height: 1.25; color: var(--ink); } .sr-r > p { margin: 4px 0 0; font-size: 15px; }
+.sr-r dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 14px 0 0; padding-top: 12px; border-top: 1px dashed var(--line); } .sr-r dt { font-size: 13px; color: var(--muted); } .sr-r dd { margin: 0; font-size: 15px; font-weight: 700; }
+.srl { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 6px; }
+.srl button, .srl div { display: flex; justify-content: space-between; align-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 6px 12px; font: inherit; font-size: 15px; text-align: left; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; } .srl button { cursor: pointer; }
+.srl b { font-weight: 600; } .srl span { font-weight: 700; color: var(--seal-deep); font-variant-numeric: tabular-nums; } .srl button.on { border-color: var(--seal); box-shadow: inset 0 0 0 1px var(--seal); }

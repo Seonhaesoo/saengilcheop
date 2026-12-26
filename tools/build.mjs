@@ -27,6 +27,7 @@ import { buildLunar } from './lunar.mjs';
 import { buildJanchi } from './janchi.mjs';
 import { buildCalprint } from './calprint.mjs';
 import { buildBio } from './biorhythm.mjs';
+import { buildSunrise } from './sunrise.mjs';
 import { buildZodiac, zChips, zMatchSection } from './zodiac.mjs';
 import { schoolOf, gradeList, seasonYears, gradeInYear, agesInYear, entryText, earlyLastMonth } from '../data/school.mjs';
 import { ALMANAC } from '../data/holidays.mjs';
@@ -771,6 +772,7 @@ function homePage() {
 <a href="/cal/print/#wall"><b>배경화면</b><small>휴대폰 달력 그림</small></a>
 ${[today.y, today.y + 1].filter((y) => ALMANAC[y]).map((y) => `<a href="/holidays/${y}/"><b>${y}년 연차</b><small>쓰면 며칠 쉬나</small></a>`).join('\n')}
 <a href="/biorhythm/"><b>바이오리듬</b><small>오늘 몸·기분·머리</small></a>
+<a href="/sunrise/"><b>2027 첫 해돋이</b><small>지역별 해 뜨는 시각</small></a>
 <a href="/zodiac/match/"><b>별자리 궁합</b><small>두 사람 별자리로</small></a>
 </div>
 <h3>날짜 계산기</h3>
@@ -944,6 +946,7 @@ buildLunar(ctx);
 buildJanchi(ctx);
 buildBio(ctx);
 buildZodiac(ctx);
+buildSunrise(ctx);
 staticPages();
 /* /cal/ 로 바로 들어온 사람은 올해 달력으로 (2026-12-26) */
 fs.mkdirSync(path.join(OUT, 'cal'), { recursive: true });
