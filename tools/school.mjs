@@ -13,7 +13,9 @@ export const SEASON_DATE = '2026-11-21';
 const FILE = 'https://filecheop.com';
 /* 첫 주민등록증·운전면허를 만드는 또래(만 17~19세가 되는 해)에게만 사진 규격 안내를 잇는다 (2026-12-25) */
 const firstId = (y, Y) => (y + 17 <= Y + 1 && y + 19 >= Y
-  ? `\n<p class="note"><b>신분증 사진 준비</b> · 주민등록증과 운전면허 모두 3.5×4.5cm 사진을 씁니다. <a href="${FILE}/guide/id-card-photo/">주민등록증 사진 규격</a> · <a href="${FILE}/photo/">증명사진 크기 맞추기</a> (파일첩)</p>` : '');
+  ? `\n<p class="note"><b>신분증 사진 준비</b> · 주민등록증과 운전면허 모두 3.5×4.5cm 사진을 씁니다. <a href="${FILE}/guide/id-card-photo/">주민등록증 사진 규격</a> · <a href="${FILE}/photo/">증명사진 크기 맞추기</a> (파일첩)</p>` : '')
+  /* 초등학생 또래에게는 새 학기에 쓰는 시간표·체험학습 서류 (2026-12-27) */
+  + (y >= Y - 12 && y <= Y - 5 ? `\n<p class="note"><b>새 학기 준비</b> · <a href="${FILE}/timetable/">시간표 만들어 인쇄하기</a> · <a href="${FILE}/form/fieldtrip/">체험학습 신청서·보고서 양식</a> · <a href="${FILE}/sticker-board/">칭찬스티커판</a> (파일첩)</p>` : '');
 const SCHOOL_PUBLISHED = '2026-09-08';   /* /school/{y}/ 를 처음 낸 날 — Article datePublished */
 export const SCHOOL_Y0 = 1950;
 export const schoolUrl = (y) => `/school/${y}/`;
