@@ -369,3 +369,48 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 .lb-next b { font-family: var(--serif); font-size: clamp(22px, 6.6vw, 30px); line-height: 1.3; } .lb-next i { font-style: normal; font-size: 0.72em; white-space: nowrap; }
 .lb-t td { white-space: nowrap; } .lb-t td.note { white-space: normal; font-size: 12.5px; }
 .cal-btns button.ghost { border: 1px solid #2A2420; background: transparent; color: #2A2420; }
+
+/* 2026-12-26 /age/ 나이표·살아온 날 복사·두 사람 나이 차이 */
+.jump { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin: 12px 0 0; }
+.jump a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font-size: 14.5px; font-weight: 600; text-align: center; text-decoration: none; }
+.jump a::after { content: '↓'; margin-left: 6px; color: var(--seal); }
+.ny, .fam { scroll-margin-top: 12px; }
+.ny-top { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.ny-top .my-seg span { min-height: 40px; }
+.ny-top select, .gap-s select { width: 100%; min-width: 0; min-height: 46px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: 16px var(--sans); }
+.ny-ans { display: grid; gap: 3px; margin-top: 10px; padding: 14px 16px; border-radius: 12px; background: #2A2420; color: #F3EDE0; }
+.ny-ans small, .ny-ans span { font-size: 13.5px; color: #D9CDB8; }
+.ny-ans b { font-family: var(--serif); font-size: 20px; line-height: 1.35; }
+.ny-dec { display: flex; gap: 6px; margin: 12px -14px 0; padding: 0 14px 4px; overflow-x: auto; scrollbar-width: none; }
+.ny-dec::-webkit-scrollbar { display: none; }
+.ny-dec button { flex: none; min-height: 40px; padding: 0 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink-body); font: 14px var(--sans); cursor: pointer; }
+.ny-dec button[aria-pressed=true] { background: #2A2420; border-color: #2A2420; color: #F3EDE0; font-weight: 700; }
+@media (min-width: 481px) { .ny-dec { flex-wrap: wrap; margin-left: 0; margin-right: 0; padding: 0; } }
+.ny-t { table-layout: fixed; }
+.ny-t th:first-child { width: 33%; }
+.ny-t th { padding: 7px 4px; vertical-align: middle; }
+.age2.ny-t tr + tr th:first-child { text-align: center; }
+.ny-t td { padding: 6px 4px; vertical-align: middle; font-variant-numeric: tabular-nums; }
+.ny-t td:first-child { padding-left: 10px; } .ny-t td:first-child a, .ny-t td:first-child b { display: inline-flex; align-items: center; min-height: 26px; font-weight: 600; }
+.ny-t td:first-child small { display: block; line-height: 1.4; }
+.ny-t td:nth-child(2), .ny-t td:nth-child(3) { background: #FBF3E6; font-weight: 700; }
+.ny-t tr.me td { background: #F3DFC4; }
+.copy { display: block; width: 100%; min-height: 44px; margin-top: 10px; border: 1px solid #2A2420; border-radius: 10px; background: transparent; color: #2A2420; font: 700 15px var(--sans); cursor: pointer; }
+.gap { margin-top: 14px; padding: 14px 16px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.gap h3 { margin: 0 0 10px; }
+.gap-s { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gap p { display: grid; gap: 2px; margin: 12px 0 0; } .gap p b { font-family: var(--serif); font-size: 20px; } .gap p span { font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; }
+
+/* 2026-12-26 /janchi/ 잔치 날짜 */
+.jc-row { grid-template-columns: 1.3fr 1fr 1fr; }
+.jc-q { margin: 0 0 6px; font-size: 13.5px; color: var(--muted); }
+.jc-t { table-layout: fixed; } .jc-t td { padding: 10px 8px; vertical-align: middle; font-size: 14.5px; }
+.jc-t td small { display: block; font-size: 12.5px; line-height: 1.45; color: var(--muted); } .jc-t td b { font-size: 15.5px; color: var(--ink); }
+.jc-t th:first-child { width: 37%; } .jc-t:not(.jc-y) th:last-child { width: 21%; } .jc-t:not(.jc-y) td:last-child { white-space: nowrap; font-weight: 600; }
+.jc-t tr.sub td { background: #FBF3E6; } .jc-t tr.past td, .gl tr.past td { opacity: .5; }
+.jc-y td a { display: inline-flex; align-items: center; min-height: 28px; font-weight: 600; }
+.cta a { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 10px; background: #2A2420; color: #F3EDE0; font-weight: 700; font-size: 15px; text-decoration: none; }
+/* 2026-12-26 /holidays/ 연휴 한눈에 */
+.gl { table-layout: fixed; } .gl th:first-child { width: 24%; } .gl th:nth-child(2) { width: 34%; }
+.gl td { padding: 9px 6px; } .gl td b { display: block; font-size: 14.5px; line-height: 1.4; color: var(--ink); } .gl td small { display: block; margin-bottom: 3px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.gl td em { font-style: normal; color: var(--seal); font-family: var(--serif); font-size: 17px; }

@@ -24,7 +24,7 @@
     lines.push('SUMMARY:' + txt(e.sum), 'DESCRIPTION:' + txt(e.desc), 'TRANSP:TRANSPARENT',
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + txt(e.sum), 'TRIGGER:-PT15H', 'END:VALARM', 'END:VEVENT');
   }
-  /* 2026-12-26 /lunar/ (js/lunar-birthday.js)도 같은 파일을 만들게 밖으로 꺼냄 */
+  /* 2026-12-26 /lunar/ (js/lunar-birthday.js)·/janchi/ (js/janchi.js)도 같은 파일을 만들게 밖으로 꺼냄 */
   function save(events, name) {
     var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//saengil.sajucheop.com//birthday//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
     events.forEach(function (e) { vevent(L, e); });

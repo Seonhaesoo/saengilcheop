@@ -17,8 +17,9 @@
     }
     return out;
   }
-  var api = { dates: dates, conv: conv };
+  var api = { dates: dates, conv: conv, near: near };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
+  root.SaengilLunar = api;   /* /janchi/ 도 같은 셈을 쓴다 */
 
   var f = root.document.getElementById('lunar-form'); if (!f || !root.KoreanLunarCalendar) return;
   var doc = root.document, L = new root.KoreanLunarCalendar(), KEY = 'saengil.lunar.v1', WD = ['일', '월', '화', '수', '목', '금', '토'], el = f.elements;

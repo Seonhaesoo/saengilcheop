@@ -19,6 +19,13 @@
   function fact(label, big, sub, hi) { return '<div class="fact' + (hi ? ' hi' : '') + '"><small>' + label + '</small><b>' + big + '</b><i>' + (sub || '') + '</i></div>'; }
   function show(el, html) { el.innerHTML = html; el.hidden = false; el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 
+  /* 복사하기 — 누른 단추의 글자로 결과를 알린다 */
+  function copy(btn, text) {
+    var t = btn.getAttribute('data-t') || btn.textContent; btn.setAttribute('data-t', t);
+    function done(ok) { btn.textContent = ok ? '복사했어요' : '복사할 수 없어요'; setTimeout(function () { btn.textContent = t; }, 2000); }
+    try { navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+  }
+
   /* ---------- 만 나이 ---------- */
   var af = document.getElementById('age-form');
   if (af) {
@@ -44,6 +51,10 @@
       var nb = fromUtc(utc(nbY, bm, (bm === 2 && bd === 29 && !isLeap(nbY)) ? 28 : bd));
       var dday = daysBetween(b, nb);
       var months = (b.y - by) * 12 + (b.m - bm) - (b.d < bd ? 1 : 0);
+      /* 며칠째 — 태어난 날이 1일째(날짜 페이지의 10,000일과 같은 셈) */
+      var nth = days + 1, goal = Math.max(1000, Math.ceil(nth / 1000) * 1000), big = goal === 10000 ? 20000 : 10000;
+      var dayAt = function (n) { return fromUtc(utc(by, bm, bd) + (n - 1) * 864e5); };
+      var dayFact = function (n) { var x = dayAt(n), k = daysBetween(b, x); return fact(num(n) + '일째', x.y + '.' + x.m + '.' + x.d, WD[x.w] + '요일 · ' + (k === 0 ? '오늘!' : k > 0 ? num(k) + '일 남음' : '지남')); };
       var link = (by >= 1940 && utc(by, bm, bd) <= utc(T.y, T.m, T.d))
         ? '<p class="note"><a href="/' + by + '/' + pad(bm) + '/' + pad(bd) + '/">' + by + '년 ' + bm + '월 ' + bd + '일생 페이지에서 기념일·학번·띠·일주 보기 →</a></p>' : '';
       show(out,
@@ -55,8 +66,47 @@
         fact('태어난 지', num(days) + '일', num(Math.floor(days / 7)) + '주 · ' + num(months) + '개월') +
         fact('다음 생일', dday === 0 ? '오늘!' : 'D-' + dday, fmt(nb)) +
         fact('띠 · 별자리', ddiOf(by, bm, bd) + '띠', zodiac(bm, bd)) +
-        '</div>' + link);
+        dayFact(goal) + dayFact(big) +
+        '</div><button type="button" class="copy" id="age-copy">결과 복사하기</button>' + link);
+      document.getElementById('age-copy').addEventListener('click', function () {
+        copy(this, (daysBetween(T, b) ? fmt(b) + '이면 ' : '오늘로 ') + '태어난 지 ' + num(nth) + '일째, 만 ' + man + '세\n' + num(goal) + '일째 되는 날은 ' + fmt(dayAt(goal)) + '\nhttps://saengil.sajucheop.com/age/');
+      });
     });
+  }
+
+  /* ---------- 나이표(/age/#table, 2026-12-26) ----------
+   * 표는 빌드가 앞세운 해로 그려 두고, 해를 바꾸면 같은 셈(data/school.mjs agesInYear)으로 숫자만 고친다. 고른 태어난 해는 어디에도 남기지 않는다 */
+  var nt = document.getElementById('ny-t');
+  if (nt) {
+    var nSel = document.getElementById('ny-y'), nAns = document.getElementById('ny-ans'), nDec = document.getElementById('ny-dec');
+    var nRadio = document.querySelectorAll('input[name=ny]'), nRows = nt.querySelectorAll('tr[data-y]');
+    var nYear = function () { for (var i = 0; i < nRadio.length; i++) if (nRadio[i].checked) return +nRadio[i].value; return today().y; };
+    var ddiY = function (v) { return DDI[((v - 4) % 12 + 12) % 12] + '띠'; };
+    var gradeY = function (v, Y) { var g = Y - v - 7; return g < 0 || g > 11 ? '' : g < 6 ? '초' + (g + 1) : g < 9 ? '중' + (g - 5) : '고' + (g - 8); };
+    var showDec = function (d) {
+      for (var i = 0; i < nt.tBodies.length; i++) nt.tBodies[i].hidden = d !== 'all' && nt.tBodies[i].getAttribute('data-d') !== String(d);
+      Array.prototype.forEach.call(nDec.children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-d') === String(d)); });
+    };
+    var paintNy = function () {
+      var Y = nYear(), pick = +nSel.value;
+      document.getElementById('ny-h').textContent = Y;
+      Array.prototype.forEach.call(nRows, function (tr) {
+        var v = +tr.getAttribute('data-y'), a = Y - v, c = tr.cells, g = gradeY(v, Y);
+        c[0].querySelector('small').textContent = ddiY(v) + (g ? ' · ' + g : '');
+        [a > 0 ? a - 1 : -1, a, a >= 0 ? a + 1 : -1, a].forEach(function (n, i) { c[i + 1].textContent = n < 0 ? '–' : n + '세'; });
+        tr.className = v === pick ? 'me' : '';
+      });
+      nAns.hidden = !pick;
+      if (!pick) return;
+      var a = Y - pick, l = (window.LNY || {})[pick], g = gradeY(pick, Y);
+      nAns.innerHTML = '<small>' + pick + '년생 · ' + Y + '년</small><b>' + (a < 0 ? '아직 태어나기 전' : a === 0 ? '만 0세' : '만 ' + (a - 1) + '세 → 생일부터 ' + a + '세') + '</b><span>' + (a < 0 ? '' : '세는나이 ' + (a + 1) + '세 · 연나이 ' + a + '세 · ') + ddiY(pick) + (g ? ' · 3월부터 ' + g : '') + '</span>' + (l ? '<span>' + l[0] + '월 ' + l[1] + '일 설 전에 태어났으면 ' + ddiY(pick - 1) + '</span>' : '');
+    };
+    Array.prototype.forEach.call(nRows, function (tr) { var v = +tr.getAttribute('data-y'); if (v <= today().y) nSel.appendChild(new Option(v + '년', v)); });
+    var decNow = 'all'; Array.prototype.forEach.call(nt.tBodies, function (b) { if (!b.hidden) decNow = b.getAttribute('data-d'); });
+    nSel.value = ''; showDec(decNow); paintNy();
+    nSel.addEventListener('change', function () { if (nSel.value) showDec(Math.floor(+nSel.value / 10) * 10); paintNy(); });
+    Array.prototype.forEach.call(nRadio, function (x) { x.addEventListener('change', paintNy); });
+    nDec.addEventListener('click', function (e) { var d = e.target.getAttribute('data-d'); if (d) showDec(d); });
   }
 
   /* ---------- 우리 가족 나이(/age/, 2026-12-26) ----------
@@ -122,7 +172,34 @@
         var c = ageCells(p, N), born = p.m ? p.y + '.' + p.m + '.' + p.d : p.y + '년생', who = p.n || born;
         return '<tr><td><b>' + esc(who) + '</b>' + (p.n ? '<small>' + born + '</small>' : '') + '<span class="fam-ddi">' + ddiCell(p) + '</span><button type="button" class="fam-x" data-i="' + i + '" aria-label="' + esc(who) + ' 빼기">빼기</button></td><td class="man">' + c[0] + '</td><td>' + c[1] + '</td><td>' + nextFest(p, N) + '</td></tr>';
       }).join('') + '</tbody></table>';
+      paintGap();
     };
+    /* 두 사람 나이 차이 — 태어난 날을 다 넣은 사람끼리. 윗사람이 아랫사람이 태어난 날 몇 살이었는지와 같다 */
+    var gap = $('fam-gap'), ga = $('gap-a'), gb = $('gap-b'), gapText = '';
+    var nameOf = function (p) { return p.n || p.y + '년생'; };
+    var gapOut = function () {
+      var p = fam[+ga.value], q = fam[+gb.value], o = $('gap-out');
+      $('gap-copy').hidden = true;
+      if (ga.value === gb.value) { o.textContent = '서로 다른 두 사람을 골라 주세요.'; return; }
+      var n = daysBetween(p, q); if (n < 0) { var t = p; p = q; q = t; n = -n; }
+      var mo = (q.y - p.y) * 12 + q.m - p.m - (q.d < p.d ? 1 : 0), at = p.y * 12 + p.m - 1 + mo, ay = Math.floor(at / 12), am = at % 12 + 1;
+      var rest = daysBetween({ y: ay, m: am, d: Math.min(p.d, new Date(ay, am, 0).getDate()) }, q), y = Math.floor(mo / 12);
+      var len = [y ? y + '년' : '', mo % 12 ? mo % 12 + '개월' : '', rest ? rest + '일' : ''].filter(Boolean).join(' ');
+      gapText = n ? nameOf(p) + ' · ' + nameOf(q) + ' 나이 차이는 ' + len + ' (' + num(n) + '일)' : nameOf(p) + ' · ' + nameOf(q) + ' 같은 날 태어났어요';
+      o.innerHTML = n ? '<b>' + len + '</b><span>' + esc(nameOf(p)) + ' 쪽이 ' + num(n) + '일 먼저 태어났어요</span>' : '<b>같은 날 태어났어요</b>';
+      $('gap-copy').hidden = false;
+    };
+    var paintGap = function () {
+      var full = []; fam.forEach(function (p, i) { if (p.m) full.push(i); });
+      gap.hidden = full.length < 2; if (gap.hidden) return;
+      var a = ga.value, b = gb.value;
+      [ga, gb].forEach(function (s) { s.length = 0; full.forEach(function (i) { s.appendChild(new Option(nameOf(fam[i]), i)); }); });
+      ga.value = full.indexOf(+a) >= 0 && a !== '' ? a : full[0]; gb.value = full.indexOf(+b) >= 0 && b !== '' ? b : full[1];
+      if (ga.value === gb.value) gb.value = full[ga.value === String(full[0]) ? 1 : 0];
+      gapOut();
+    };
+    ga.addEventListener('change', gapOut); gb.addEventListener('change', gapOut);
+    $('gap-copy').addEventListener('click', function () { copy(this, gapText); });
     var say = function (t) { fmsg.textContent = t; };
     var forgetFam = function () { try { localStorage.removeItem(FKEY); } catch (e) { /* 무시 */ } };
     var storeFam = function () {

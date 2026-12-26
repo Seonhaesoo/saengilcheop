@@ -6,6 +6,7 @@
  *  /ddi/{slug}/      12띠
  *  /zodiac/{slug}/   12별자리
  *  /army/ /couple/ /wedding/ /suneung/  날짜 계산기 (tools/calc.mjs, 계산은 src/js/calc.js)
+ *  /janchi/          환갑·칠순·팔순·백일·돌 날짜 (tools/janchi.mjs, 셈은 src/js/janchi.js)
  *  /holidays/{y}/    연차 꿀팁 — 월력요항이 나온 해만 (tools/hubs.mjs, 조합 계산은 tools/leave.mjs)
  *  /school/{y}/      출생연도별 학년·입학·졸업 연도·법적 나이 (tools/school.mjs, 1950 ~ 올해)
  *  사용: node tools/build.mjs [--from 1990 --to 1995]  (범위 생략 시 1940 ~ 올해)
@@ -20,6 +21,7 @@ import { buildSchool, schoolUrl, SCHOOL_Y0, SEASON_DATE } from './school.mjs';
 import { buildCalc, CALC_DATE } from './calc.mjs';
 import { buildBaby } from './baby.mjs';
 import { buildLunar } from './lunar.mjs';
+import { buildJanchi } from './janchi.mjs';
 import { schoolOf, gradeList, seasonYears, gradeInYear, agesInYear, entryText, earlyLastMonth } from '../data/school.mjs';
 import { ALMANAC } from '../data/holidays.mjs';
 import { publishedTime } from '../data/solar-terms.mjs';
@@ -264,7 +266,7 @@ const faqLd = (faq) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', 
 const urls = { pages: [], days: {}, keepPages: [], keepDays: [] };
 /* 주소별 lastmod — 글을 고친 페이지만 여기에 날짜를 적는다(없으면 CONTENT_DATE). 2026-11-11: 날짜 계산기 4장을 새로 내고 만 나이·디데이·학년 계산기에 링크를 더함.
  * 2026-11-21(SEASON_DATE): 만 나이 계산기·학년 계산기와 학년 페이지(/school/{y}/, tools/school.mjs)·연도 페이지(/{y}/)에 두 해(2026·2027) 나이·학년을 더함 */
-/* 2026-12-26: 만 나이 계산기에 '우리 가족 나이' 표를 더함 */
+/* 2026-12-26: 만 나이 계산기에 '우리 가족 나이' 표와 한 해 나이표(#table)를 더함 */
 const LASTMOD = { '/age/': '2026-12-26', '/dday/': CALC_DATE, '/school/': SEASON_DATE };
 /* 나이를 함께 보여 줄 두 해 — 10월~12월은 올해와 내년, 1~9월은 올해와 내년이되 앞세우는 해는 올해. 10월부터 내년 나이를 찾는 철 */
 const AGE_A = today.y, AGE_B = today.y + 1, AGE_F = today.m >= 10 ? AGE_B : AGE_A, AGE_O = AGE_F === AGE_A ? AGE_B : AGE_A;
@@ -699,15 +701,17 @@ function homePage() {
 <section>
 <h2>계산기와 달력</h2>
 <div class="grid g3">
-<a href="/age/"><b>만 나이 계산기</b><small>만·연·세는나이</small></a>
+<a class="wide" href="/age/#table"><b>${AGE_F}년 나이표</b><small>몇 년생 몇 살 · 띠 · 학년까지</small></a>
+<a href="/age/"><b>만 나이 계산기</b><small>살아온 날·가족 나이</small></a>
 <a href="/school/"><b>학년 계산기</b><small>입학·졸업 연도, 학번</small></a>
 <a href="/lunar/"><b>음력 생일 → 양력</b><small>10년치 날짜·제삿날</small></a>
 <a href="/dday/"><b>디데이 · 100일</b><small>기념일 날짜 계산</small></a>
+<a href="/janchi/"><b>환갑·칠순·돌</b><small>잔치 날짜, 음력도</small></a>
 <a href="/cal/${today.y}/"><b>${today.y}년 달력</b><small>공휴일·연휴</small></a>
 <a href="/cal/${today.y + 1}/"><b>${today.y + 1}년 달력</b><small>공휴일·대체공휴일</small></a>
 <a href="/cal/${today.y + 2}/"><b>${today.y + 2}년 달력</b><small>설날·추석 날짜</small></a>
+${[today.y, today.y + 1].filter((y) => ALMANAC[y]).map((y) => `<a href="/holidays/${y}/"><b>${y}년 연차</b><small>쓰면 며칠 쉬나</small></a>`).join('\n')}
 </div>
-${[today.y, today.y + 1].filter((y) => ALMANAC[y]).map((y) => `<p class="note"><a href="/holidays/${y}/">${y} 연차 꿀팁 — 연휴별 연차 붙이기·연차 계산기</a> · <a href="/cal/${y}/">${y} 공휴일·대체공휴일 표</a></p>`).join('')}
 <h3>날짜 계산기</h3>
 <div class="grid g2">
 <a href="/army/"><b>전역일 계산기</b><small>전역일·남은 날·복무율</small></a>
@@ -876,6 +880,7 @@ buildSchool(ctx);
 buildCalc(ctx);
 buildBaby(ctx);
 buildLunar(ctx);
+buildJanchi(ctx);
 staticPages();
 myPage();
 sitemaps();

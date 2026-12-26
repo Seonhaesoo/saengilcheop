@@ -63,7 +63,7 @@ ${live.map((x) => `<tr><td><b>${x.y}년 윤${x.m}월</b></td><td>${x.s.y !== x.y
 <h2>자주 묻는 질문</h2>
 ${faq.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('\n')}
 </section>
-<p class="note">음력과 양력은 한국천문연구원 음양력 자료로 바꿔요. <a href="/age/">만 나이 계산기</a> · <a href="/card/">칠순·팔순 축하 카드</a> · <a href="/dday/">디데이 계산기</a></p>
+<p class="note">음력과 양력은 한국천문연구원 음양력 자료로 바꿔요. <a href="/age/">만 나이 계산기</a> · <a href="/janchi/">환갑·칠순·팔순 날짜</a> · <a href="/dday/">디데이 계산기</a></p>
 <script src="/js/lunar.js" defer></script><script src="/js/cal.js" defer></script><script src="/js/lunar-birthday.js" defer></script>
 `;
   lastmod[url] = MOD;

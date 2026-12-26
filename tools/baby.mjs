@@ -125,7 +125,7 @@ ${ex.map((e) => `<tr><td>${dW(e.lmp)}</td><td><b>${e.w}주</b></td><td>${dW(e.du
 <section>
 <h2>올해·내년 잔치는 몇 년생?</h2>
 <div class="jan">${K.map(([k, n, add, s]) => `<div class="jan-c"><p class="jan-h"><span>${ICON[n]}</span><b>${n}</b><small>${s.replace('세는나이 ', '').replace(' · ', ' / ')}</small></p>${yrs.map((y) => `<a href="/card/?y=${y - add}&amp;k=${k}"><em>${y}년 잔치</em><span>${y - add}년생 <small>${ddiOfYear(y - add).animal}</small></span><i aria-hidden="true">›</i></a>`).join('')}</div>`).join('')}</div>
-<p class="note">누르면 그 해·잔치로 카드 칸이 채워져요. 정확한 잔치 날짜는 <a href="/">생년월일</a>을 넣어 생일 페이지에서 보세요.</p>
+<p class="note">누르면 그 해·잔치로 카드 칸이 채워져요. 정확한 잔치 날짜는 <a href="/janchi/">생일을 넣어</a> 보세요. 음력 생일도 돼요.</p>
 </section>`;
     page({ url, name: '환갑·칠순·팔순 축하 카드', title, desc, body, faq, nshop: '선물' });
   }
