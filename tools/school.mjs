@@ -181,6 +181,7 @@ ${seg('col', '최종 학력', [[0, '고졸'], [2, '2년제'], [3, '3년제'], [4
 ${seg('re', '재수', [[0, '없음'], [1, '1년'], [2, '2년']], 0)}
 ${seg('mil', '군 휴학', [[0, '없음'], [2, '2년'], [3, '3년']], 0)}
 <p class="note">${s.elemGrad <= 1996 ? '1996년 2월까지 졸업했다면 그때 이름은 <a href="https://encykorea.aks.ac.kr/Article/E0056985" rel="nofollow noopener" target="_blank">국민학교</a>예요. ' : s.elem <= 1995 ? '초등학교는 1996년 3월에 <a href="https://encykorea.aks.ac.kr/Article/E0056985" rel="nofollow noopener" target="_blank">국민학교에서 바뀐 이름</a>이에요. ' : ''}제때 다녔을 때의 연도라, 제출 전에 졸업증명서와 맞춰 보세요.${y <= 1955 ? ` 새 학년은 <a href="https://theme.archives.go.kr/next/monthly/viewMain.do?year=2012&month=02" rel="nofollow noopener" target="_blank">1961년까지 4월</a>에 시작해서 ${eM}생이 한 해 먼저 들어갔어요.` : ''}</p>
+<a class="cv-next" href="${FILE}/form/resume/">이력서 양식 채워서 저장하기 <small>파일첩</small></a>
 <a class="cv-next" href="${FILE}/photo/">이력서 사진 3×4cm로 맞추기 <small>파일첩</small></a>
 </section>
 `;
