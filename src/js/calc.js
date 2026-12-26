@@ -105,7 +105,8 @@
     return K.date(y, m, d);
   }
   function fact(label, big, sub, hi) { return '<div class="fact' + (hi ? ' hi' : '') + '"><small>' + label + '</small><b>' + big + '</b><i>' + (sub || '') + '</i></div>'; }
-  function show(el, html) { el.innerHTML = html; el.hidden = false; el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  function show(el, html, quiet) { el.innerHTML = html; el.hidden = false; if (!quiet) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  function big(small, b, span, i, bar) { return '<div class="su-big"><small>' + small + '</small><b>' + b + '</b>' + (span ? '<span>' + span + '</span>' : '') + (bar || '') + (i ? '<i>' + i + '</i>' : '') + '</div>'; }
   function bad(el) { show(el, '<p class="callout">날짜를 다시 확인해 주세요. 1900년부터 2100년까지 계산할 수 있습니다.</p>'); }
   function leftTxt(left) { return left === 0 ? '<b>오늘</b>' : left > 0 ? 'D-' + num(left) : num(-left) + '일 지남'; }
   function wdCls(w) { return w === 0 ? 'sun' : w === 6 ? 'sat' : ''; }
@@ -116,71 +117,57 @@
     var first = f.querySelector('input[type=date]');
     if (first && !first.value) first.value = isoOf(T);
     f.addEventListener('submit', function (e) { e.preventDefault(); fn(f, today()); });
+    f.addEventListener('change', function () { if (parse(first.value)) fn(f, today(), true); });   /* 날짜만 바꿔도 바로 (2026-12-26) */
   }
 
   /* 전역일 */
-  setup('army-form', function (f, T) {
+  setup('army-form', function (f, T, quiet) {
     var out = document.getElementById('army-out');
     var s = parse(f.querySelector('[name=start]').value);
     if (!s) return bad(out);
     var sv = K.SERVICES.filter(function (x) { return x.id === f.querySelector('[name=type]').value; })[0] || K.SERVICES[0];
     var r = K.service(s, sv.months, T);
     var inW = sv.end === '소집해제일' ? '소집' : '입대';
-    var lead = r.state === 'before'
-      ? inW + '까지 <b>D-' + num(K.diff(T, s)) + '</b>, ' + sv.end + '까지는 ' + num(r.left) + '일 남았습니다.'
-      : r.state === 'done' ? sv.end + '이 <b>' + num(-r.left) + '일</b> 지났습니다. 고생하셨습니다.'
-        : r.left === 0 ? '<b>오늘이 ' + sv.end + '</b>입니다. 고생하셨습니다.'
-          : sv.end + '까지 <b>' + num(r.left) + '일</b> 남았고, 복무율은 <b>' + r.pct.toFixed(1) + '%</b>입니다.';
+    var end = sv.end.replace(/일$/, ''), pc = r.pct.toFixed(1), on = r.state === 'serving' && r.left > 0;
     show(out,
-      '<p class="lead"><b>' + K.fmt(s) + '</b> ' + sv.name + ' ' + inW + ' → ' + sv.end + '은 <b>' + K.fmtW(r.end) + '</b>입니다. ' + lead + '</p>' +
-      '<div class="bar" role="img" aria-label="복무율 ' + r.pct.toFixed(1) + '%"><span style="width:' + r.pct + '%"></span></div>' +
+      big(sv.name + ' · ' + (r.state === 'before' ? inW + '까지' : end + (r.left > 0 ? '까지' : '')), r.state === 'before' ? K.dday(K.diff(T, s)) : r.state === 'done' ? end + ' 완료' : r.left === 0 ? '오늘 ' + end : K.dday(r.left),
+        end + ' ' + K.fmtW(r.end),
+        r.state === 'before' ? end + '까지는 ' + num(r.left) + '일' : on ? num(r.total) + '일 가운데 ' + num(r.served) + '일, <strong>' + pc + '%</strong> 지났어요' : '고생하셨어요',
+        '<div class="bar" role="img" aria-label="복무율 ' + pc + '%"><span style="width:' + r.pct + '%"></span></div>') +
       '<div class="facts">' +
-      fact(sv.end, r.end.m + '월 ' + r.end.d + '일', r.end.y + '년 · ' + WD[r.end.w] + '요일', true) +
-      fact('남은 날', r.state === 'done' ? '0일' : K.dday(r.left), r.state === 'before' ? inW + ' 전' : r.state === 'done' ? '복무 끝' : '오늘 빼고 셈') +
-      fact('복무율', r.pct.toFixed(1) + '%', num(r.served) + '일 / ' + num(r.total) + '일') +
-      fact('복무기간', sv.months + '개월', '모두 ' + num(r.total) + '일') +
       fact('절반 지나는 날', r.half.m + '월 ' + r.half.d + '일', r.half.y + '년 · ' + leftTxt(K.diff(T, r.half)).replace(/<\/?b>/g, '')) +
       fact('100일 남는 날', r.d100.m + '월 ' + r.d100.d + '일', r.d100.y + '년 · ' + leftTxt(K.diff(T, r.d100)).replace(/<\/?b>/g, '')) +
-      '</div><p class="note">휴가·징계·복무 조정은 넣지 않은 계산입니다. 정확한 날짜는 소속 부대나 병무청에서 확인하세요.</p>');
+      '</div><p class="note">휴가나 복무 조정은 넣지 않았어요. 정확한 날은 부대나 병무청에서 확인하세요.</p>', quiet);
   });
 
   /* 연애 기념일 */
-  setup('couple-form', function (f, T) {
+  setup('couple-form', function (f, T, quiet) {
     var out = document.getElementById('couple-out');
     var s = parse(f.querySelector('[name=start]').value);
     if (!s) return bad(out);
     var inc = f.querySelector('[name=inclusive]').checked;
     var r = K.couple(s, inc, T);
-    var lead = r.passed < 0 ? '까지 <b>D-' + num(-r.passed) + '</b>입니다.' : '부터 오늘은 <b>' + num(r.count) + '일째</b>입니다.';
-    var nx = r.next ? fact('다음 기념일', r.next.label, K.fmtW(r.next.date) + ' · ' + K.dday(r.next.left), true) : '';
+    var row = function (x) { return '<li' + (r.next === x ? ' class="on"' : '') + '><b>' + x.label + '</b><span>' + K.fmtW(x.date) + '</span><em>' + (x.left === 0 ? '오늘' : x.left > 0 ? 'D-' + num(x.left) : '지남') + '</em></li>'; };
+    var ahead = r.rows.filter(function (x) { return x.left >= 0; }), gone = r.rows.filter(function (x) { return x.left < 0; }), list = function (a) { return '<ol class="su-line su-cp">' + a.map(row).join('') + '</ol>'; };
     show(out,
-      '<p class="lead"><b>' + K.fmtW(s) + '</b>' + lead + ' <span class="note">(' + (inc ? '사귄 날을 1일로 셈' : '사귄 다음 날을 1일로 셈') + ')</span></p>' +
-      '<div class="facts">' + nx + fact('오늘', r.passed < 0 ? 'D-' + num(-r.passed) : num(r.count) + '일', K.fmtW(T)) + fact('사귄 날', s.m + '월 ' + s.d + '일', s.y + '년 · ' + WD[s.w] + '요일') + '</div>' +
-      '<div class="tw"><table><thead><tr><th>기념일</th><th>날짜</th><th>요일</th><th>오늘 기준</th></tr></thead><tbody>' +
-      r.rows.map(function (x) { return '<tr' + (r.next === x ? ' class="sub"' : '') + '><td><b>' + x.label + '</b></td><td>' + K.fmt(x.date) + '</td><td class="' + wdCls(x.date.w) + '">' + WD[x.date.w] + '</td><td class="note">' + leftTxt(x.left) + '</td></tr>'; }).join('') +
-      '</tbody></table></div>');
+      big(r.passed < 0 ? '사귀는 날까지' : '오늘은 사귄 지', r.passed < 0 ? K.dday(-r.passed) : num(r.count) + '일째', r.next ? (r.next.left === 0 ? '오늘이 ' + r.next.label + '이에요' : '다음은 ' + r.next.label + ', ' + num(r.next.left) + '일 남았어요') : '', K.fmtW(s) + '부터') +
+      list(ahead.slice(0, 7)) +
+      (ahead.length > 7 ? '<details><summary>그 뒤 기념일 더 보기</summary>' + list(ahead.slice(7)) + '</details>' : '') + (gone.length ? '<details><summary>지난 기념일 ' + gone.length + '개</summary>' + list(gone) + '</details>' : ''), quiet);
   });
 
   /* 결혼기념일 */
-  setup('wedding-form', function (f, T) {
+  setup('wedding-form', function (f, T, quiet) {
     var out = document.getElementById('wedding-out');
     var s = parse(f.querySelector('[name=start]').value);
     if (!s) return bad(out);
     var r = K.wedding(s, T);
-    var lead = r.passed < 0 ? '결혼식까지 <b>D-' + num(-r.passed) + '</b>입니다.'
-      : r.passed === 0 ? '<b>오늘이 결혼식 날</b>입니다. 축하합니다.'
-      : r.next.left === 0 && r.next.n >= 1 ? '오늘이 <b>결혼 ' + r.next.n + '주년</b>입니다. 축하합니다.'
-        : '결혼한 지 <b>' + num(r.passed) + '일</b>(만 ' + r.years + '년)이 지났습니다.';
+    var td = r.next.left === 0;
     show(out,
-      '<p class="lead"><b>' + K.fmtW(s) + '</b> 결혼 → ' + lead + '</p>' +
-      '<div class="facts">' +
-      fact(r.next.n >= 1 ? '다음 기념일 · ' + r.next.n + '주년' : '결혼식', K.dday(r.next.left), K.fmtW(r.next.date) + (r.next.name ? ' · ' + r.next.name : ''), true) +
-      fact('지금까지', r.passed < 0 ? '-' : num(r.passed) + '일', r.passed < 0 ? '결혼 전' : '결혼한 날을 1일로 세면 ' + num(r.passed + 1) + '일째') +
-      fact('지난 기념일', r.passed < 0 ? '-' : r.years + '번', r.passed < 0 ? '' : num(Math.floor(r.passed / 7)) + '주') +
-      '</div>' +
-      '<div class="tw"><table><thead><tr><th>기념일</th><th>날짜</th><th>요일</th><th>이름</th><th>오늘 기준</th></tr></thead><tbody>' +
-      r.rows.map(function (x) { return '<tr' + (x.n === r.next.n ? ' class="sub"' : '') + '><td><b>' + x.n + '주년</b></td><td>' + K.fmt(x.date) + '</td><td class="' + wdCls(x.date.w) + '">' + WD[x.date.w] + '</td><td>' + x.name + '</td><td class="note">' + leftTxt(x.left) + '</td></tr>'; }).join('') +
-      '</tbody></table></div>');
+      big(r.passed < 0 ? '결혼식까지' : td && r.next.n ? '오늘은 결혼' : r.passed === 0 ? '축하해요' : '다음 결혼기념일은', r.passed < 0 ? K.dday(r.next.left) : r.next.n >= 1 ? r.next.n + '주년' : '오늘 결혼', K.fmtW(r.next.date) + (r.next.name ? ' · ' + r.next.name : ''),
+        r.passed > 0 ? (td ? '축하해요. ' : num(r.next.left) + '일 남았어요. ') + '결혼한 지 ' + num(r.passed) + '일' : '') +
+      '<div class="tw"><table><thead><tr><th>기념일</th><th>날짜</th><th>이름</th></tr></thead><tbody>' +
+      r.rows.map(function (x) { return '<tr' + (x.n === r.next.n ? ' class="sub"' : '') + '><td><b>' + x.n + '주년</b></td><td>' + K.fmtW(x.date) + '</td><td>' + x.name + '</td></tr>'; }).join('') +
+      '</tbody></table></div>', quiet);
   });
 
   /* 수능 D-day — 시험일은 한국 시각 기준. 페이지에 박아 둔 날짜(data-date)로 D-day·남은 시간을 다시 계산 */

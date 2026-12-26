@@ -52,7 +52,7 @@ export function buildCalc(c) {
     const body = `
 <div class="overline">생일첩 · 계산기</div>
 <h1>전역일 계산기</h1>
-<p class="lead">입대일과 군별을 고르면 <strong>전역일</strong>과 요일, <strong>남은 날</strong>, <strong>복무율</strong>을 알려 드립니다. 계산은 브라우저 안에서만 이뤄지고 아무것도 저장되지 않습니다.</p>
+<p class="lead">입대한 날만 넣으면 전역일과 남은 날이 나와요. 넣은 날짜는 직접 저장할 때만 남아요.</p>
 <form class="form" id="army-form">
   <label class="frow-label">입대일 <input type="date" name="start" min="1990-01-01" max="2100-12-31" aria-label="입대일"></label>
   <label class="frow-label">군별 <select name="type" aria-label="군별">${S.map((s) => `<option value="${s.id}">${s.name} (${s.months}개월)</option>`).join('')}</select></label>
@@ -105,7 +105,7 @@ ${others(url)}
     const body = `
 <div class="overline">생일첩 · 계산기</div>
 <h1>연애 기념일 계산기</h1>
-<p class="lead">사귄 날을 넣으면 <strong>100일·200일·300일·1주년·500일·1000일</strong>이 며칠, 무슨 요일인지와 <strong>오늘이 며칠째</strong>인지 알려 드립니다. 날짜는 브라우저 안에서만 계산하고 저장하지 않습니다.</p>
+<p class="lead">사귄 날만 넣으면 다가오는 기념일이 줄줄이 나와요. 넣은 날짜는 직접 저장할 때만 남아요.</p>
 <form class="form" id="couple-form">
   <label class="frow-label">사귄 날 <input type="date" name="start" min="1950-01-01" max="2100-12-31" aria-label="사귄 날"></label>
   <label class="frow-label chk"><input type="checkbox" name="inclusive" checked> 사귄 날을 1일로 셉니다 (끄면 다음 날부터 1일)</label>
@@ -152,7 +152,7 @@ ${others(url)}
     const body = `
 <div class="overline">생일첩 · 계산기</div>
 <h1>결혼기념일 계산기</h1>
-<p class="lead">결혼한 날을 넣으면 <strong>몇 주년</strong>인지, <strong>다음 결혼기념일</strong>의 날짜·요일과 D-day, <strong>결혼한 지 며칠</strong>인지 알려 드립니다. 날짜는 브라우저 안에서만 계산하고 저장하지 않습니다.</p>
+<p class="lead">결혼한 날만 넣으면 올해 몇 주년인지 나와요. 넣은 날짜는 직접 저장할 때만 남아요.</p>
 <form class="form" id="wedding-form">
   <label class="frow-label">결혼한 날 <input type="date" name="start" min="1900-01-01" max="2100-12-31" aria-label="결혼한 날"></label>
   <button type="submit">결혼기념일 계산하기</button>
