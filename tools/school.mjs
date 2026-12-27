@@ -222,10 +222,12 @@ ${msRows}
 <section>
 <h2>${y}년생은 지금 몇 학년인가요?</h2>
 <p>${now}</p>
+${y + 19 <= today.y ? '<details class="yr-d"><summary>학년도마다 몇 학년이었는지 보기</summary>' : ''}
 <div class="tw"><table><thead><tr><th>학년도</th><th>학년</th><th>연나이</th>${twoCol ? `<th>${eM}생 학년도</th>` : ''}</tr></thead><tbody>
 ${gRows}
 </tbody></table></div>
 <p class="note">학년도는 3월 1일에 시작해 다음 해 2월 말에 끝나요. 1~2월은 아직 이전 학년도예요. 연나이는 그 학년도가 시작하는 해 기준이에요.</p>
+${y + 19 <= today.y ? '</details>' : ''}
 </section>
 
 <section>

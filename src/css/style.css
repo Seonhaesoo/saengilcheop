@@ -562,3 +562,5 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 .md-dec button { min-height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
 .md-dec button[aria-pressed="true"] { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
 #md-t tr[hidden] { display: none; }
+.yr-d summary { cursor: pointer; min-height: 46px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 15px; font-weight: 700; list-style: none; }
+.yr-d summary::after { content: "▾"; margin-left: 6px; } .yr-d[open] summary::after { content: "▴"; } .yr-d summary::-webkit-details-marker { display: none; }
