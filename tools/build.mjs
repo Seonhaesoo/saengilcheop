@@ -30,7 +30,7 @@ import { buildBio } from './biorhythm.mjs';
 import { buildSunrise } from './sunrise.mjs';
 import { buildZodiac, zChips, zMatchSection } from './zodiac.mjs';
 import { schoolOf, gradeList, seasonYears, gradeInYear, agesInYear, entryText, earlyLastMonth } from '../data/school.mjs';
-import { ALMANAC } from '../data/holidays.mjs';
+import { ALMANAC, samjaeOf } from '../data/holidays.mjs';
 import { createRequire } from 'node:module';
 import { menu, related } from './menu.mjs';
 import { flowerOf, flowerSvg } from '../data/flowers.mjs';
@@ -532,7 +532,16 @@ function yearPage(y) {
   const sameDdi = [];
   for (let yy = y - 60; yy <= y + 60; yy += 12) if (yy >= Y0 && yy <= Y1) sameDdi.push(`<a href="${yearUrl(yy)}"${yy === y ? ' class="cur"' : ''}><b>${yy}</b><small>${colorDdiShort(yy)}</small></a>`);
   const months = Array.from({ length: 12 }, (_, i) => i + 1).filter((m) => y < today.y || m <= today.m).map((m) => `<a href="${monthUrl(y, m)}"><b>${m}월</b><small>${BIRTHSTONE[m].name}</small></a>`).join('');
-  const zrows = ZODIAC.map((z) => `<tr><td><a href="/zodiac/${z.slug}/">${z.sym} ${z.kor}</a></td><td>${z.from[0]}월 ${z.from[1]}일 ~ ${z.to[0]}월 ${z.to[1]}일</td></tr>`).join('');
+  /* 다음(또는 지금) 삼재 세 해 — 앞세우는 해부터 찾는다 */
+  const sjAll = []; for (let v = AGE_F - 2; v <= AGE_F + 12; v++) { const q = samjaeOf(v); if (q.stage === '들삼재' && q.ddi.includes(ddi.idx)) sjAll.push(v); }
+  const sj0 = sjAll.find((v) => v + 2 >= AGE_F), sjNow = sj0 <= AGE_F;
+  const gen = (GENS.find((g) => y >= g.a && y <= (g.b || 9999)) || {}).n, p = `${y}년생`;
+  const yq = [
+    [`${p}은 무슨 띠인가요?`, `${colorDdi(y)}예요. 다만 ${y}년 1월 1일부터 설날 전날까지 태어났으면 앞 해의 ${ddiOfYear(y - 1).animal}예요. 그해 설날은 ${lny.m}월 ${lny.d}일이었어요.`],
+    [`${p} 삼재는 언제인가요?`, `${sj0}년부터 ${sj0 + 2}년까지예요. ${sjNow ? `${AGE_F}년은 ${['들어오는 해(들삼재)', '머무는 해(눌삼재)', '나가는 해(날삼재)'][AGE_F - sj0]}예요.` : `${sj0}년이 들삼재, ${sj0 + 1}년이 눌삼재, ${sj0 + 2}년이 날삼재예요.`} 같은 띠는 삼재도 같아요.`],
+    ...(gen ? [[`${p}은 어느 세대인가요?`, `${gen}예요.${/^밀레/.test(gen) ? ' Z세대와 묶어 MZ세대라고도 해요.' : gen === 'Z세대' ? ' 밀레니얼 세대와 묶어 MZ세대라고도 해요.' : ''} 나누는 해는 조사한 곳마다 조금씩 달라요.`]] : []),
+    [`${p}과 띠동갑은 몇 년생인가요?`, `위로 ${y - 12}년생, 아래로 ${y + 12}년생이에요. 열두 살 차이예요.`]
+  ];
   const aF = agesInYear(y, AGE_F), aO = agesInYear(y, AGE_O), aA = agesInYear(y, AGE_A), aB = agesInYear(y, AGE_B);
   const title = `${y}년생 몇 살? ${AGE_F}년 만 ${aF.man}세(${AGE_O}년 ${aO.man}세) — ${colorDdi(y)}(${g.kor}년), 학번·별자리`;
   const desc = `${y}년생은 ${g.kor}(${g.han})년 ${colorDdi(y)}. ${AGE_F}년 만 ${aF.man}세(연나이 ${aF.yeon}세, 세는나이 ${aF.se}세), ${AGE_O}년 만 ${aO.man}세, ${sc.hakbun}학번. 설날 ${lny.m}월 ${lny.d}일, 입춘 ${ip.m}월 ${ip.d}일. 월별 출생 달력과 날짜별 일주.`;
@@ -581,13 +590,14 @@ ${y >= SCHOOL_Y0 ? `  <li><strong>지금 몇 학년?</strong>: <a href="${school
 <div class="grid">${sameDdi.join('')}</div>
 </section>
 <section>
-<h2>별자리 날짜표</h2>
-<div class="tw"><table><thead><tr><th>별자리</th><th>기간</th></tr></thead><tbody>${zrows}</tbody></table></div>
+<h2>자주 묻는 질문</h2>
+${yq.map(([q, a]) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
+<p class="note"><a href="/gap/">나이 차이</a> · <a href="/generation/">세대별 나이</a> · <a href="${SAJU}/samjae/">삼재 자세히</a>(사주첩)</p>
 </section>
 <p class="pn">${y - 1 >= Y0 ? `<a href="${yearUrl(y - 1)}">← ${y - 1}년생</a>` : '<span></span>'}${y + 1 <= Y1 ? `<a href="${yearUrl(y + 1)}">${y + 1}년생 →</a>` : '<span></span>'}</p>
 `;
-  LASTMOD[url] = SEASON_DATE;
-  write(url, shell({ url, title, desc, body, jsonld: crumbs([{ name: '생일첩', url: '/' }, { name: `${y}년생`, url }]) }));
+  LASTMOD[url] = '2026-12-28';   /* 해마다 다른 질문을 넣음 */
+  write(url, shell({ url, title, desc, body, jsonld: [crumbs([{ name: '생일첩', url: '/' }, { name: `${y}년생`, url }]), faqLd(yq)] }));
 }
 
 /* ---------- 월일 페이지 ---------- */
