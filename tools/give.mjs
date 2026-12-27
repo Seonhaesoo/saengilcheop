@@ -8,6 +8,8 @@ const T = require('../src/js/today.js');
 const NM = { 밸런타인데이: '발렌타인데이' };   /* 다들 찾는 말로 */
 export const LIST = T.M14.map(([m, n, s]) => [m, 14, NM[n] || n, s]).concat([[3, 3, '삼겹살데이', '3이 겹쳐서 삼겹살 먹는 날'], [11, 11, '빼빼로데이', '빼빼로를 나눠 먹는 날']]);
 
+/* 고르기 칸 모양 — /birthday-table/ 도 같이 쓴다 */
+export const GCSS = `.app .gf-d td:first-child{width:31%}.gf-w,.gf-p{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.app .gf-w a,.gf-p button{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;text-decoration:none;cursor:pointer}.app .gf-w a.on{background:var(--ink);border-color:var(--ink);color:#fff}.gf-p{display:none}.js .gf-p{display:flex}.gf-p button{border-radius:9px;font-size:14px;padding:0 11px}.gf-p button[aria-pressed=true]{border-color:var(--seal);color:var(--seal-deep);font-weight:700}.js .gf-g:not(.on){display:none}.gf-g{margin-top:22px}.gf-g ul{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.gf-g li{margin:0;padding:12px 14px;border:1px solid var(--line-soft);border-radius:12px;background:var(--card);line-height:1.5}.gf-g li[hidden]{display:none}.gf-g li b{display:block;font-size:16.5px;color:var(--ink)}.gf-g li span{font-size:14.5px;color:var(--ink-body)}.gf-g li small{float:right;font-size:12px;color:var(--muted);line-height:2}`;
 /* id, 이름, [값(1: 3만 원 아래, 2: 3만~10만 원, 3: 10만 원 위), 선물, 한마디] */
 export const GIFTS = [
   ['girlfriend', '여자친구', [
@@ -100,7 +102,7 @@ ${faqHtml(faq)}
     put('/gift/', '생일 선물 고르기', { faq,
       title: '생일 선물 추천 — 여자친구·남자친구·엄마·아빠·친구, 값에 맞춰 고르기',
       desc: `누구 생일인지, 얼마쯤 쓸지만 고르면 선물이 나와요. 여자친구, 남자친구, 친구, 엄마, 아빠, 할머니, 아이, 10대, 직장 동료까지 ${n}가지를 모았어요.`,
-      body: `<style>.app .gf-d td:first-child{width:31%}.gf-w,.gf-p{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.app .gf-w a,.gf-p button{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;text-decoration:none;cursor:pointer}.app .gf-w a.on{background:var(--ink);border-color:var(--ink);color:#fff}.gf-p{display:none}.js .gf-p{display:flex}.gf-p button{border-radius:9px;font-size:14px;padding:0 11px}.gf-p button[aria-pressed=true]{border-color:var(--seal);color:var(--seal-deep);font-weight:700}.js .gf-g:not(.on){display:none}.gf-g{margin-top:22px}.gf-g ul{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.gf-g li{margin:0;padding:12px 14px;border:1px solid var(--line-soft);border-radius:12px;background:var(--card);line-height:1.5}.gf-g li[hidden]{display:none}.gf-g li b{display:block;font-size:16.5px;color:var(--ink)}.gf-g li span{font-size:14.5px;color:var(--ink-body)}.gf-g li small{float:right;font-size:12px;color:var(--muted);line-height:2}</style>
+      body: `<style>${GCSS}</style>
 <div class="overline">생일첩 · 축하하기</div>
 <h1>생일 선물 뭐 사지?</h1>
 <p class="lead">누구 생일인가요?</p>
