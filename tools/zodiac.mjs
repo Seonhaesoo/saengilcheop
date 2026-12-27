@@ -31,14 +31,22 @@ export function zMatchSection(z) {
 export function buildZodiac(c) {
   const { shell, write, crumbs, faqLd, lastmod } = c;
   const opt = (a, b, s) => Array.from({ length: b - a + 1 }, (_, i) => `<option value="${a + i}">${a + i}${s}</option>`).join('');
-  const js = '<script src="/js/zodiac.js" defer></script>';
-  write('/zodiac/', shell({ url: '/zodiac/', title: '별자리 찾기 — 생일로 보는 12별자리 날짜와 성격', desc: '태어난 달과 날만 고르면 내 별자리가 나와요. 물병자리부터 염소자리까지 열두 별자리의 날짜, 성격, 잘 맞는 별자리까지 볼 수 있어요.', body: `<div class="overline">생일첩</div><h1>별자리 찾기</h1>
+  const js = '<script src="/js/zodiac.js" defer></script>', ai = ZODIAC.findIndex((z) => z.slug === 'aries'), ORDER = ZODIAC.slice(ai).concat(ZODIAC.slice(0, ai));
+  const ZQ = [['별자리는 양력으로 보나요?', '네, 양력 생일로 봐요. 음력 생일만 안다면 <a href="/lunar/">양력 날짜</a>로 바꿔서 찾으세요.'],
+    ['13번째 별자리가 있나요?', '하늘에서 해가 지나는 길에는 뱀주인자리도 있어요. 하지만 별점에서는 한 해를 열둘로 똑같이 나누기 때문에 넣지 않아요. 내 별자리는 그대로예요.'],
+    ['12월 22~24일생은 사수자리인가요, 염소자리인가요?', '여기서는 우리나라에 널리 퍼진 날짜표를 따라 사수자리로 적었어요. 해의 위치로 따지는 서양 별점에서는 동지 무렵인 12월 22일쯤부터 염소자리로 봐요. 두 별자리를 다 읽어 보세요.'],
+    ['책마다 날짜가 다른 까닭은요?', '해가 다음 별자리로 넘어가는 시각이 해마다 조금씩 달라서예요. 바뀌는 날 앞뒤 하루에 태어났다면 두 별자리를 같이 보세요.']];
+  write('/zodiac/', shell({ url: '/zodiac/', title: '별자리 찾기 — 생일로 보는 12별자리 날짜와 성격, 순서와 영어 이름', desc: '태어난 달과 날만 고르면 내 별자리가 나와요. 물병자리부터 염소자리까지 열두 별자리의 날짜와 성격, 순서와 영어 이름까지 볼 수 있어요.', body: `<div class="overline">생일첩</div><h1>별자리 찾기</h1>
 <div class="form mdy zd"><select id="zd-m" aria-label="태어난 달"><option value="">태어난 달</option>${opt(1, 12, '월')}</select><select id="zd-d" aria-label="태어난 날"><option value="">날</option>${opt(1, 31, '일')}</select>
 <p id="zd-out" class="mdy-out" aria-live="polite" hidden></p></div>
 <p><a class="zgo" href="/zodiac/match/">별자리 궁합 보기</a></p>
 <section><h2>열두 별자리</h2><div class="grid g3">${L.map((z) => `<a href="/zodiac/${z.slug}/"><b>${z.sym} ${z.kor}</b><small>${span(by(z.slug))}</small></a>`).join('')}</div></section>
+<section><h2>별자리 순서와 영어 이름</h2>
+<table class="jc-t jc-y"><thead><tr><th>순서</th><th>영어</th><th>날짜</th></tr></thead><tbody>${ORDER.map((z, i) => `<tr><td><b>${i + 1}. ${z.kor}</b></td><td>${z.sym} ${z.en}</td><td>${span(z)}</td></tr>`).join('')}</tbody></table>
+<p class="note">별자리는 봄이 시작되는 양자리부터 세요.</p></section>
+<section><h2>자주 묻는 질문</h2>${ZQ.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('')}</section>
 <p class="note">별자리가 바뀌는 날은 해마다 하루쯤 달라요. 경계에 태어났다면 앞뒤 별자리를 함께 보세요.</p>`, extraBody: zData() + js, jsonld: crumbs([{ name: '생일첩', url: '/' }, { name: '12별자리', url: '/zodiac/' }]) }));
-  lastmod['/zodiac/'] = '2026-12-26';
+  lastmod['/zodiac/'] = '2026-12-28';
 
   const url = '/zodiac/match/', sel = (id, label) => `<label>${label}<select id="${id}"><option value="">고르기</option>${L.map((z) => `<option value="${z.slug}">${z.kor} (${span(by(z.slug))})</option>`).join('')}</select></label>`;
   const faq = [

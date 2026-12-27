@@ -39,6 +39,11 @@ ${box('dy', `${X.ko(tn)}부터 ${X.ko(b)}까지`, `${n}일`, `첫날도 세면 $
 <section><h2>영업일로 며칠 뒤</h2>
 <form class="form lb" id="dw-form"><div class="lb-row" style="grid-template-columns:1.4fr 1fr"><label>기준 날짜<input type="date" name="a" min="1900-01-01" max="2100-12-31" ${inp}></label><label>영업일<input type="number" name="n" value="7" min="1" max="400" inputmode="numeric" ${inp}></label></div></form>
 ${box('dw', '이날이에요', X.ko(X.addWork(tn, 7, hol)), `${X.ko(tn)}의 다음 날부터 셌어요`)}</section>
+<section><h2>1000일은 몇 년일까?</h2>
+<form class="form lb" id="ds-form"><div class="lb-row" style="grid-template-columns:1fr"><label>며칠<input type="number" name="n" value="1000" min="1" max="40000" inputmode="numeric" ${inp}></label></div></form>
+${box('ds', '1,000일은', `약 ${X.span(1000)}`, `오늘부터 세면 ${X.ko(tn + 999)}이 1,000일째예요`)}
+<div class="grid" style="margin-top:8px">${[100, 200, 300, 500, 1000, 2000, 3000, 5000, 10000, 15000, 20000, 30000].map((v) => `<span class="fact" style="text-align:center"><small>${v.toLocaleString('ko-KR')}일</small><b>${X.span(v)}</b></span>`).join('')}</div>
+<p class="note">달마다 날수가 달라서 어림한 값이에요. 태어난 지 10,000일이면 스물일곱 살쯤이에요.</p></section>
 <section><h2>${Y}년 달마다 근무일수</h2><div class="grid">${mons.map((v, i) => `<span class="fact" style="text-align:center"><small>${i + 1}월</small><b>${v}일</b></span>`).join('')}</div><p class="note">토·일요일과 공휴일, 대체공휴일을 뺐어요. ${Y}년은 모두 ${tot}일이에요.</p></section>`,
     [['첫날도 세나요?', '사이가 며칠인지 볼 때는 첫날을 빼요. 1월 1일부터 1월 10일까지는 9일이에요. 기념일이나 출장 날수처럼 첫날도 들어가면 하루를 더해 10일이에요.'], ['개월수는 어떻게 세나요?', '시작한 날과 같은 날짜가 돌아오면 한 달로 봐요. 3월 15일에 시작했으면 4월 15일이 한 달이에요. 1월 31일처럼 다음 달에 그 날짜가 없으면 말일로 쳐요.'], ['영업일 7일이면 일주일인가요?', '아니에요. 토요일과 일요일을 빼면 보통 9일이 걸려요. 공휴일이 끼면 더 길어지고요. 회사나 은행에 따라 받은 날을 첫날로 치기도 하니 서류에 적힌 말을 확인하세요.']],
     { js: `<script>window.HOLS=${JSON.stringify(hol)}</script>`, note: '<p class="note"><a href="/dday/">디데이·100일 계산기</a> · <a href="/age/excel/">엑셀로 계산하기</a></p>' });
@@ -121,6 +126,23 @@ ${box('tr', `${today.m}월 ${today.d}일 탄생목`, t[0], `뜻은 ‘${t[1]}’
 <p class="note">재미로 보는 목록이에요. ‘켈트 나무 점’이라고 널리 알려져 있지만 옛 켈트 사람들이 정했다는 기록은 없어요. 13달로 나누는 다른 목록도 있어요. 날짜는 <a href="https://www.ecured.cu/Hor%C3%B3scopo_Celta" target="_blank" rel="noopener">공개된 날짜표</a>와 견줘 봤어요.</p></section>`,
     [['한 나무가 두 번 나오는 까닭은요?', '한 해를 반으로 나눠 여섯 달 뒤에 같은 나무가 다시 와요. 포플러만 세 번 나와요.'], ['날짜가 하루뿐인 나무도 있어요.', '참나무(3월 21일), 자작나무(6월 24일), 올리브나무(9월 23일), 너도밤나무(12월 22일)예요. 봄가을에 낮과 밤이 같아지는 날과 하지, 동지 무렵에 하나씩 두었어요.'], ['보리수가 라임나무로 적힌 곳도 있던데요?', '영어로 린덴을 라임트리라고도 불러서 생긴 일이에요. 열매 라임이 열리는 나무와는 달라요.']],
     { over: '생일첩 · 내 생일', note: '<p class="note"><a href="/flower/">탄생화</a> · <a href="/stone/">탄생석</a> · <a href="/zodiac/">별자리</a></p>' });
+  }
+
+  /* ---------- 생년월일 쓰는 법 ---------- */
+  {
+    const ex = '1998-06-20', r = X.forms(ex), row = (k, name, s) => `<li><div><b>${name}</b><i>${s}</i></div><code data-bf="${k}">${r[k]}</code><button type="button" data-cb>복사</button></li>`;
+    page('/birthdate/', '생년월일 영어로', '생년월일 영어로 쓰는 법 — 미국식·영국식, 6자리·8자리, 한자까지', '생일을 고르면 영어로 쓴 생년월일이 바로 나와요. 미국식(June 20, 1998)과 영국식(20 June 1998), 숫자로 쓰는 차례, 6자리와 8자리, 한자까지 눌러서 복사하세요.', '생년월일, 영어로 어떻게 쓸까?', `
+<style>.bf{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}.bf li{display:grid;grid-template-columns:minmax(0,1fr) 66px;gap:2px 10px;align-items:center;margin:0;padding:11px 12px;background:var(--card);border:1px solid var(--line-soft);border-radius:12px}.bf b{font-size:14px}.bf i{font-style:normal;margin-left:7px;color:var(--muted);font-size:13px}.bf code{grid-column:1;font:600 17px/1.5 var(--sans);overflow-wrap:anywhere;color:var(--ink)}.bf button{grid-column:2;grid-row:1/3;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--paper,#F6F1E8);color:var(--ink);font:inherit;font-size:13.5px}</style>
+<form class="form lb" id="bf-form"><div class="lb-row" style="grid-template-columns:1fr"><label>생년월일<input type="date" name="b" value="${ex}" min="1900-01-01" max="2100-12-31" ${inp}></label></div></form>
+<ul class="bf">${row('us', '미국식', '달, 날, 해')}${row('uk', '영국식', '날, 달, 해')}${row('ab', '줄여서', '')}${row('usn', '숫자 미국식', 'MM/DD/YYYY')}${row('ukn', '숫자 영국식', 'DD/MM/YYYY')}${row('iso', '어디서나 통하는 꼴', 'YYYY-MM-DD')}</ul>
+<section><h2>우리나라 서류에</h2><ul class="bf">${row('n8', '8자리', '')}${row('n6', '6자리', '주민번호 앞자리')}${row('ko', '한글로', '')}${row('han', '한자로', '')}</ul></section>
+<section><h2>말로 할 때</h2><ul class="bf">${row('say', '태어난 날', '')}${row('bd', '생일', '')}</ul></section>
+<p class="note">넣은 생일은 저장하지 않아요.</p>`,
+    [['Date of birth에는 어떻게 쓰나요?', '칸 옆에 적힌 차례를 먼저 보세요. MM은 달, DD는 날, YYYY는 해예요. MM/DD/YYYY면 달을 먼저, DD/MM/YYYY면 날을 먼저 써요.'],
+      ['미국식과 영국식이 헷갈리면요?', '달을 영어로 쓰면 헷갈릴 일이 없어요. 03/04는 3월 4일도, 4월 3일도 되지만 March 4는 하나뿐이에요.'],
+      ['DOB가 뭔가요?', 'Date of birth를 줄인 말이에요. 생년월일이라는 뜻이에요.'],
+      ['생년월일 6자리는요?', '태어난 해 뒤 두 자리에 달과 날을 두 자리씩 붙여요. 1998년 6월 20일이면 980620이에요.']],
+    { over: '생일첩 · 내 생일', note: '<p class="note"><a href="/age/">만 나이 계산기</a> · <a href="/message/">생일 축하 문구</a>(영어도 있어요)</p>' });
   }
 
   /* ---------- 어린이집·유치원 반 ---------- */

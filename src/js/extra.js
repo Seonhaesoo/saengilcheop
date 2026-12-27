@@ -47,10 +47,20 @@
     for (var i = 0; i < TREES.length; i++) for (var j = 2; j < TREES[i].length; j++) { var r = TREES[i][j]; if (r[0] <= r[1] ? k >= r[0] && k <= r[1] : k >= r[0] || k <= r[1]) return i; }
     return -1;
   }
+  /* 생년월일을 여러 꼴로 — 영어(미국·영국)·숫자·한자 */
+  var EM = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], HD = '〇一二三四五六七八九';
+  function hanN(n) { return n < 10 ? HD[n] : (n < 20 ? '' : HD[Math.floor(n / 10)]) + '十' + (n % 10 ? HD[n % 10] : ''); }
+  function ord(d) { var t = d % 10; return d + (d > 10 && d < 14 ? 'th' : t === 1 ? 'st' : t === 2 ? 'nd' : t === 3 ? 'rd' : 'th'); }
+  function forms(v) {
+    var p = v.split('-').map(Number), y = p[0], m = p[1], d = p[2], M = p2(m), D = p2(d), E = EM[m - 1], A = (m === 5 ? 'May' : m === 9 ? 'Sept.' : m === 6 || m === 7 ? E : E.slice(0, 3) + '.');
+    return { us: E + ' ' + d + ', ' + y, uk: d + ' ' + E + ' ' + y, ab: A + ' ' + d + ', ' + y, usn: M + '/' + D + '/' + y, ukn: D + '/' + M + '/' + y, iso: y + '-' + M + '-' + D, n8: '' + y + M + D, n6: p2(y % 100) + M + D, ko: y + '년 ' + m + '월 ' + d + '일', han: String(y).split('').map(function (x) { return HD[+x]; }).join('') + '年 ' + hanN(m) + '月 ' + hanN(d) + '日', say: 'I was born on ' + E + ' ' + d + ', ' + y + '.', bd: 'My birthday is ' + E + ' ' + ord(d) + '.' };
+  }
+  /* n일은 몇 년 몇 개월 — 오늘부터 세지 않고 한 해 365.2425일로 어림 */
+  function span(n) { var mo = Math.round(n / 30.436875), y = Math.floor(mo / 12), r = mo % 12; return mo < 1 ? n + '일' : (y ? y + '년' : '') + (y && r ? ' ' : '') + (r ? r + '개월' : ''); }
   /* 어린이집·유치원 반 — S년 3월 새 학기에 y년생. 같은 해에 태어난 아이끼리, 0세반은 한 해 전 1월 1일 뒤에 태어난 아이 (2026년도 보육사업안내 62쪽) */
   function kids(y, S) { var k = S - 1 - y; return y > S ? '태어나기 전' : k <= 0 ? '0세반' : k <= 5 ? k + '세반' : k <= 11 ? '초등학교 ' + (k - 5) + '학년' : '중학교부터'; }
   function kidRows(y, S) { var o = ''; for (var s = Math.max(S, y); s <= y + 7; s++) o += '<tr' + (s === S ? ' class="sub"' : '') + '><td>' + s + '년 3월</td><td><b>' + kids(y, s) + '</b></td><td>' + (s - y >= 4 && s - y <= 6 ? '유치원도 돼요' : '') + '</td></tr>'; return o; }
-  var api = { kids: kids, kidRows: kidRows, dn: dn, iso: iso, wd: wd, months: months, work: work, addWork: addWork, excel: excel, early: early, TREES: TREES, tree: tree, num: num, ko: ko };
+  var api = { forms: forms, span: span, kids: kids, kidRows: kidRows, dn: dn, iso: iso, wd: wd, months: months, work: work, addWork: addWork, excel: excel, early: early, TREES: TREES, tree: tree, num: num, ko: ko };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
 
   var doc = root.document, $ = function (i) { return doc.getElementById(i); }, now = new Date(), TODAY = Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / DAY), f;
@@ -93,6 +103,18 @@
     var y = +f.elements.y.value, m = +f.elements.m.value, r = early(y, m), Y = now.getFullYear(), yy = p2(y % 100);
     $('er-s').textContent = y + '년 ' + m + '월생'; $('er-b').textContent = r.early ? '빠른 ' + yy + ' 맞아요' : '빠른년생이 아니에요';
     $('er-t').textContent = (r.early ? y - 1 + '년생과 같은 학년' : y + '년생끼리 같은 학년') + ' · ' + r.elem + '년 초등학교 입학 · ' + p2(r.univ % 100) + '학번 · 술은 ' + r.drink + '년 1월 1일부터' + (r.drink <= Y ? '(지남)' : '') + (y === 2003 && m <= 2 ? ' · 일찍 넣은 집은 2002년생과 같은 학년' : '');
+  });
+
+  /* ---------- /birthdate/ ---------- */
+  if ((f = $('bf-form'))) {
+    on(f, function (f) { var v = f.elements.b.value; if (!ok(v)) return; var r = forms(v); [].forEach.call(doc.querySelectorAll('[data-bf]'), function (e) { e.textContent = r[e.getAttribute('data-bf')]; }); });
+    doc.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-cb]'); if (b) copy(b.parentNode.querySelector('[data-bf]').textContent, b); });
+  }
+
+  /* ---------- /days/ 며칠은 몇 년 ---------- */
+  if ((f = $('ds-form'))) on(f, function (f) {
+    var n = Math.floor(+f.elements.n.value); if (!(n >= 1 && n <= 40000)) { $('ds-b').textContent = '1에서 40,000까지 넣어 주세요'; $('ds-t').textContent = ''; return; }
+    $('ds-s').textContent = num(n) + '일은'; $('ds-b').textContent = '약 ' + span(n); $('ds-t').textContent = '오늘부터 세면 ' + ko(TODAY + n - 1) + '이 ' + num(n) + '일째예요';
   });
 
   /* ---------- /school/kids/ ---------- */
