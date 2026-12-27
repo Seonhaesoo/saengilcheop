@@ -106,6 +106,7 @@ export const MORE = {
   11: [['시트린', '황수정', '노랑에서 갈색 도는 주황', '#E9B13A', 'f']],
   12: [['탄자나이트', '', '짙은 파랑에서 보라', '#4B4FB0', 'f'], ['지르콘', '', '파랑, 노랑, 빨강 여러 색', '#4FA3C7', 'f']]
 };
+const EN = { 블러드스톤: 'Bloodstone', 문스톤: 'Moonstone', 알렉산드라이트: 'Alexandrite', 스피넬: 'Spinel', 사도닉스: 'Sardonyx', 투어멀린: 'Tourmaline', 시트린: 'Citrine', 탄자나이트: 'Tanzanite', 지르콘: 'Zircon' };
 let uid = 0;
 function gemSvg(color, kind) {
   const id = 'st-g' + (++uid), wrap = (s) => `<svg viewBox="0 0 100 100" aria-hidden="true">${s}</svg>`;
@@ -129,17 +130,18 @@ function stonePage(c) {
   const panel = (m) => {
     const s = BIRTHSTONE[m], x = MORE[m] || [];
     return `<div id="st-${m}"${m === today.m ? '' : ' hidden'}>
-<div class="st-big">${gemSvg(GEM[m], TONE[m][1])}<div><small>${m}월 탄생석</small><b>${s.name}</b><span>${s.meaning.replace(/·/g, ', ')}</span><span>${TONE[m][0]}</span></div></div>
-${x.length ? `<div class="facts f2">${x.map(([n, k, t, col, kind]) => `<div class="fact st-x">${gemSvg(col, kind)}<div><b>${n}</b><i>${k ? k + '<br>' : ''}${t}</i></div></div>`).join('')}</div>` : ''}
+<div class="st-big">${gemSvg(GEM[m], TONE[m][1])}<div><small>${m}월 탄생석 · ${s.en}</small><b>${s.name}</b><span>${s.meaning.replace(/·/g, ', ')}</span><span>${TONE[m][0]}</span></div></div>
+${x.length ? `<div class="facts f2">${x.map(([n, k, t, col, kind]) => `<div class="fact st-x">${gemSvg(col, kind)}<div><b>${n}</b><i>${EN[n]}<br>${k ? k + '<br>' : ''}${t}</i></div></div>`).join('')}</div>` : ''}
 <div class="grid g3 st-go">${signs(m).map((z) => `<a href="/zodiac/${z.slug}/"><b>${z.kor}</b><small>${z.from[0]}.${z.from[1]}~${z.to[0]}.${z.to[1]}</small></a>`).join('')}<a href="/flower/${m}/"><b>${m}월 탄생화</b><small>날짜별 꽃</small></a></div>
 </div>`;
   };
   const faq = [
     ['1월부터 12월까지 탄생석은 무엇인가요?', months.map((m) => `${m}월 ${BIRTHSTONE[m].name}`).join(', ') + ends(BIRTHSTONE[12].name) + '.'],
     ['탄생석이 두 개 넘는 달은 언제인가요?', `${Object.keys(MORE).map((m) => `${m}월(${all(+m).join(', ')})`).join(', ')}이에요. 마음에 드는 쪽을 고르면 돼요.`],
+    ['날짜별 탄생석도 있나요?', '하루하루 정한 탄생석 표도 돌아다니지만 표마다 보석이 달라요. 보석 가게에서는 달로 정한 탄생석을 써요.'],
     ['책이나 가게마다 탄생석이 다른 이유는요?', '목록을 만든 곳이 달라서 그래요. 3월 블러드스톤과 8월 사도닉스는 미국보석연구소(GIA) 글에는 있는데 미국보석상협회 목록에는 없어요.']
   ];
-  const title = '탄생석 월별 — 1월 가넷부터 12월 터키석까지 색과 의미';
+  const title = '탄생석 월별 — 1월 가넷부터 12월 터키석까지 색과 의미, 영어 이름';
   const desc = `태어난 달을 누르면 탄생석 이름과 뜻, 색이 나와요. 1월 가넷, 2월 자수정, 3월 아쿠아마린, 4월 다이아몬드. 보석이 여러 개인 ${Object.keys(MORE).join('·')}월도 모두 적었어요.`;
   const body = `<style>
 #st-pick svg{display:block;width:34px;margin:0 auto 4px}#st-pick a{min-height:84px}
@@ -156,7 +158,7 @@ ${x.length ? `<div class="facts f2">${x.map(([n, k, t, col, kind]) => `<div clas
 <section>
 <h2>탄생석 표</h2>
 <table class="st-t"><thead><tr><th>달</th><th>탄생석</th><th>뜻</th><th>꽃</th></tr></thead><tbody>
-${months.map((m) => `<tr id="t${m}"><td><b>${m}월</b></td><td>${gemSvg(GEM[m], TONE[m][1])}${BIRTHSTONE[m].name}${MORE[m] ? `<small>${MORE[m].map((x) => x[0]).join(', ')}</small>` : ''}</td><td>${BIRTHSTONE[m].meaning.replace(/·/g, ', ')}</td><td><a href="/flower/${m}/">탄생화</a></td></tr>`).join('\n')}
+${months.map((m) => `<tr id="t${m}"><td><b>${m}월</b></td><td>${gemSvg(GEM[m], TONE[m][1])}${BIRTHSTONE[m].name}<small>${BIRTHSTONE[m].en}${MORE[m] ? '<br>' + MORE[m].map((x) => x[0]).join(', ') : ''}</small></td><td>${BIRTHSTONE[m].meaning.replace(/·/g, ', ')}</td><td><a href="/flower/${m}/">탄생화</a></td></tr>`).join('\n')}
 </tbody></table>
 <p class="note">보석 이름과 색은 <a href="${GIA}" rel="noopener">미국보석연구소(GIA)</a>와 <a href="${JA}" rel="noopener">미국보석상협회</a> 목록을 보고 적었어요. 뜻은 전해 오는 이야기라 재미로 보면 돼요.</p>
 </section>
