@@ -74,6 +74,7 @@ ${Array.from({ length: 12 }, (_, i) => i + 1).map((m) => `<div class="td-m" id="
 <section id="d14">
 <h2>매월 14일 기념일</h2>
 <table class="td-t td-mt"><tbody>${T.M14.map(([m, n, s]) => `<tr><td>${m}월 14일</td><td><b>${n}</b><small>${s}</small></td></tr>`).join('')}</tbody></table>
+<p class="note"><a href="/day14/">발렌타인데이·화이트데이 며칠 남았나 보기</a></p>
 <p class="note">법으로 정한 날은 아니고 연인이나 친구끼리 챙기는 날이에요. 8월과 10월은 다르게 부르는 곳도 있어요. <a href="https://www.seoul.co.kr/news/plan/2006/06/14/20060614026003" rel="noopener">서울신문</a>과 <a href="https://opendict.korean.go.kr/" rel="noopener">우리말샘</a>을 봤어요.</p>
 <p class="note">10월 25일 <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148879058" rel="noopener">독도의 날</a>도 정부 기념일 표에는 없고 민간에서 챙겨요. 11월 11일은 농업인의 날이면서 <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148954519" rel="noopener">가래떡데이</a>예요.</p>
 </section>

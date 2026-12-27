@@ -676,7 +676,7 @@ ${rows}
 <p>${ddi.trait}</p>
 <h3>연애</h3><p>${ddi.love}</p>
 <h3>일</h3><p>${ddi.work}</p>
-<p class="callout">같은 띠라도 태어난 날에 따라 성격이 많이 달라요. <a href="/">생일을 넣어</a> 내 일주도 보세요.<br><a href="${SAJU}/2027/ddi/${ddi.slug}/"><b>사주첩 2027년 ${ddi.animal} 운세</b></a></p>
+<p class="callout">같은 띠라도 태어난 날에 따라 성격이 많이 달라요. <a href="/">생일을 넣어</a> 내 일주도 보세요.<br><a href="${SAJU}/2027/ddi/${ddi.slug}/"><b>사주첩 2027년 ${ddi.animal} 운세</b></a> · <a href="${SAJU}/ddi-gunghap/">띠 궁합</a> · <a href="${SAJU}/samjae/">삼재 띠</a></p>
 </section>
 <section>
 <h2>다른 띠</h2>
@@ -928,7 +928,7 @@ fs.mkdirSync(path.join(OUT, 'cal'), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'cal', 'index.html'), `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${today.y}년 달력 | 생일첩</title><meta name="robots" content="noindex"><link rel="canonical" href="${SITE}/cal/${today.y}/"><meta http-equiv="refresh" content="0;url=/cal/${today.y}/"></head><body><a href="/cal/${today.y}/">${today.y}년 달력 보기</a></body></html>`);
 myPage();
 /* 2026-12-28 새로 더한 쪽들 — 있는 것만 */
-for (const f of ['flower', 'tables', 'extra', 'today', 'moon', 'ages', 'message', 'number', 'gap', 'memorial']) if ((!process.env.SG_ONLY || process.env.SG_ONLY === f) && fs.existsSync(path.join(ROOT_DIR, 'tools', f + '.mjs'))) (await import('./' + f + '.mjs')).default(ctx);
+for (const f of ['flower', 'tables', 'extra', 'today', 'moon', 'ages', 'message', 'number', 'gap', 'memorial', 'give']) if ((!process.env.SG_ONLY || process.env.SG_ONLY === f) && fs.existsSync(path.join(ROOT_DIR, 'tools', f + '.mjs'))) (await import('./' + f + '.mjs')).default(ctx);
 sitemaps();
 console.log(`생일첩 빌드 완료: ${Y0}~${Y1}, 날짜 ${count}장 + 기타 ${urls.pages.length}장, ${((Date.now() - t0) / 1000).toFixed(1)}s${FULL ? '' : ' (부분 빌드)'}`);
 
