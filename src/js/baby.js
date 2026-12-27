@@ -257,7 +257,7 @@
           }, 'image/png');
         });
       };
-      if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('700 76px "Noto Serif KR"', '축하칠순'), document.fonts.load('500 40px "Noto Sans KR"', '건강')]).then(go, go);
+      if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('700 76px "Noto Serif KR"', '의축하드립니다' + KIND[cf.kind.value][0] + (cf.to.value || '어머니')), document.fonts.load('500 40px "Noto Sans KR"', cf.msg.value || '건강'), document.fonts.load('600 36px "Noto Sans KR"', '년생띠축하합니다' + cf.from.value)]).then(go, go);
       else go();
     });
   }
