@@ -602,10 +602,11 @@ ${yq.map(([q, a]) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
 }
 
 /* ---------- 월일 페이지 ---------- */
+const XT = createRequire(import.meta.url)('../src/js/extra.js');
 function mdPage(m, d, rows) {
   const url = mdUrl(m, d);
   LASTMOD[url] = '2026-12-28';   /* 탄생화를 더함 */
-  const z = zodiacOf(m, d), st = BIRTHSTONE[m], fl = flowerOf(m, d);
+  const z = zodiacOf(m, d), st = BIRTHSTONE[m], fl = flowerOf(m, d), tr = XT.TREES[XT.tree(m, d)];
   const trs = rows.map((x) => `<tr><td><a href="${dayUrl(x.y, m, d)}">${x.y}년</a></td><td>${WD[x.w]}</td><td>${colorDdiShort(x.ddiYear)}</td><td><a href="${dayUrl(x.y, m, d)}">${x.dayG.kor}일주</a></td><td>${x.lun ? (x.lun.leap ? '윤' : '') + x.lun.m + '.' + x.lun.d : ''}</td></tr>`).join('\n');
   const pv = m === 1 && d === 1 ? { m: 12, d: 31 } : d === 1 ? { m: m - 1, d: dim(2000, m - 1) } : { m, d: d - 1 };
   const nx = m === 12 && d === 31 ? { m: 1, d: 1 } : d === dim(2000, m) ? { m: m + 1, d: 1 } : { m, d: d + 1 };
@@ -624,12 +625,13 @@ function mdPage(m, d, rows) {
 <div class="facts f2" id="bcard" data-t="${m}월 ${d}일생">
   <div class="fact"><small>별자리</small><b>${z.sym} ${z.kor}</b><i>${zSpan(z)} · ${z.el}의 별자리</i></div>
   <div class="fact"><small>${m}월 탄생석</small><b>${gem(m)}${st.name}</b><i>${st.meaning}</i></div>
-  <div class="fact" style="grid-column:1/-1"><small>탄생화</small><b>${flowerSvg(fl.name, 24).replace('<svg ', '<svg style="vertical-align:-5px;margin-right:6px" ')}${fl.name}</b><i>꽃말은 ‘${fl.mean}’</i></div>
+  <div class="fact"><small>탄생화</small><b>${flowerSvg(fl.name, 24).replace('<svg ', '<svg style="vertical-align:-5px;margin-right:6px" ')}${fl.name}</b><i>꽃말은 ‘${fl.mean}’</i></div>
+  <div class="fact"><small>탄생목</small><b>${tr[0]}</b><i>뜻은 ‘${tr[1]}’</i></div>
 </div>
 <div class="form mdy" id="mdy"><label for="mdy-y">몇 년생인가요? <small>띠·요일·음력</small></label><select id="mdy-y"><option value="">태어난 해</option>${rows.slice().reverse().map((x) => `<option>${x.y}</option>`).join('')}</select>
 <p id="mdy-out" class="mdy-out" aria-live="polite" hidden></p></div>
 ${dayActs(`<a href="#years">연도별 표 보기</a>`)}
-<p class="note"><a href="/flower/${m}/#d${d}">${m}월 탄생화 모두 보기</a> · 탄생화는 나라와 책마다 달라요. 국립원예특작과학원 <a href="https://www.nihhs.go.kr/usr/persnal/Flower_today.do?mc=MN0000000089" target="_blank" rel="noopener">오늘의 꽃</a>도 함께 보세요.</p>
+<p class="note"><a href="/flower/${m}/#d${d}">${m}월 탄생화 모두 보기</a> · <a href="/tree/">탄생목 날짜표</a> · 탄생화는 나라와 책마다 달라요. 국립원예특작과학원 <a href="https://www.nihhs.go.kr/usr/persnal/Flower_today.do?mc=MN0000000089" target="_blank" rel="noopener">오늘의 꽃</a>도 함께 보세요.</p>
 <section>
 <h2>${z.kor}의 성격</h2>
 <p>${z.trait} <a href="/zodiac/${z.slug}/">${z.kor} 더 보기</a></p>

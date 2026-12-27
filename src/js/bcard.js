@@ -8,11 +8,19 @@
   /* ---------- 태어난 해 → 띠·요일·음력. 아래 연도별 표의 줄을 그대로 읽는다 ---------- */
   var sel = $('mdy-y'), table = $('md-t'), pick = null;
   if (sel && table) {
+    /* 여든 줄이 넘는 표라 십 년씩만 보인다. 스크립트가 없으면 다 보인다 */
+    var dec = 0, bar = document.createElement('div'), R = table.tBodies[0].rows, yr = function (r) { return parseInt(r.cells[0].textContent, 10); }, ds = [];
+    [].forEach.call(R, function (r) { var k = Math.floor(yr(r) / 10) * 10; if (ds.indexOf(k) < 0) ds.push(k); });
+    bar.className = 'md-dec'; bar.innerHTML = ds.map(function (k) { return '<button type="button" data-k="' + k + '">' + k + '년대</button>'; }).join('');
+    table.parentNode.parentNode.insertBefore(bar, table.parentNode);
+    var setDec = function (k) { dec = k; [].forEach.call(R, function (r) { r.hidden = Math.floor(yr(r) / 10) * 10 !== k; }); [].forEach.call(bar.children, function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-k') === k)); }); };
+    bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setDec(+b.getAttribute('data-k')); });
+    setDec(2000);
     var show = function () {
       var out = $('mdy-out'), rows = table.tBodies[0].rows, c = null;
       pick = null;
       for (var i = 0; i < rows.length; i++) { var on = !!sel.value && parseInt(rows[i].cells[0].textContent, 10) === +sel.value; rows[i].className = on ? 'me' : ''; if (on) c = rows[i].cells; }
-      out.hidden = !c;
+      out.hidden = !c; if (c) setDec(Math.floor(+sel.value / 10) * 10);
       if (!c) return;
       var t = function (n) { return c[n].textContent.trim(); };
       pick = [['띠', t(2)], ['요일', t(1)], ['음력', t(4)], ['일주', t(3)]];

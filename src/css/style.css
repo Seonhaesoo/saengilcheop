@@ -557,3 +557,8 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 .su-cp b { flex-basis: 74px; } .su-cp span { flex: 1; } .su-cp em { font-style: normal; font-size: 14px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; } .su-cp li.on em { color: var(--seal); }
 .out details { margin-top: 10px; } .out summary { cursor: pointer; padding: 10px 0; font-size: 15px; }
 .su-big .bar span { margin: 0; }
+/* 월일 쪽 연도별 표 — 십 년씩 (2026-12-28) */
+.md-dec { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.md-dec button { min-height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.md-dec button[aria-pressed="true"] { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+#md-t tr[hidden] { display: none; }
