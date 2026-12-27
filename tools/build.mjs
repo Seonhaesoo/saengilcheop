@@ -17,7 +17,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { loadEngine, kstToday, ROOT_DIR } from './engine.mjs';
-import { ILJU, UN_LINE, SPOUSE_LINE } from '../data/ilju.mjs';
+import { ILJU } from '../data/ilju.mjs';
+import { EASY, UN_EASY, SPOUSE_EASY, STEM_EASY } from '../data/ilju-easy.mjs';
 import { DDI, STEM_COLOR, STEM_COLOR_WORD, ZODIAC, BIRTHSTONE, pensionAge, zodiacOf } from '../data/meta.mjs';
 import { buildHubs } from './hubs.mjs';
 import { buildSchool, schoolUrl, SCHOOL_Y0, SEASON_DATE } from './school.mjs';
@@ -434,12 +435,12 @@ ${ddiNote}
 <div class="chips"><span>년주 <b>${x.yearG.kor} ${x.yearG.han}</b></span><span>월주 <b>${x.monthG.kor} ${x.monthG.han}</b></span><span>일주 <b>${x.dayG.kor} ${x.dayG.han}</b></span><span>일간 <b>${x.stem.kor}${el(x.stem)}</b></span><span>${seasonName}에 태어남</span></div>
 ${jeolNote}
 <h3>일간 ${x.stem.kor}(${x.stem.han}) — ${x.ch.name}</h3>
-<p><strong>${x.ch.metaphor}.</strong> ${x.ch.body}</p>
+<p><strong>${x.ch.metaphor}.</strong> ${STEM_EASY[x.stem.kor]}</p>
 <p class="note">키워드: ${x.ch.keywords.join(' · ')}</p>
 <h3>${ilju.kor}일주(${ilju.han}) — ${ilju.alias}</h3>
-<p>${ilju.core}</p>
-<p>${UN_LINE[ilju.un]}</p>
-<p>${SPOUSE_LINE[M.branchSipseong(x.dayP.stem, x.dayP.branch)]}</p>
+<p>${EASY[ilju.kor]}</p>
+<p>${UN_EASY[ilju.un]}</p>
+<p>${SPOUSE_EASY[M.branchSipseong(x.dayP.stem, x.dayP.branch)]}</p>
 <p class="callout">일주는 태어난 날로 정해져서 시간을 몰라도 볼 수 있어요. 시주와 대운까지 보려면 태어난 시각이 있어야 해요. <a href="${SAJU}/ilju/${ilju.slug}/">${ilju.kor}일주 풀이 전문</a> · <a href="${SAJU}/2027/ilju/${ilju.slug}/"><b>${ilju.kor}일주 2027년 운세</b></a> · <a href="${SAJU}/">사주첩에서 내 사주 보기</a></p>
 <div class="saju-go2"><p class="sg-h">이 생일로 내 사주 풀이 보기 <small>사주첩 · 생일이 채워진 채로 바로 열려요</small></p><div class="sg-btns"><a href="${SAJU}/#go=result&amp;b=${y}${pad(m)}${pad(d)}&amp;c=s&amp;g=F&amp;from=saengil" data-sg="result-F">여성</a><a href="${SAJU}/#go=result&amp;b=${y}${pad(m)}${pad(d)}&amp;c=s&amp;g=M&amp;from=saengil" data-sg="result-M">남성</a></div><p class="sg-sub">태어난 시간은 사주첩에서 더 넣을 수 있어요. · <a href="${SAJU}/#go=today&amp;b=${y}${pad(m)}${pad(d)}&amp;c=s&amp;from=saengil" data-sg="today">오늘 운세만 보기</a></p></div>
 ${chungi.length ? `<p class="note">이 날은 절기 <b>${chungi.join(', ')}</b>${yeyo(chungi.join(', '))}.</p>` : ''}
