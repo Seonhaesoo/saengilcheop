@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 export const K = require('../src/js/calc.js');
 
 /* 이 네 페이지의 글을 마지막으로 고친 날 — 사이트맵 lastmod. 글·기준을 고칠 때만 바꾼다 */
-export const CALC_DATE = '2026-11-11';
+export const CALC_DATE = '2026-12-28';
 export const CALC_URLS = ['/army/', '/couple/', '/wedding/', '/suneung/'];
 const MMA_URL = 'https://www.mma.go.kr/contents.do?mc=usr0000041';
 const STDICT_URL = 'https://stdict.korean.go.kr/';
@@ -43,11 +43,11 @@ export function buildCalc(c) {
     const title = '전역일 계산기 — 입대일로 전역일·남은 날·복무율 (육군·해군·공군·해병대·사회복무요원)';
     const desc = '입대일과 군별을 고르면 전역일과 요일, 남은 날(D-day), 복무율을 계산합니다. 육군·해병대 18개월, 해군 20개월, 공군·사회복무요원 21개월. 병무청 복무기간 기준, 월말 입대와 윤년도 반영.';
     const faq = [
-      ['전역일은 어떻게 계산하나요?', '입대일에 복무기간(개월)을 더한 날의 하루 전입니다. 육군으로 2025년 5월 12일에 입대했다면 18개월 뒤인 2026년 11월 12일의 하루 전, 2026년 11월 11일이 전역일입니다.'],
-      ['31일에 입대하면 전역일은 언제인가요?', '복무기간을 더한 달에 31일이 없으면 그 달 말일이 전역일입니다. 2025년 8월 31일 육군 입대라면 2027년 2월 28일입니다. 30일·29일 입대도 2월에 걸리면 같은 식으로 말일이 됩니다.'],
-      ['복무율은 어떻게 계산하나요?', '입대일부터 오늘까지의 날수를 입대일부터 전역일까지의 전체 날수로 나눕니다. 입대일과 오늘을 모두 하루로 세고, 전역일에 100%가 됩니다.'],
-      ['사회복무요원 소집해제일도 계산되나요?', '됩니다. 군별에서 사회복무요원(21개월)을 고르고 소집일을 넣으세요. 다만 복무 이탈 등으로 늘어난 기간은 반영하지 않습니다.'],
-      ['진급일은 왜 안 나오나요?', '지금 적용되는 병사 진급 기준을 공식 자료로 확인하지 못해 넣지 않았습니다. 조기 전역이나 복무기간 조정도 같은 이유로 뺐습니다.']
+      ['전역일은 어떻게 계산하나요?', '입대한 날에 복무 개월수를 더하고 하루를 빼요. 육군 2025년 5월 12일 입대면 18개월 뒤 하루 전인 2026년 11월 11일이에요.'],
+      ['31일에 입대하면 전역일은 언제인가요?', '그 달에 31일이 없으면 말일에 전역해요. 2025년 8월 31일 육군 입대면 2027년 2월 28일이에요.'],
+      ['복무율은 어떻게 계산하나요?', '지금까지 지낸 날을 전체 복무일로 나눈 값이에요. 전역하는 날 100%가 돼요.'],
+      ['사회복무요원 소집해제일도 계산되나요?', '돼요. 군별에서 사회복무요원을 고르고 소집일을 넣으세요.'],
+      ['진급일은 왜 안 나오나요?', '진급 기준을 공식 자료로 확인하지 못해서 뺐어요. 조기 전역도 마찬가지예요.']
     ];
     const body = `
 <div class="overline">생일첩 · 계산기</div>
@@ -64,23 +64,20 @@ export function buildCalc(c) {
 <div class="tw"><table><thead><tr><th>구분</th><th>복무기간</th><th>${K.fmt(T)} 입대라면</th><th>요일</th></tr></thead><tbody>
 ${S.map((s) => { const e = K.termEnd(T, s.months); return `<tr><td><b>${s.name}</b></td><td>${s.months}개월</td>${tdW(e)}</tr>`; }).join('\n')}
 </tbody></table></div>
-<p class="note">복무기간은 <a href="${MMA_URL}" rel="noopener">병무청 병역이행안내 '복무기간' 표</a>를 따랐습니다(2026년 11월 확인). 같은 표에서 산업기능요원은 현역 대상 34개월·보충역 대상 23개월, 전문연구요원은 36개월입니다.</p>
+<p class="note">복무기간은 <a href="${MMA_URL}" rel="noopener">병무청 병역이행안내 '복무기간' 표</a>를 따랐어요(2026년 11월 확인). 산업기능요원은 현역 34개월·보충역 23개월, 전문연구요원은 36개월이에요.</p>
 </section>
 <section>
 <h2>오늘 전역하는 사람은 언제 입대했을까</h2>
 <div class="tw"><table><thead><tr><th>구분</th><th>입대일</th></tr></thead><tbody>
 ${S.map((s) => `<tr><td><b>${s.name}</b></td><td>${starts(s.months).map(dW).join(', ') || '해당하는 날 없음'}</td></tr>`).join('\n')}
 </tbody></table></div>
-<p class="note">${K.fmt(T)} 기준. 말일에 전역하는 달은 입대일이 여러 날일 수 있습니다.</p>
+<p class="note">${K.fmt(T)} 기준이에요. 말일에는 입대일이 여러 날일 수 있어요.</p>
 </section>
 <section>
 <h2>계산 방법</h2>
-<p>전역일은 <strong>입대일 + 복무기간(개월)의 하루 전</strong>입니다. 더한 달에 같은 날짜가 없으면(예: 2월 30일) 그 달 <strong>말일</strong>로 봅니다. 기간을 월로 정했을 때의 일반적인 계산법(민법 제160조)과 같습니다.</p>
-<div class="tw"><table><thead><tr><th>경우</th><th>입대일</th><th>전역일</th><th>설명</th></tr></thead><tbody>
-${ex.map(([k, s, mo, why]) => `<tr><td><b>${k}</b></td><td>${dW(s)}</td><td>${dW(K.termEnd(s, mo))}</td><td class="note">${why}</td></tr>`).join('\n')}
-</tbody></table></div>
-<p><strong>복무율</strong>은 (입대일부터 오늘까지 날수) ÷ (입대일부터 전역일까지 날수)입니다. <strong>남은 날</strong>은 오늘을 빼고 전역일까지 센 날수라, 전역일 당일이 D-day입니다.</p>
-<p class="callout">넣지 않은 것: 진급 예정일, 조기 전역, 징계·복무 이탈 등으로 달라지는 기간, 전역 전 휴가. 공식 자료로 기준을 확인하지 못했거나 사람마다 달라서 뺐습니다. 실제 전역일은 소속 부대나 병무청에서 확인하세요.</p>
+<p>입대일에 복무 개월수를 더한 날의 <strong>하루 전</strong>이에요. 그 달에 같은 날짜가 없으면 말일로 봐요.</p>
+<p>남은 날은 오늘을 빼고 세서, 전역하는 날이 D-day예요.</p>
+<p class="callout">조기 전역, 징계, 전역 전 휴가는 사람마다 달라서 넣지 않았어요. 정확한 날은 부대나 병무청에서 확인하세요.</p>
 </section>
 ${faqHtml(faq)}
 ${others(url)}
@@ -97,10 +94,10 @@ ${others(url)}
     const title = '연애 기념일 계산기 — 사귄 날로 100일·200일·1주년·1000일 날짜와 요일';
     const desc = '사귄 날을 넣으면 100일·200일·300일·1주년·500일·1000일이 며칠 무슨 요일인지, 오늘이 며칠째인지 계산합니다. 사귄 날을 1일로 세는 방식이 기본이고, 다음 날부터 세는 방식으로 바꿀 수 있습니다.';
     const faq = [
-      ['100일은 사귄 날부터 어떻게 세나요?', '보통 사귄 날을 1일로 셉니다. 그러면 100일은 사귄 날에서 99일 뒤입니다. 사귄 다음 날을 1일로 세면 하루 늦어져 100일 뒤가 됩니다. 계산기의 체크박스로 바꿀 수 있습니다.'],
-      ['1주년과 365일은 같은 날인가요?', '다릅니다. 1주년은 다음 해 같은 날짜이고, 사귄 날을 1일로 세면 365일째는 그 하루 전입니다. 사이에 2월 29일이 끼면 이틀 차이가 납니다.'],
-      ['1000일은 몇 년쯤인가요?', '2년 9개월 정도입니다. 2주년이 지나고 약 270일 뒤에 1000일이 옵니다.'],
-      ['2월 29일에 사귀기 시작했으면 주년은 언제인가요?', '윤년이 아닌 해에는 2월 28일로 계산합니다. 3월 1일에 챙기는 커플도 있으니 둘이 정하면 됩니다.']
+      ['100일은 사귄 날부터 어떻게 세나요?', '보통 사귄 날을 1일로 세요. 그러면 100일은 99일 뒤예요. 다음 날부터 세고 싶으면 위에서 체크를 끄세요. 하루씩 늦어져요.'],
+      ['1주년과 365일은 같은 날인가요?', '하루 달라요. 1주년은 다음 해 같은 날짜이고, 365일째는 그 전날이에요. 사이에 2월 29일이 끼면 이틀 차이가 나요.'],
+      ['1000일은 몇 년쯤인가요?', '2년 9개월쯤이에요. 2주년이 지나고 아홉 달쯤 뒤에 와요.'],
+      ['2월 29일에 사귀기 시작했으면 주년은 언제인가요?', '2월 29일이 없는 해에는 2월 28일로 셈해요. 3월 1일에 챙겨도 괜찮으니 둘이 정하세요.']
     ];
     const body = `
 <div class="overline">생일첩 · 계산기</div>
@@ -108,25 +105,22 @@ ${others(url)}
 <p class="lead">사귄 날만 넣으면 다가오는 기념일이 줄줄이 나와요. 넣은 날짜는 직접 저장할 때만 남아요.</p>
 <form class="form" id="couple-form">
   <label class="frow-label">사귄 날 <input type="date" name="start" min="1950-01-01" max="2100-12-31" aria-label="사귄 날"></label>
-  <label class="frow-label chk"><input type="checkbox" name="inclusive" checked> 사귄 날을 1일로 셉니다 (끄면 다음 날부터 1일)</label>
+  <label class="frow-label chk"><input type="checkbox" name="inclusive" checked> 사귄 날을 1일로 세기 (끄면 다음 날부터)</label>
   <button type="submit">기념일 계산하기</button>
 </form>
 <div id="couple-out" class="out" hidden></div>
 <section>
-<h2>세는 방법</h2>
-<p>이 계산기는 <strong>사귄 날을 1일</strong>로 셉니다. 커플 기념일에 가장 널리 쓰는 방식이고, 100일은 사귄 날에서 99일 뒤가 됩니다. 체크를 끄면 <strong>사귄 다음 날을 1일</strong>로 세어 모든 '○○일' 기념일이 하루씩 늦어집니다. 1주년·2주년 같은 주년은 어느 쪽이든 같은 월일입니다.</p>
-<h3>오늘 사귀기 시작하면</h3>
-<div class="tw"><table><thead><tr><th>기념일</th><th>사귄 날을 1일로</th><th>요일</th><th>다음 날부터 1일</th></tr></thead><tbody>
-${picks.map(([label, kind, n]) => { const a = at(T, kind, n, true), b = at(T, kind, n, false); return `<tr><td><b>${label}</b></td>${tdW(a)}<td class="note">${kind === 'year' ? '같음' : dW(b)}</td></tr>`; }).join('\n')}
-</tbody></table></div>
-<p class="note">${dW(T)}에 사귀기 시작한 경우입니다.</p>
-<h3>오늘이 기념일인 커플</h3>
-<div class="tw"><table><thead><tr><th>오늘이</th><th>사귄 날 (1일로 셈)</th><th>요일</th></tr></thead><tbody>
-${picks.map(([label, kind, n]) => { const s = kind === 'year' ? K.date(T.y - n, T.m, Math.min(T.d, K.dim(T.y - n, T.m))) : K.addDays(T, -(n - 1)); return `<tr><td><b>${label}</b></td>${tdW(s)}</tr>`; }).join('\n')}
-</tbody></table></div>
-<p class="note">${K.fmt(T)} 기준.</p>
-<h3>윤년 2월 29일에 사귀었다면</h3>
-<p>${dW(leap)}에 사귀기 시작했다면 100일은 ${dW(at(leap, 'day', 100, true))}, 1주년은 ${dW(K.addYears(leap, 1))}, 4주년은 다시 ${dW(K.addYears(leap, 4))}입니다. 2월 29일이 없는 해의 주년은 2월 28일로 계산합니다.</p>
+<h2>오늘부터 1일이라면</h2>
+<table class="jc-t"><thead><tr><th>기념일</th><th>날짜</th><th></th></tr></thead><tbody>
+${picks.map(([label, kind, n]) => { const a = at(T, kind, n, true); return `<tr><td><b>${label}</b></td><td>${K.fmt(a)}</td><td>${W(a)}요일</td></tr>`; }).join('\n')}
+</tbody></table>
+</section>
+<section>
+<h2>오늘이 기념일인 커플</h2>
+<table class="jc-t"><thead><tr><th>오늘이</th><th>사귄 날</th><th></th></tr></thead><tbody>
+${picks.map(([label, kind, n]) => { const s = kind === 'year' ? K.date(T.y - n, T.m, Math.min(T.d, K.dim(T.y - n, T.m))) : K.addDays(T, -(n - 1)); return `<tr><td><b>${label}</b></td><td>${K.fmt(s)}</td><td>${W(s)}요일</td></tr>`; }).join('\n')}
+</tbody></table>
+<p class="note">${K.fmt(T)} 기준이에요. 사귄 날을 1일로 셌어요.</p>
 </section>
 ${faqHtml(faq)}
 ${others(url)}
@@ -143,11 +137,11 @@ ${others(url)}
     const title = '결혼기념일 계산기 — 몇 주년인지, 다음 기념일 날짜·요일, 결혼한 지 며칠';
     const desc = '결혼한 날을 넣으면 올해가 결혼 몇 주년인지, 다음 결혼기념일의 날짜와 요일, D-day, 결혼한 지 며칠째인지 계산합니다. 은혼식(25주년)·금혼식(50주년) 같은 기념일 이름과 해당 연도 표 포함.';
     const faq = [
-      ['결혼 몇 주년인지는 어떻게 세나요?', '결혼한 날에서 꼭 1년이 지난 날이 1주년입니다. 올해에서 결혼한 해를 뺀 숫자가 올해 맞는 주년이고, 올해 기념일이 아직 안 왔다면 지난 기념일은 그보다 하나 적습니다.'],
-      ['은혼식과 금혼식은 몇 주년인가요?', '표준국어대사전 기준으로 은혼식은 결혼 25주년, 금혼식은 50주년입니다. 60주년은 금강혼식이라 하고, 우리 전통으로는 회혼(回婚)이라 부릅니다.'],
-      ['지혼식·면혼식 같은 이름은 왜 자료마다 다른가요?', '서양 풍속에서 들어온 이름이라 나라와 자료에 따라 주년과 이름이 조금씩 다릅니다. 이 페이지는 표준국어대사전에 실린 이름과 주년만 적었습니다.'],
-      ['2월 29일에 결혼했으면 기념일은 언제인가요?', '윤년이 아닌 해에는 2월 28일로 계산합니다. 3월 1일에 기념하는 부부도 있습니다.'],
-      ['결혼기념일은 혼인신고일과 결혼식 날 중 무엇으로 하나요?', '정해진 규칙은 없고, 대부분 결혼식을 올린 날로 합니다. 이 계산기에는 기념하려는 날짜를 넣으면 됩니다.']
+      ['결혼 몇 주년인지는 어떻게 세나요?', '올해에서 결혼한 해를 빼면 돼요. 2017년에 결혼했으면 2027년이 10주년이에요.'],
+      ['은혼식과 금혼식은 몇 주년인가요?', '은혼식은 25주년, 금혼식은 50주년이에요. 60주년은 금강혼식인데, 우리말로는 회혼이라고 해요.'],
+      ['지혼식·면혼식 같은 이름은 왜 자료마다 다른가요?', '서양에서 들어온 이름이라 나라마다 조금씩 달라요. 여기에는 표준국어대사전에 실린 것만 적었어요.'],
+      ['2월 29일에 결혼했으면 기념일은 언제인가요?', '2월 29일이 없는 해에는 2월 28일로 셈해요. 3월 1일에 기념하는 부부도 있어요.'],
+      ['결혼기념일은 혼인신고일과 결혼식 날 중 무엇으로 하나요?', '정해진 건 없어요. 결혼식 올린 날로 하는 집이 많아요.']
     ];
     const body = `
 <div class="overline">생일첩 · 계산기</div>
@@ -163,18 +157,7 @@ ${others(url)}
 <div class="tw"><table><thead><tr><th>결혼한 해</th><th>${T.y}년에</th><th>이름</th></tr></thead><tbody>
 ${names.map((n) => `<tr><td><b>${T.y - n}년</b></td><td>${n}주년</td><td>${K.WEDDING_NAMES[n]}</td></tr>`).join('\n')}
 </tbody></table></div>
-<p class="note">이름과 주년은 <a href="${STDICT_URL}" rel="noopener">표준국어대사전</a>(국립국어원) 뜻풀이를 따랐습니다. 사전은 '○혼식'을 서양 풍속으로 풀이하고, 금강혼식은 60주년 또는 75주년으로 적습니다. 회혼은 혼인한 지 예순 돌을 이르는 우리말입니다. <strong>이름과 주년은 자료마다 다릅니다.</strong></p>
-</section>
-<section>
-<h2>계산 예시</h2>
-<p><strong>${dW(ex)}</strong>에 결혼했다면 ${K.fmt(T)} 기준으로 결혼한 지 <strong>${exR.passed.toLocaleString('ko-KR')}일</strong>, 지난 기념일은 ${exR.years}번입니다. 다음은 <strong>${exR.next.n}주년</strong>으로 ${dW(exR.next.date)}입니다.</p>
-<div class="tw"><table><thead><tr><th>기념일</th><th>날짜</th><th>요일</th><th>이름</th></tr></thead><tbody>
-${[1, 5, 10, 15, 20, 25, 50].map((n) => `<tr><td><b>${n}주년</b></td>${tdW(K.addYears(ex, n))}<td>${K.WEDDING_NAMES[n] || ''}</td></tr>`).join('\n')}
-</tbody></table></div>
-<h3>윤년 2월 29일에 결혼했다면</h3>
-<p>${dW(leap)}에 결혼했다면 1주년은 ${dW(K.addYears(leap, 1))}, 4주년은 ${dW(K.addYears(leap, 4))}입니다. 2월 29일이 없는 해에는 2월 28일로 계산합니다.</p>
-<h3>세는 방법</h3>
-<p>N주년은 결혼한 날과 <strong>같은 월일의 N년 뒤</strong>입니다. '결혼한 지 며칠'은 결혼한 날에서 지난 날수이고, 결혼한 날을 1일로 세면 하루가 더해집니다.</p>
+<p class="note">이름과 주년은 <a href="${STDICT_URL}" rel="noopener">표준국어대사전</a>을 따랐어요. 금강혼식은 75주년으로 치기도 해요.</p>
 </section>
 ${faqHtml(faq)}
 ${others(url)}

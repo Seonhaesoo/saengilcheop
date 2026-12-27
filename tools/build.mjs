@@ -321,9 +321,9 @@ function dayPage(x) {
   const lunTxt = x.lun ? `${x.lun.y}년 ${x.lun.leap ? '윤' : ''}${x.lun.m}월 ${x.lun.d}일` : '-';
   const ilju = x.ilju;
   const ddiNote = x.ddi !== x.sajuDdi
-    ? `<p class="note">설날(음력 1월 1일) 기준으로는 <b>${x.ddi.animal}</b>이지만, 사주(명리)에서는 입춘을 새해의 시작으로 보기 때문에 <b>${x.sajuDdi.animal}</b>(${x.yearG.kor}년)로 계산합니다. 1~2월생에게 자주 생기는 차이입니다.</p>`
+    ? `<p class="note">설날(음력 1월 1일) 기준으로는 <b>${x.ddi.animal}</b>이지만, 사주(명리)에서는 입춘을 새해의 시작으로 보기 때문에 <b>${x.sajuDdi.animal}</b>(${x.yearG.kor}년)로 계산해요. 1~2월생에게 자주 생기는 차이예요.</p>`
     : '';
-  const jeolNote = x.terms.filter((t) => t.jeol).map((t) => `<p class="note">이 날은 <b>${t.name}</b>(${pad(t.hh)}:${pad(t.mm)} KST) 절입일입니다. 사주에서는 이 시각을 기준으로 ${t.name === '입춘' ? '년주와 월주가' : '월주가'} 바뀌므로, 출생 시각에 따라 ${t.name === '입춘' ? '띠와 월주' : '월주'}가 달라질 수 있습니다.`).join('');
+  const jeolNote = x.terms.filter((t) => t.jeol).map((t) => `<p class="note">이 날은 <b>${t.name}</b>(${pad(t.hh)}:${pad(t.mm)} KST) 절입일이에요. 사주에서는 이 시각을 기준으로 ${t.name === '입춘' ? '년주와 월주가' : '월주가'} 바뀌므로, 출생 시각에 따라 ${t.name === '입춘' ? '띠와 월주' : '월주'}가 달라질 수 있어요.`).join('');
   const chungi = x.terms.filter((t) => !t.jeol).map((t) => t.name);
   const mile = [
     ['100일', addDays(y, m, d, 99)], ['첫돌 (만 1세)', addYears(y, m, d, 1)], ['1,000일', addDays(y, m, d, 999)],
@@ -415,7 +415,7 @@ ${calBox}
   <li><strong>대학 입학 (재수 없이)</strong>: ${sc.univ}년, <strong>${sc.hakbun}학번</strong></li>
   <li><strong>성년</strong>: ${addYears(y, m, d, 19).y}년 ${m}월 ${d}일 (만 19세)</li>
 </ul>
-<p class="note">${sc.early ? `${y}년 1~${earlyLastMonth(y)}월생은 이른바 '빠른 ${pad(y % 100)}'에 해당해 제도상 ${y - 1}년생과 같은 학년으로 입학했습니다. 실제 입학 연도는 취학 유예·조기 입학 여부에 따라 다를 수 있습니다.` : (y >= 2003 && m <= 2 ? '2003년생부터는 1~2월생도 같은 해 출생자와 함께 입학합니다(빠른 생일 제도 폐지).' : '취학 유예·조기 입학·재수 여부에 따라 실제와 다를 수 있습니다.')}${y >= SCHOOL_Y0 ? ` <a href="${schoolUrl(y)}">${y}년생 지금 몇 학년? 입학·졸업 연도표</a>` : ''}</p>
+<p class="note">${sc.early ? `${y}년 1~${earlyLastMonth(y)}월생은 이른바 '빠른 ${pad(y % 100)}'에 해당해 제도상 ${y - 1}년생과 같은 학년으로 입학했어요. 실제 입학 연도는 취학 유예·조기 입학 여부에 따라 다를 수 있어요.` : (y >= 2003 && m <= 2 ? '2003년생부터는 1~2월생도 같은 해 출생자와 함께 입학해요(빠른 생일 제도 폐지).' : '취학 유예·조기 입학·재수 여부에 따라 실제와 다를 수 있어요.')}${y >= SCHOOL_Y0 ? ` <a href="${schoolUrl(y)}">${y}년생 지금 몇 학년? 입학·졸업 연도표</a>` : ''}</p>
 </section>
 
 <section>
@@ -423,10 +423,10 @@ ${calBox}
 <h3>${colorDdi(x.ddiYear)} (${yearGanji(x.ddiYear).kor}년)</h3>
 <p>${x.ddi.trait}</p>
 ${ddiNote}
-<p class="note">${x.ddiYear}년의 설날은 ${(() => { const l = lunarNewYear(x.ddiYear); return fmt(l.y, l.m, l.d); })()}입니다. <a href="/ddi/${x.ddi.slug}/">${x.ddi.animal} 해와 나이 전체 보기</a></p>
+<p class="note">${x.ddiYear}년의 설날은 ${(() => { const l = lunarNewYear(x.ddiYear); return fmt(l.y, l.m, l.d); })()}이에요. <a href="/ddi/${x.ddi.slug}/">${x.ddi.animal} 해와 나이 전체 보기</a></p>
 <h3>${x.zodiac.sym} ${x.zodiac.kor} (${x.zodiac.from[0]}월 ${x.zodiac.from[1]}일 ~ ${x.zodiac.to[0]}월 ${x.zodiac.to[1]}일)</h3>
 <p>${x.zodiac.trait}</p>
-<p class="note">${m}월의 탄생석은 <strong>${x.stone.name}</strong>(${x.stone.en}), 뜻은 ${x.stone.meaning}입니다. 탄생화는 <a href="/flower/${m}/#d${d}">${flowerOf(m, d).name}</a>, 꽃말은 ‘${flowerOf(m, d).mean}’입니다. <a href="/zodiac/${x.zodiac.slug}/">${x.zodiac.kor} 더 보기</a> · <a href="${mdUrl(m, d)}">${m}월 ${d}일생 연도별 보기</a></p>
+<p class="note">${m}월의 탄생석은 <strong>${x.stone.name}</strong>(${x.stone.en}), 뜻은 ${x.stone.meaning}${yeyo(x.stone.meaning)}. 탄생화는 <a href="/flower/${m}/#d${d}">${flowerOf(m, d).name}</a>, 꽃말은 ‘${flowerOf(m, d).mean}’${yeyo(flowerOf(m, d).mean)}. <a href="/zodiac/${x.zodiac.slug}/">${x.zodiac.kor} 더 보기</a> · <a href="${mdUrl(m, d)}">${m}월 ${d}일생 연도별 보기</a></p>
 </section>
 
 <section>
@@ -442,8 +442,8 @@ ${jeolNote}
 <p>${SPOUSE_LINE[M.branchSipseong(x.dayP.stem, x.dayP.branch)]}</p>
 <p class="callout">일주는 태어난 날로 정해져서 시간을 몰라도 볼 수 있어요. 시주와 대운까지 보려면 태어난 시각이 있어야 해요. <a href="${SAJU}/ilju/${ilju.slug}/">${ilju.kor}일주 풀이 전문</a> · <a href="${SAJU}/2027/ilju/${ilju.slug}/"><b>${ilju.kor}일주 2027년 운세</b></a> · <a href="${SAJU}/">사주첩에서 내 사주 보기</a></p>
 <div class="saju-go2"><p class="sg-h">이 생일로 내 사주 풀이 보기 <small>사주첩 · 생일이 채워진 채로 바로 열려요</small></p><div class="sg-btns"><a href="${SAJU}/#go=result&amp;b=${y}${pad(m)}${pad(d)}&amp;c=s&amp;g=F&amp;from=saengil" data-sg="result-F">여성</a><a href="${SAJU}/#go=result&amp;b=${y}${pad(m)}${pad(d)}&amp;c=s&amp;g=M&amp;from=saengil" data-sg="result-M">남성</a></div><p class="sg-sub">태어난 시간은 사주첩에서 더 넣을 수 있어요. · <a href="${SAJU}/#go=today&amp;b=${y}${pad(m)}${pad(d)}&amp;c=s&amp;from=saengil" data-sg="today">오늘 운세만 보기</a></p></div>
-${chungi.length ? `<p class="note">이 날은 절기 <b>${chungi.join(', ')}</b>입니다.</p>` : ''}
-${x.lun && x.lun.son ? '<p class="note">음력 ' + x.lun.d + '일, 이사·개업 같은 큰일을 하기 좋다고 여기는 손없는 날에 태어났습니다.</p>' : ''}
+${chungi.length ? `<p class="note">이 날은 절기 <b>${chungi.join(', ')}</b>${yeyo(chungi.join(', '))}.</p>` : ''}
+${x.lun && x.lun.son ? '<p class="note">음력 ' + x.lun.d + '일, 이사·개업 같은 큰일을 하기 좋다고 여기는 손없는 날에 태어났어요.</p>' : ''}
 </section>
 
 <section>
@@ -457,11 +457,11 @@ ${sameDay.join('\n')}
 <section>
 <h2>자주 묻는 질문</h2>
 <h3>${y}년 ${m}월 ${d}일생은 올해 몇 살인가요?</h3>
-<p><span data-live="year">${today.y}</span>년 기준 만 <span data-live="man">${a.man}</span>세입니다. 연나이로는 <span data-live="yeon">${a.yeon}</span>세, 세는나이로는 <span data-live="se">${a.se}</span>세입니다. 2023년 6월 28일부터 법적·행정적 나이는 만 나이로 통일되었습니다.</p>
+<p><span data-live="year">${today.y}</span>년 기준 만 <span data-live="man">${a.man}</span>세예요. 연나이로는 <span data-live="yeon">${a.yeon}</span>세, 세는나이로는 <span data-live="se">${a.se}</span>세예요. 2023년 6월 28일부터 법적·행정적 나이는 만 나이로 통일됐어요.</p>
 <h3>${y}년 ${m}월 ${d}일은 무슨 요일이었나요?</h3>
-<p>${wd}입니다. 다음 생일인 <span data-live="nextb">${NEXT_BDAY(a.nb)}</span>까지 <span data-live="ddays">${a.dday === 0 ? "오늘" : a.dday + "일"}</span> 남았습니다.</p>
+<p>${wd}이에요. 다음 생일인 <span data-live="nextb">${NEXT_BDAY(a.nb)}</span>까지 <span data-live="ddays">${a.dday === 0 ? "오늘" : a.dday + "일"}</span> 남았어요.</p>
 <h3>${y}년 ${m}월 ${d}일생의 음력 생일과 띠는?</h3>
-<p>음력 ${lunTxt}이고, ${x.ddi === x.sajuDdi ? `${colorDdi(x.ddiYear)}입니다.` : `설날 기준으로는 ${x.ddi.animal}, 사주 기준(입춘)으로는 ${x.sajuDdi.animal}입니다.`} 별자리는 ${x.zodiac.kor}, 사주의 일주는 ${ilju.kor}일주(${ilju.han})입니다.</p>
+<p>음력 ${lunTxt}이고, ${x.ddi === x.sajuDdi ? `${colorDdi(x.ddiYear)}예요.` : `설날 기준으로는 ${x.ddi.animal}, 사주 기준(입춘)으로는 ${x.sajuDdi.animal}예요.`} 별자리는 ${x.zodiac.kor}, 사주의 일주는 ${ilju.kor}일주(${ilju.han})예요.</p>
 </section>
 
 <p class="pn">${pvOk ? `<a href="${dayUrl(pv.y, pv.m, pv.d)}">← ${fmt(pv.y, pv.m, pv.d)}</a>` : '<span></span>'}${nxOk ? `<a href="${dayUrl(nx.y, nx.m, nx.d)}">${fmt(nx.y, nx.m, nx.d)} →</a>` : '<span></span>'}</p>
@@ -503,17 +503,17 @@ function monthPage(y, m, days) {
 ${['일', '월', '화', '수', '목', '금', '토'].map((w, i) => `<span class="wd ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${w}</span>`).join('')}
 ${cells.join('\n')}
 </div>
-<p class="note">숫자 아래는 그 날의 일주와 음력 날짜. 붉은 날짜는 절기(절입일), 테두리가 있는 날은 손없는 날입니다.</p>
+<p class="note">숫자 아래는 그 날의 일주와 음력 날짜. 붉은 날짜는 절기(절입일), 테두리가 있는 날은 손없는 날이에요.</p>
 </section>
 <section>
 <h2>${y}년 ${m}월의 절기</h2>
-<ul>${terms.map((t) => `<li><strong>${t.name}</strong>: ${dn(y, m, t.d) <= dn(today.y, today.m, today.d) ? `<a href="${dayUrl(y, m, t.d)}">${m}월 ${t.d}일</a>` : `${m}월 ${t.d}일`} ${pad(t.hh)}:${pad(t.mm)}${t.jeol ? ' (절입: 이 시각부터 사주의 월주가 바뀝니다)' : ''}</li>`).join('')}</ul>
+<ul>${terms.map((t) => `<li><strong>${t.name}</strong>: ${dn(y, m, t.d) <= dn(today.y, today.m, today.d) ? `<a href="${dayUrl(y, m, t.d)}">${m}월 ${t.d}일</a>` : `${m}월 ${t.d}일`} ${pad(t.hh)}:${pad(t.mm)}${t.jeol ? ' (절입: 이 시각부터 사주의 월주가 바뀌어요)' : ''}</li>`).join('')}</ul>
 ${sons ? `<p class="note">손없는 날: ${sons}</p>` : ''}
 </section>
 <section>
 <h2>이 달의 별자리와 탄생석</h2>
 ${zs.map((z) => `<h3>${z.sym} ${z.kor} (${z.from[0]}월 ${z.from[1]}일 ~ ${z.to[0]}월 ${z.to[1]}일)</h3><p>${z.trait} <a href="/zodiac/${z.slug}/">더 보기</a></p>`).join('')}
-<p><strong>${m}월의 탄생석</strong>은 ${BIRTHSTONE[m].name}(${BIRTHSTONE[m].en}), 뜻은 ${BIRTHSTONE[m].meaning}입니다.</p>
+<p><strong>${m}월의 탄생석</strong>은 ${BIRTHSTONE[m].name}(${BIRTHSTONE[m].en}), 뜻은 ${BIRTHSTONE[m].meaning}${yeyo(BIRTHSTONE[m].meaning)}.</p>
 </section>
 <section>
 <h2>${y}년의 다른 달</h2>
@@ -574,7 +574,7 @@ ${y >= SCHOOL_Y0 ? `  <li><strong>지금 몇 학년?</strong>: <a href="${school
 <p>${ddi.trait}</p>
 <p>${ddi.love}</p>
 <p>${ddi.work}</p>
-<p class="callout">띠는 보통 설날(음력 1월 1일, ${y}년은 ${lny.m}월 ${lny.d}일)을 기준으로 바뀝니다. ${y}년 1월 1일~${lny.m}월 ${lny.d - 1 > 0 ? lny.d - 1 + '일' : '설날 전날'}생은 설날 기준으로 ${ddiOfYear(y - 1).animal}이고, 사주(명리)에서는 입춘(${ip.m}월 ${ip.d}일 ${pad(ip.hh)}:${pad(ip.mm)}) 이후 출생부터 ${ddi.animal}로 봅니다. <a href="/ddi/${ddi.slug}/">${ddi.animal} 해 전체 보기</a> · ${y >= 1945 && y <= 2010 ? `<a href="${SAJU}/2027/ddi/${ddi.slug}/${y}/"><b>${y}년생 ${ddi.animal} 2027년 운세</b></a>` : `<a href="${SAJU}/2027/ddi/${ddi.slug}/"><b>${ddi.animal} 2027년 운세</b></a>`}(사주첩)</p>
+<p class="callout">띠는 보통 설날(음력 1월 1일, ${y}년은 ${lny.m}월 ${lny.d}일)을 기준으로 바뀌어요. ${y}년 1월 1일~${lny.m}월 ${lny.d - 1 > 0 ? lny.d - 1 + '일' : '설날 전날'}생은 설날 기준으로 ${ddiOfYear(y - 1).animal}이고, 사주(명리)에서는 입춘(${ip.m}월 ${ip.d}일 ${pad(ip.hh)}:${pad(ip.mm)}) 이후 출생부터 ${ddi.animal}로 봐요. <a href="/ddi/${ddi.slug}/">${ddi.animal} 해 전체 보기</a> · ${y >= 1945 && y <= 2010 ? `<a href="${SAJU}/2027/ddi/${ddi.slug}/${y}/"><b>${y}년생 ${ddi.animal} 2027년 운세</b></a>` : `<a href="${SAJU}/2027/ddi/${ddi.slug}/"><b>${ddi.animal} 2027년 운세</b></a>`}(사주첩)</p>
 </section>
 <section>
 <h2>같은 ${ddi.animal} 해</h2>
@@ -628,7 +628,7 @@ ${dayActs(`<a href="#years">연도별 표 보기</a>`)}
 <div class="tw"><table id="md-t"><thead><tr><th>연도</th><th>요일</th><th>띠</th><th>일주</th><th>음력</th></tr></thead><tbody>
 ${trs}
 </tbody></table></div>
-<p class="note">연도를 누르면 그날 태어난 사람의 나이와 기념일, 사주 풀이가 나와요.${m === 2 && d === 29 ? ' 2월 29일은 윤년에만 있어 4년에 한 번 생일이 돌아옵니다. 평년에는 2월 28일이나 3월 1일에 생일을 지내고, 만 나이는 3월 1일에 올라갑니다.' : ''}</p>
+<p class="note">연도를 누르면 그날 태어난 사람의 나이와 기념일, 사주 풀이가 나와요.${m === 2 && d === 29 ? ' 2월 29일은 4년에 한 번 와요. 없는 해에는 2월 28일이나 3월 1일에 생일을 지내고, 만 나이는 3월 1일에 올라가요.' : ''}</p>
 </section>
 <section>
 <h2>자주 묻는 질문</h2>
@@ -670,20 +670,20 @@ function ddiPage(ddi) {
 ${front ? ddiYearBox(false) + '\n' : ''}<div class="tw"><table class="age2 dt4"><thead><tr><th>태어난 해</th><th>${AGE_A}년 만 나이</th><th>${AGE_B}년 만 나이</th><th>띠 바뀌는 날</th></tr></thead><tbody>
 ${rows}
 </tbody></table></div>
-<p class="note">설날 전에 태어난 1~2월생은 앞 해의 띠입니다. 사주에서는 설날 대신 입춘을 기준으로 봅니다. 색은 그해 천간(갑을 청, 병정 적, 무기 황, 경신 백, 임계 흑)에서 따옵니다.</p>
+<p class="note">설날 전에 태어난 1~2월생은 앞 해의 띠예요. 사주에서는 설날 대신 입춘을 기준으로 봐요.</p>
 <section>
 <h2>${ddi.animal}의 성격</h2>
 <p>${ddi.trait}</p>
 <h3>연애</h3><p>${ddi.love}</p>
 <h3>일</h3><p>${ddi.work}</p>
-<p class="callout">띠는 태어난 해의 지지(地支) 하나만 보는 것이라, 같은 띠라도 태어난 날의 일주에 따라 성격이 크게 다릅니다. 정확한 생년월일로 <a href="/">내 생일 페이지</a>를 열어 일주까지 확인해 보세요. 2027 정미년의 ${ddi.animal} 흐름은 <a href="${SAJU}/2027/ddi/${ddi.slug}/"><b>사주첩 2027년 ${ddi.animal} 운세</b></a>에서 총운·월별·출생연도별로 볼 수 있습니다.</p>
+<p class="callout">같은 띠라도 태어난 날에 따라 성격이 많이 달라요. <a href="/">생일을 넣어</a> 내 일주도 보세요.<br><a href="${SAJU}/2027/ddi/${ddi.slug}/"><b>사주첩 2027년 ${ddi.animal} 운세</b></a></p>
 </section>
 <section>
 <h2>다른 띠</h2>
 <div class="grid g6">${others}</div>
 </section>
 `;
-  LASTMOD[url] = '2026-12-26';
+  LASTMOD[url] = '2026-12-28';
   write(url, shell({ url, title, desc, body, jsonld: crumbs([{ name: '생일첩', url: '/' }, { name: '12띠', url: '/ddi/' }, { name: ddi.animal, url }]) }));
 }
 
@@ -703,7 +703,7 @@ function zodiacPage(z) {
   const faq = [
     [`${z.kor} 생일은 언제부터 언제까지인가요?`, `${z.from[0]}월 ${z.from[1]}일부터 ${z.to[0]}월 ${z.to[1]}일까지 태어난 사람이 ${z.kor}예요. 첫날과 마지막 날은 해마다 태양의 위치가 조금 달라 하루 정도 차이가 날 수 있어요.`],
     [`${z.kor}의 탄생석은 무엇인가요?`, `탄생석은 별자리가 아니라 태어난 달로 정해요. ${z.from[0]}월생은 ${BIRTHSTONE[z.from[0]].name}, ${z.to[0]}월생은 ${BIRTHSTONE[z.to[0]].name}${yeyo(BIRTHSTONE[z.to[0]].name)}.`],
-    [`${z.kor}는 무슨 원소의 별자리인가요?`, `${z.el}의 별자리입니다. ${z.trait.split(/(?<=[.다요])\s/)[0]}`]
+    [`${z.kor}는 무슨 원소의 별자리인가요?`, `${z.el}의 별자리예요. ${z.trait.split(/(?<=[.다요])\s/)[0]}`]
   ];
   const body = `
 <div class="overline"><a href="/zodiac/">생일첩 · 12별자리</a></div>
@@ -738,16 +738,16 @@ function indexPages() {
   const zList = ZODIAC.map((z) => `<a href="/zodiac/${z.slug}/"><b>${z.sym} ${z.kor}</b><small>${z.from[0]}/${z.from[1]}~${z.to[0]}/${z.to[1]}</small></a>`).join('');
   const fx = ddiOfYear(AGE_F), last = Math.max(Y1, AGE_F);
   const dyRows = DDI.map((x) => { const ys = []; for (let y = Y0; y <= last; y++) if (ddiOfYear(y) === x) ys.push(y <= Y1 ? `<a href="${yearUrl(y)}">${y}</a>` : `<b>${y}</b>`); return `<div class="dy${x === fx ? ' cur' : ''}"><a class="dy-n" href="/ddi/${x.slug}/"><span aria-hidden="true">${DDI_EMO[x.idx]}</span>${x.animal}</a><p>${ys.join('')}</p></div>`; }).join('\n');
-  write('/ddi/', shell({ url: '/ddi/', title: `띠 찾기 — 태어난 해별 12띠 표, ${AGE_F}년 ${yearGanji(AGE_F).kor}년은 ${colorDdi(AGE_F)}`, desc: `태어난 해를 고르면 무슨 띠인지 바로 나옵니다. ${AGE_F}년은 ${yearGanji(AGE_F).kor}년 ${colorDdi(AGE_F)}. ${Y0}~${last}년 12띠 연도표와 설날·입춘 기준.`, body: `<div class="overline">생일첩</div><h1>띠 찾기 — 12띠 연도표</h1>
+  write('/ddi/', shell({ url: '/ddi/', title: `띠 찾기 — 태어난 해별 12띠 표, ${AGE_F}년 ${yearGanji(AGE_F).kor}년은 ${colorDdi(AGE_F)}`, desc: `태어난 해를 고르면 무슨 띠인지 바로 나와요. ${AGE_F}년은 ${yearGanji(AGE_F).kor}년 ${colorDdi(AGE_F)}. ${Y0}~${last}년 12띠 연도표와 설날·입춘 기준.`, body: `<div class="overline">생일첩</div><h1>띠 찾기 — 12띠 연도표</h1>
 ${ddiYearBox(true)}
 <div class="form mdy" id="ddi-pick"><label for="ddi-y">태어난 해 <small>무슨 띠인지 보기</small></label><select id="ddi-y" data-max="${AGE_F}"><option value="">고르기</option></select>
 <p id="ddi-out" class="mdy-out" aria-live="polite" hidden></p></div>
 <section><h2>12띠</h2><div class="grid g3">${ddiList}</div></section>
 <section><h2>띠별 태어난 해</h2>
 ${dyRows}
-<p class="note">띠는 보통 설날에 바뀝니다. 1~2월생은 그해 설날 전에 태어났으면 앞 해의 띠입니다. 사주에서는 입춘(2월 3~5일)을 기준으로 봅니다.</p></section>`, extraBody: lnyScript() + '<script src="/js/tools.js" defer></script>', jsonld: crumbs([{ name: '생일첩', url: '/' }, { name: '12띠', url: '/ddi/' }]) }));
+<p class="note">띠는 보통 설날에 바뀌어요. 1~2월생은 그해 설날 전에 태어났으면 앞 해의 띠예요. 사주에서는 입춘(2월 3~5일)을 기준으로 봐요.</p></section>`, extraBody: lnyScript() + '<script src="/js/tools.js" defer></script>', jsonld: crumbs([{ name: '생일첩', url: '/' }, { name: '12띠', url: '/ddi/' }]) }));
   const mdList = Array.from({ length: 12 }, (_, i) => i + 1).map((m) => `<h3>${m}월</h3><div class="grid g6">${Array.from({ length: dim(2000, m) }, (_, j) => j + 1).map((d) => `<a href="${mdUrl(m, d)}">${d}일</a>`).join('')}</div>`).join('');
-  write('/md/', shell({ url: '/md/', title: '월일별 생일 — 별자리·탄생석·연도별 일주', desc: '1월 1일부터 12월 31일까지 366개 생일의 별자리, 탄생석, 연도별 요일·띠·일주표.', body: `<div class="overline">생일첩</div><h1>월일별 생일</h1><p class="lead">태어난 해와 상관없이 월일로 보는 페이지입니다. 별자리와 탄생석, 그리고 ${Y0}~${Y1}년 각 해의 요일·띠·일주를 한 표로 볼 수 있습니다.</p><section>${mdList}</section>`, jsonld: crumbs([{ name: '생일첩', url: '/' }, { name: '월일별', url: '/md/' }]) }));
+  write('/md/', shell({ url: '/md/', title: '월일별 생일 — 별자리·탄생석·연도별 일주', desc: '1월 1일부터 12월 31일까지 366개 생일의 별자리, 탄생석, 연도별 요일·띠·일주표.', body: `<div class="overline">생일첩</div><h1>월일별 생일</h1><p class="lead">태어난 해와 상관없이 월일로 보는 페이지예요. 별자리와 탄생석, 그리고 ${Y0}~${Y1}년 각 해의 요일·띠·일주를 한 표로 볼 수 있어요.</p><section>${mdList}</section>`, jsonld: crumbs([{ name: '생일첩', url: '/' }, { name: '월일별', url: '/md/' }]) }));
 }
 
 function homePage() {
@@ -794,11 +794,11 @@ ${decades.join('')}
 <p class="intro-label">생일첩 이야기</p>
 <h2>나이 계산 기준</h2>
 <ol class="steps">
-<li><i aria-hidden="true">滿</i><div><b>만 나이</b><p>태어난 날을 0세로 시작해 생일이 지날 때마다 한 살씩 더합니다. 2023년 6월 28일부터 법적·행정적 나이의 기준입니다.</p></div></li>
-<li><i aria-hidden="true">年</i><div><b>연나이</b><p>올해에서 출생연도를 뺀 값입니다. 병역법·청소년보호법 등 일부 법령에서 씁니다.</p></div></li>
-<li><i aria-hidden="true">歲</i><div><b>세는나이</b><p>태어난 해를 1살로 세고 새해마다 한 살씩 더하는 한국식 나이입니다.</p></div></li>
-<li><i aria-hidden="true">支</i><div><b>띠</b><p>관습적으로 설날(음력 1월 1일)에 바뀌고, 사주(명리학)에서는 입춘 시각을 새해의 시작으로 봅니다. 1~2월생은 두 기준이 다를 수 있어 생일 페이지에 둘 다 표시합니다.</p></div></li>
-<li><i aria-hidden="true">曆</i><div><b>음력과 절기</b><p>음력 변환에는 한국천문연구원 음양력 자료를 따르는 라이브러리를 쓰고, 절기는 태양의 황경을 직접 계산해 판정합니다.</p></div></li>
+<li><i aria-hidden="true">滿</i><div><b>만 나이</b><p>태어난 날을 0세로 시작해 생일이 지날 때마다 한 살씩 더해요. 2023년 6월 28일부터 법적·행정적 나이의 기준이에요.</p></div></li>
+<li><i aria-hidden="true">年</i><div><b>연나이</b><p>올해에서 출생연도를 뺀 값이에요. 병역법·청소년보호법 등 일부 법령에서 써요.</p></div></li>
+<li><i aria-hidden="true">歲</i><div><b>세는나이</b><p>태어난 해를 1살로 세고 새해마다 한 살씩 더하는 한국식 나이예요.</p></div></li>
+<li><i aria-hidden="true">支</i><div><b>띠</b><p>관습적으로 설날(음력 1월 1일)에 바뀌고, 사주(명리학)에서는 입춘 시각을 새해의 시작으로 봐요. 1~2월생은 두 기준이 다를 수 있어 생일 페이지에 둘 다 표시해요.</p></div></li>
+<li><i aria-hidden="true">曆</i><div><b>음력과 절기</b><p>음력 변환에는 한국천문연구원 음양력 자료를 따르는 라이브러리를 쓰고, 절기는 태양의 황경을 직접 계산해 판정해요.</p></div></li>
 </ol>
 </section>
 `;
@@ -873,10 +873,10 @@ function myPage() {
   <label class="my-leap" hidden><input type="checkbox" name="lp"> 윤달</label>
   <button type="submit">생일 넣기</button>
 </form>
-<p class="note">태어난 해는 몰라도 돼요. 넣으면 몇 번째 생일인지도 알려 드려요. 음력 생일은 한국천문연구원 음양력 자료로 바꿉니다. 10년치 날짜는 <a href="/lunar/">음력 생일 양력 변환</a>에서 볼 수 있어요.</p>
+<p class="note">태어난 해는 몰라도 돼요. 넣으면 몇 번째 생일인지도 알려 드려요. 음력 생일은 한국천문연구원 음양력 자료로 바꿔요. 10년치 날짜는 <a href="/lunar/">음력 생일 양력 변환</a>에서 볼 수 있어요.</p>
 </section>
 `;
-  const html = shell({ url: '/my/', title: '가족·친구 생일 모음 — 음력 생일 올해 날짜 | 생일첩', desc: '가족·친구 생일을 넣어 두면 다가오는 순서대로, 음력 생일은 올해 양력 날짜로 보여 줍니다. 이 기기에만 저장됩니다.', body, noDyn: true })
+  const html = shell({ url: '/my/', title: '가족·친구 생일 모음 — 음력 생일 올해 날짜 | 생일첩', desc: '가족·친구 생일을 넣어 두면 다가오는 순서대로, 음력 생일은 올해 양력 날짜로 보여 줍니다. 이 기기에만 저장돼요.', body, noDyn: true })
     .replace('<meta name="robots" content="max-image-preview:large">', '<meta name="robots" content="noindex, follow">');
   fs.mkdirSync(path.join(OUT, 'my'), { recursive: true });
   fs.writeFileSync(path.join(OUT, 'my', 'index.html'), stamp(html));

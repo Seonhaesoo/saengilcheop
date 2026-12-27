@@ -186,7 +186,7 @@
         if (dd) dd.textContent = left < 0 ? '끝남' : K.dday(left);
         if (cd) {
           var ms = K.utc(dt) - KST - now;
-          if (ms <= 0) cd.textContent = left === 0 ? '오늘이 시험일입니다' : '시험이 끝났습니다';
+          if (ms <= 0) cd.textContent = left === 0 ? '오늘이 시험 날이에요' : '시험이 끝났어요';
           else { var s = Math.floor(ms / 1000); cd.textContent = Math.floor(s / 86400) + '일 ' + pad(Math.floor(s % 86400 / 3600)) + '시간 ' + pad(Math.floor(s % 3600 / 60)) + '분 ' + pad(s % 60) + '초'; }
         }
       }

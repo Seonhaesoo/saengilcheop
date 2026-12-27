@@ -45,7 +45,7 @@
       var by = +ys.value, bm = +ms.value, bd = +ds.value;
       var birth = fromUtc(utc(by, bm, bd));
       var days = daysBetween(birth, b);
-      if (days < 0) { show(out, '<p class="callout">기준일이 생년월일보다 앞입니다. 기준일을 다시 골라 주세요.</p>'); return; }
+      if (days < 0) { show(out, '<p class="callout">기준일이 태어난 날보다 앞이에요. 기준일을 다시 골라 주세요.</p>'); return; }
       var before = b.m < bm || (b.m === bm && b.d < bd);
       var man = b.y - by - (before ? 1 : 0);
       var nbY = before ? b.y : b.y + 1;
@@ -61,7 +61,7 @@
       var link = (by >= 1940 && utc(by, bm, bd) <= utc(T.y, T.m, T.d))
         ? '<p class="note"><a href="/' + by + '/' + pad(bm) + '/' + pad(bd) + '/">' + by + '년 ' + bm + '월 ' + bd + '일생 페이지에서 기념일·학번·띠·일주 보기 →</a></p>' : '';
       show(out,
-        '<p class="lead"><b>' + by + '년 ' + bm + '월 ' + bd + '일생</b>(' + WD[birth.w] + '요일)은 ' + fmt(b) + ' 기준 <b>만 ' + man + '세</b>입니다.</p>' +
+        '<p class="lead"><b>' + by + '년 ' + bm + '월 ' + bd + '일생</b>(' + WD[birth.w] + '요일)은 ' + fmt(b) + ' 기준 <b>만 ' + man + '세</b>예요.</p>' +
         '<div class="facts">' +
         fact('만 나이', man + '세', '법적 나이', true) +
         fact('연나이 / 세는나이', (b.y - by) + ' / ' + (b.y - by + 1) + '세', b.y + ' − ' + by + ' · 세는나이는 한국식') +
@@ -281,7 +281,7 @@
       });
       var diff0 = daysBetween(s, T2);
       var since = diff0 < 0 ? '시작까지 D-' + num(-diff0) : diff0 + inc === 0 ? '시작한 날' : num(diff0 + inc) + '일째';
-      var html = '<p class="lead">' + fmt(s) + '부터 오늘은 <b>' + since + '</b>입니다.' + (next ? ' 다음은 <b>' + next.name + '</b>, ' + fmt(next.o) + '입니다.' : '') + '</p><div class="tw"><table class="d-t"><thead><tr><th>기념일</th><th>날짜</th><th>남은 날</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' + ACTS;
+      var html = '<p class="lead">' + fmt(s) + '부터 오늘은 <b>' + since + '</b>' + (/째$/.test(since) ? '예요.' : '이에요.') + (next ? ' 다음은 <b>' + next.name + '</b>, ' + fmt(next.o) + '이에요.' : '') + '</p><div class="tw"><table class="d-t"><thead><tr><th>기념일</th><th>날짜</th><th>남은 날</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' + ACTS;
       if (first) { out.innerHTML = html; out.hidden = false; } else show(out, html);   /* 처음 열 때는 화면을 옮기지 않는다 */
       var future = list.filter(function (x) { return x.left >= 0; });
       acts(out, fmt(s) + '부터 ' + since + '\n' + (future.length ? future : list).slice(0, 7).map(function (x) { return x.name + ' ' + fmt(x.o); }).join('\n') + '\nhttps://saengil.sajucheop.com/dday/', future);
@@ -356,9 +356,9 @@
       var man = yeon <= 0 ? '0' : bm < T5.m ? String(yeon) : bm > T5.m ? String(yeon - 1) : (yeon - 1) + '~' + yeon;
       var now = gradeAt(syr);
       var nY = T5.y + 1, nYeon = nY - by;
-      var note = early ? ' 1~' + eLast + '월생이라 <b>빠른 ' + pad(by % 100) + '</b>에 해당해 ' + (by - 1) + '년생과 같은 학년입니다.' : (by === 2003 && bm <= 2 ? ' 2003년 1~2월생은 법 기준으로 2003년생과 같은 학년이지만, 2009년에 조기입학했다면 한 해 위(2002년생과 같은 학년)입니다.' : '');
+      var note = early ? ' 1~' + eLast + '월생이라 <b>빠른 ' + pad(by % 100) + '</b>에 해당해 ' + (by - 1) + '년생과 같은 학년이에요.' : (by === 2003 && bm <= 2 ? ' 2009년에 조기입학했다면 한 해 위, 2002년생과 같은 학년이에요.' : '');
       show(document.getElementById('school-out'),
-        '<p class="lead"><b>' + by + '년 ' + bm + '월생</b>은 ' + T5.y + '년 ' + T5.m + '월 기준 <b>' + now + '</b>입니다. ' + (syr + 1) + '학년도(' + (syr + 1) + '년 3월부터)에는 <b>' + gradeAt(syr + 1) + '</b>입니다.' + note + '</p>' +
+        '<p class="lead"><b>' + by + '년 ' + bm + '월생</b>은 ' + T5.y + '년 ' + T5.m + '월 기준 <b>' + now + '</b>이에요. ' + (syr + 1) + '년 3월부터는 <b>' + gradeAt(syr + 1) + '</b>이에요.' + note + '</p>' +
         '<div class="facts">' +
         fact(sF + '학년도', gradeAt(sF), sF + '년 3월 ~ ' + (sF + 1) + '년 2월' + (sF === syr ? ' (지금)' : ''), true) +
         fact(sO + '학년도', gradeAt(sO), sO + '년 3월 ~ ' + (sO + 1) + '년 2월' + (sO === syr ? ' (지금)' : '')) +

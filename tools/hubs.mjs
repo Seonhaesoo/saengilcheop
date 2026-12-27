@@ -88,14 +88,14 @@ export function buildHubs(c) {
   const holTable = (hol) => `<div class="tw"><table><thead><tr><th>날짜</th><th>요일</th><th>공휴일</th><th></th></tr></thead><tbody>${hol.map((h) => { const w = weekday(h.y, h.m, h.d); return `<tr${h.kind === '대체공휴일' ? ' class="sub"' : ''}><td>${h.m}월 ${h.d}일</td><td class="${wdCls(w)}">${WD[w]}</td><td>${esc(h.name)}</td><td class="note">${h.kind === '대체공휴일' ? '대체공휴일' : (h.group === 'seol' || h.group === 'chuseok') ? '연휴' : h.group === 'election' ? '선거일' : ''}</td></tr>`; }).join('')}</tbody></table></div>`;
   const iga = (w) => ((w.charCodeAt(w.length - 1) - 0xAC00) % 28 ? '이' : '가');
   /* 연도 페이지용 공휴일 표 — 주말과 겹친 날과 그 대체공휴일을 비고에 */
-  const holYearTable = (hol) => `<div class="tw"><table><thead><tr><th>날짜</th><th>요일</th><th>공휴일</th><th>비고</th></tr></thead><tbody>${hol.map((h) => {
+  const holYearTable = (hol) => `<style>.app .hy.jc-t:not(.jc-y) th:first-child{width:27%}.app .hy.jc-t:not(.jc-y) th:last-child{width:40%}.app .hy td:last-child,.app .hy td:last-child b{white-space:normal;font-weight:400;font-size:13px}</style><table class="jc-t hy"><thead><tr><th>날짜</th><th>공휴일</th><th></th></tr></thead><tbody>${hol.map((h) => {
     const w = weekday(h.y, h.m, h.d);
     const sb = hol.find((x) => x.kind === '대체공휴일' && x.on === `${h.y}-${h.m}-${h.d}` && x.base === h.name);
     const note = h.kind === '대체공휴일' ? `${esc(h.base.replace(' 연휴', ''))}${iga(h.base)} ${(() => { const [, mm, dd] = h.on.split('-').map(Number); const ww = weekday(h.y, mm, dd); return `${mm}월 ${dd}일 ${W1(ww)}요일과 겹쳐서`; })()}`
       : (w === 0 || w === 6) ? `${W1(w)}요일과 겹침 · ${sb ? `<b>${sb.m}월 ${sb.d}일(${W1(weekday(sb.y, sb.m, sb.d))})</b> 대체공휴일` : '대체공휴일 없음'}`
         : (h.group === 'seol' || h.group === 'chuseok') ? '연휴' : h.group === 'election' ? '선거일' : '';
-    return `<tr${h.kind === '대체공휴일' ? ' class="sub"' : ''}><td>${h.m}월 ${h.d}일</td><td class="${wdCls(w)}">${WD[w]}</td><td>${esc(h.name)}</td><td class="note">${note}</td></tr>`;
-  }).join('')}</tbody></table></div>`;
+    return `<tr${h.kind === '대체공휴일' ? ' class="sub"' : ''}><td>${h.m}월 ${h.d}일<small class="${wdCls(w)}">${WD[w]}</small></td><td><b>${esc(h.name)}</b></td><td class="note">${note}</td></tr>`;
+  }).join('')}</tbody></table>`;
   const yearsNav = (cur) => `<div class="grid g3">${CAL_YEARS.map((y) => `<a href="${calUrl(y)}"${y === cur ? ' class="cur"' : ''}><b>${y}년</b><small>${colorDdiShort(y)}</small></a>`).join('')}</div>`;
 
   /* 달력 인쇄·배경화면(/cal/print/, tools/calprint.mjs)으로 — 보던 해와 달이 골라진 채 열린다 */
@@ -154,7 +154,7 @@ ${leaveUrl ? `<p class="callout"><a href="${leaveUrl}"><b>${y} 연차 꿀팁</b>
 <section>
 <h2>연휴와 징검다리</h2>
 <h3>3일 이상 연휴 ${long.length}번</h3>
-${long.length ? `<div class="tw"><table><thead><tr><th>기간</th><th>쉬는 날</th><th>공휴일</th></tr></thead><tbody>${long.map((b) => `<tr${b.len >= 4 ? ' class="sub"' : ''}><td><b>${b.from.m}월 ${b.from.d}일(${W1(b.from.w)}) ~ ${b.to.m}월 ${b.to.d}일(${W1(b.to.w)})</b></td><td>${b.len}일</td><td class="note">${b.names.length ? b.names.join(', ') : '주말'}</td></tr>`).join('')}</tbody></table></div>` : '<p>없음</p>'}
+${long.length ? `<div class="tw"><table><thead><tr><th>기간</th><th>쉬는 날</th><th>공휴일</th></tr></thead><tbody>${long.map((b) => `<tr${b.len >= 4 ? ' class="sub"' : ''}><td><b style="white-space:nowrap">${b.from.m}.${b.from.d}(${W1(b.from.w)}) ~ ${b.to.m}.${b.to.d}(${W1(b.to.w)})</b></td><td>${b.len}일</td><td class="note">${b.names.length ? b.names.join(', ') : '주말'}</td></tr>`).join('')}</tbody></table></div>` : '<p>없음</p>'}
 <h3>연차 하루로 길어지는 날</h3>
 <ul>${bridges.map((b) => `<li><b>${b.day.m}월 ${b.day.d}일(${W1(b.day.w)})</b>에 연차를 쓰면 ${b.from.m}월 ${b.from.d}일 ~ ${b.to.m}월 ${b.to.d}일 <b>${b.len}일</b> 연휴${b.names.length ? ' · ' + b.names.join(', ') : ''}</li>`).join('') || '<li>없음</li>'}</ul>
 ${leaveUrl ? `<p class="note">연차 2~4일로 9~10일을 쉬는 방법은 <a href="${leaveUrl}">${y} 연차 꿀팁</a>에 연휴별로 정리했습니다.</p>` : ''}
@@ -326,23 +326,23 @@ ${rows.join('\n')}
 <section>
 <h2>세 가지 나이, 무엇이 다른가요</h2>
 <div class="tw"><table><thead><tr><th>나이</th><th>계산법</th><th>쓰는 곳</th></tr></thead><tbody>
-<tr><td><b>만 나이</b></td><td>태어난 날 0세, 생일마다 +1</td><td>법률·행정·계약·의료 등 기본 (2023.6.28 만 나이 통일법)</td></tr>
-<tr><td><b>연나이</b></td><td>올해 − 출생연도</td><td>병역법(병역판정검사), 청소년보호법(술·담배 구매), 초·중등교육법(취학), 공무원 임용시험 응시 연령</td></tr>
-<tr><td><b>세는나이</b></td><td>태어난 해 1세, 새해마다 +1</td><td>일상의 관습 (한국식 나이). 공식 문서에는 쓰지 않음</td></tr>
+<tr><td><b>만 나이</b></td><td>태어난 날 0세, 생일마다 +1</td><td>서류, 병원, 계약. 거의 다 이 나이예요</td></tr>
+<tr><td><b>연나이</b></td><td>올해 − 출생연도</td><td>술·담배 사기, 병역검사, 초등학교 입학, 공무원 시험</td></tr>
+<tr><td><b>세는나이</b></td><td>태어난 해 1세, 새해마다 +1</td><td>말로 할 때 쓰는 한국식 나이</td></tr>
 </tbody></table></div>
-<p>예를 들어 ${today.y - 30}년 ${today.m}월 ${today.d}일생은 ${fmt(today.y, today.m, today.d)} 기준으로 만 30세, 연나이 30세, 세는나이 31세입니다. 같은 사람이 생일 하루 전이라면 만 29세가 되고, 연나이와 세는나이는 그대로입니다. 만 나이는 "생일이 지났는가"가 핵심이고, 연나이와 세는나이는 "해가 바뀌었는가"만 봅니다.</p>
-<p class="callout">2023년 6월 28일 「행정기본법」·「민법」 개정으로 별도 규정이 없으면 모든 나이는 만 나이입니다. 다만 위 표의 연나이를 쓰는 법령은 그대로 유지되므로, 술·담배 구매 가능 연령(그 해에 19세가 되는 사람)이나 병역 검사 시기는 연나이로 봅니다.</p>
+<p>예를 들어 ${today.y - 30}년 ${today.m}월 ${today.d}일생은 ${fmt(today.y, today.m, today.d)} 기준으로 만 30세, 연나이 30세, 세는나이 31세예요. 만 나이는 생일에, 나머지 둘은 1월 1일에 한 살 올라가요.</p>
+<p class="callout">2023년 6월 28일부터 따로 정한 게 없으면 모두 만 나이예요. 술·담배는 그대로 연나이라서, 그해에 19세가 되면 1월 1일부터 살 수 있어요.</p>
 </section>
 <section>
 <h2>자주 묻는 질문</h2>
 <h3>만 나이는 어떻게 계산하나요?</h3>
-<p>올해에서 출생연도를 뺀 뒤, 올해 생일이 아직 안 지났으면 1을 더 뺍니다. 태어난 날은 0세이고 첫 생일에 1세가 됩니다. 돌이 곧 만 1세입니다.</p>
+<p>올해에서 태어난 해를 빼요. 생일이 아직 안 지났으면 1을 더 빼면 돼요. 돌이 만 1세예요.</p>
 <h3>2월 29일생은 생일이 언제인가요?</h3>
-<p>평년에는 2월 28일이 지나면(즉 3월 1일부터) 한 살을 더 먹는 것으로 봅니다. 이 계산기도 같은 방식입니다.</p>
+<p>2월 29일이 없는 해에는 3월 1일에 한 살을 먹는 것으로 쳐요.</p>
 <h3>${YB}년에는 몇 살인가요?</h3>
-<p>${YB}년 나이는 연나이로 ${YB} − 출생연도, 만 나이는 거기서 ${YB}년 생일 전이면 1을 뺀 값입니다. 예를 들어 ${YB - 30}년생은 ${YB}년에 연나이 30세, 생일 전 만 29세·생일 후 만 30세, 세는나이 31세입니다. <a href="#table">나이표</a>에서 태어난 해를 고르면 바로 나옵니다.</p>
+<p>${YB - 30}년생이라면 ${YB}년 생일 전에는 만 29세, 생일부터 만 30세예요. <a href="#table">나이표</a>에서 태어난 해를 고르면 바로 나와요.</p>
 <h3>기준일을 과거나 미래로 바꿔도 되나요?</h3>
-<p>됩니다. 입학·입사 당시 나이나, 특정 날짜에 만 19세가 되는지 같은 걸 확인할 때 기준일을 바꿔 보세요.</p>
+<p>네. 입학이나 입사할 때 몇 살이었는지 볼 때 바꿔 보세요.</p>
 </section>
 <p class="note"><a href="/janchi/">환갑·칠순·팔순·돌 날짜</a> · <a href="/school/">학년 계산기(출생연도별 입학·졸업 연도)</a> · <a href="/dday/">디데이·100일 계산기</a> · <a href="/biorhythm/">바이오리듬</a> · <a href="${calUrl(today.y)}">${today.y}년 달력·공휴일</a> · <a href="/">생년월일로 내 페이지 열기</a></p>
 <p class="note">날짜 계산기: <a href="/army/">전역일 계산기</a> · <a href="/suneung/">수능 D-day</a> · <a href="/couple/">연애 기념일</a> · <a href="/wedding/">결혼기념일</a></p>
@@ -374,38 +374,31 @@ ${rows.join('\n')}
 <h2>100일·200일·1주년</h2>
 <form class="form" id="dday-form" novalidate>
   <label class="frow-label">시작일 <input type="date" name="start" min="1900-01-01" max="2100-12-31" aria-label="시작일"></label>
-  <label class="frow-label chk"><input type="checkbox" name="inclusive" checked> 시작한 날을 1일로 셉니다 (100일 = 시작일 + 99일)</label>
+  <label class="frow-label chk"><input type="checkbox" name="inclusive" checked> 시작한 날을 1일로 세기</label>
   <button type="submit">기념일 계산하기</button>
 </form>
 <div id="dday-out" class="out" hidden></div>
 </section>
 <section>
-<h2>N일 후·전 날짜</h2>
+<h2>며칠 뒤, 며칠 전 날짜</h2>
 <form class="form" id="after-form">
   <label class="frow-label">기준일 <input type="date" name="base" aria-label="기준일"></label>
-  <label class="frow-label">일수 <input type="number" name="n" value="100" min="-100000" max="100000" aria-label="일수"> <span class="note">(음수면 N일 전)</span></label>
+  <label class="frow-label">일수 <input type="number" name="n" value="100" min="-100000" max="100000" aria-label="일수"> <span class="note">(-10은 10일 전)</span></label>
   <button type="submit">날짜 계산하기</button>
 </form>
 <div id="after-out" class="out" hidden></div>
 </section>
 <section>
 <h2>100일은 어떻게 세나요</h2>
-<p>두 가지 방식이 있습니다. <strong>시작한 날을 1일로 세면</strong> 100일은 시작일에서 99일 뒤이고, 커플 기념일과 아기 백일이 보통 이 방식입니다. <strong>시작한 날을 0일로 세면</strong>(만 100일) 시작일에서 100일 뒤가 됩니다. 위 체크박스로 바꿀 수 있습니다.</p>
-<p>아기 백일은 태어난 날을 1일로 세어 99일 뒤, 돌은 첫 번째 생일입니다. 아기 생일을 <a href="/janchi/">잔치 날짜 계산기</a>에 넣으면 백일·돌·1,000일이 요일까지 나옵니다.</p>
-<h3>자주 찾는 기념일</h3>
-<ul>
-  <li><strong>커플</strong>: 100일, 200일, 300일, 1주년, 500일, 1000일, 2000일</li>
-  <li><strong>아기</strong>: 백일(100일), 돌(1주년), 1000일</li>
-  <li><strong>시험·전역·개업</strong>: 목표일까지 D-day, 시작일부터 D+N</li>
-</ul>
-<h3>자주 묻는 질문</h3>
-<h3>D-day와 D+N은 무엇이 다른가요?</h3>
-<p>D-day는 목표일까지 남은 날(D-30이면 30일 남음), D+N은 시작일부터 지난 날(D+100이면 100일째)입니다. 목표일 당일이 D-day(D-0)입니다.</p>
+<p>시작한 날을 <strong>1일로 세면 99일 뒤</strong>예요. 커플 기념일과 아기 백일은 보통 이렇게 세요. 체크를 끄면 하루 늦은 100일 뒤가 나와요.</p>
+<p>아기 백일과 돌은 <a href="/janchi/">잔치 날짜 계산기</a>에서 한 번에 볼 수 있어요.</p>
+<h3>D-30과 D+30은 무엇이 다른가요?</h3>
+<p>D-30은 그날까지 30일 남았다는 뜻이고, D+30은 그날에서 30일 지났다는 뜻이에요. 그날은 D-day예요.</p>
 <h3>1주년은 365일인가요?</h3>
-<p>1주년은 다음 해 같은 날짜입니다. 시작한 날을 1일로 세면 365일째는 1주년 하루 전이고, 사이에 2월 29일이 끼면 이틀 전입니다. 2월 29일에 시작했다면 평년 주년은 2월 28일로 계산합니다.</p>
+<p>1주년은 다음 해 같은 날짜예요. 시작한 날을 1일로 세면 365일째는 그 전날이고, 사이에 2월 29일이 끼면 이틀 전이에요.</p>
 </section>
 <p class="note"><a href="/age/">만 나이 계산기</a> · <a href="${calUrl(today.y)}">${today.y}년 달력·공휴일</a></p>
-<p class="note">목적별 계산기: <a href="/couple/">연애 기념일(주년·요일까지)</a> · <a href="/wedding/">결혼기념일</a> · <a href="/army/">전역일 계산기</a> · <a href="/suneung/">수능 D-day</a></p>
+<p class="note"><a href="/couple/">연애 기념일(주년·요일까지)</a> · <a href="/wedding/">결혼기념일</a> · <a href="/army/">전역일 계산기</a> · <a href="/suneung/">수능 D-day</a></p>
 `;
     write(url, shell({ url, title, desc, body, extraBody: '<script src="/js/cal.js" defer></script><script src="/js/tools.js" defer></script>', jsonld: [crumbs([{ name: '생일첩', url: '/' }, { name: '디데이 계산기', url }]), { '@context': 'https://schema.org', '@type': 'WebApplication', name: '디데이·100일 계산기', url: c.SITE + url, applicationCategory: 'UtilityApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0' } }] }));
   }

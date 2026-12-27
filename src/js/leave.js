@@ -46,9 +46,9 @@
     var from = f.querySelector('[name=from]').value, to = f.querySelector('[name=to]').value;
     var min = f.querySelector('[name=from]').getAttribute('min'), max = f.querySelector('[name=from]').getAttribute('max');
     var r = count(from, to, root.HOLI || {});
-    if (!r || from < min || to > max || r.total > 366) { show('<p class="callout">날짜를 다시 확인해 주세요. 마지막 날이 첫날보다 뒤여야 하고, ' + min.slice(0, 4) + '~' + max.slice(0, 4) + '년 안에서 1년 이내로 고를 수 있습니다.</p>'); return; }
+    if (!r || from < min || to > max || r.total > 366) { show('<p class="callout">날짜를 다시 확인해 주세요. 마지막 날이 첫날보다 뒤여야 하고, ' + min.slice(0, 4) + '~' + max.slice(0, 4) + '년 안에서 1년 이내로 고를 수 있어요.</p>'); return; }
     var a = info(parse(from)), b = info(parse(to));
-    show('<p class="lead"><b>' + a.y + '년 ' + fd(a) + ' ~ ' + (a.y !== b.y ? b.y + '년 ' : '') + fd(b) + '</b> ' + r.total + '일을 쉬려면 연차 <b>' + r.leave + '일</b>이 필요합니다.' + (r.leave ? ' 연차 하루로 ' + (r.total / r.leave).toFixed(1) + '일을 쉬는 셈입니다.' : ' 연차 없이 쉴 수 있습니다.') + '</p>' +
+    show('<p class="lead"><b>' + a.y + '년 ' + fd(a) + ' ~ ' + (a.y !== b.y ? b.y + '년 ' : '') + fd(b) + '</b> ' + r.total + '일을 쉬려면 연차 <b>' + r.leave + '일</b>이 필요해요.' + (r.leave ? ' 연차 하루로 ' + (r.total / r.leave).toFixed(1) + '일을 쉬는 셈이에요.' : ' 연차 없이 쉴 수 있어요.') + '</p>' +
       '<div class="facts">' + fact('필요한 연차', r.leave + '일', '평일 중 공휴일이 아닌 날', true) + fact('쉬는 날', r.total + '일', '첫날·마지막 날 포함') + fact('주말 · 공휴일', r.weekend + '일 · ' + r.holiday + '일', '공휴일은 평일에 든 것만') + '</div>' +
       (r.leaveDays.length ? '<p class="note">연차 쓸 날: ' + r.leaveDays.map(fd).join(', ') + '</p>' : '') +
       (r.list.length ? '<p class="note">이 기간의 공휴일: ' + r.list.map(function (x) { return fd(x.o) + ' ' + x.name; }).join(', ') + '</p>' : ''));
