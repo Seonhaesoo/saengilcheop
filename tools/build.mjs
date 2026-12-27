@@ -31,6 +31,8 @@ import { buildSunrise } from './sunrise.mjs';
 import { buildZodiac, zChips, zMatchSection } from './zodiac.mjs';
 import { schoolOf, gradeList, seasonYears, gradeInYear, agesInYear, entryText, earlyLastMonth } from '../data/school.mjs';
 import { ALMANAC } from '../data/holidays.mjs';
+import { menu } from './menu.mjs';
+import { flowerOf, flowerSvg } from '../data/flowers.mjs';
 import { publishedTime } from '../data/solar-terms.mjs';
 /* 2026-10-08 구글 스팸 업데이트 뒤 정리 — 검색 수요가 있던 날짜·연월 페이지만 구글 색인(data/index-keep.json).
  * 나머지는 googlebot 에만 noindex, follow(네이버·빙은 그대로 색인) + 구글용 사이트맵(robots.txt)에서 제외, 전체 목록은 sitemap-all.xml(네이버·빙 제출용) */
@@ -40,7 +42,7 @@ const KEEP_DAYS = new Set(KEEP.days), KEEP_MONTHS = new Set(KEEP.months);
 const { M, I, C, Lunar } = loadEngine();
 const SITE = 'https://saengil.sajucheop.com';
 const SAJU = 'https://sajucheop.com';
-const OUT = path.join(ROOT_DIR, 'dist');
+const OUT = process.env.SG_OUT ? path.resolve(process.env.SG_OUT) : path.join(ROOT_DIR, 'dist');   /* SG_OUT: 시험 빌드를 다른 폴더로 */
 const SRC = path.join(ROOT_DIR, 'src');
 const today = kstToday();
 const argv = process.argv.slice(2);
@@ -248,7 +250,7 @@ ${_dyn ? `<div data-nshop="${o.nshop || ''}" hidden></div>` : ''}
 ${_dyn}
 <footer class="foot2">
   <p class="flabel">찾아보기</p>
-  <nav class="fgrid" aria-label="찾아보기"><a href="/age/">만 나이</a><a href="/school/">학년</a><a href="/cal/${today.y}/">달력</a><a href="/ddi/">띠</a><a href="/zodiac/">별자리</a><a href="/md/">월일별 생일</a><a href="/lunar/">음력 생일</a><a href="/my/">생일 모음</a><a href="/cal/print/">달력 인쇄</a></nav>
+  <nav class="fgrid" aria-label="찾아보기"><a href="/age/">만 나이</a><a href="/school/">학년</a><a href="/cal/${today.y}/">달력</a><a href="/ddi/">띠</a><a href="/zodiac/">별자리</a><a href="/flower/">탄생화</a><a href="/md/">월일별 생일</a><a href="/lunar/">음력 생일</a><a href="/my/">생일 모음</a><a href="/cal/print/">달력 인쇄</a></nav>
   <div class="frow2"><nav><a href="/about/">소개</a><a href="/terms/">이용약관</a><a href="/privacy/">개인정보</a></nav><span>© 생일첩 · <a href="${SAJU}/">사주첩</a> · <a href="https://dream.sajucheop.com/">꿈해몽</a> · <a href="${TAROT}/">타로</a> · <a href="https://bodyzip.com/">바디집</a> 자매 사이트</span></div>
   <p class="fnote">${o.footNote || '나이·기념일은 계산 결과이며, 띠·별자리·사주 풀이는 전통 명리학과 점성술 이론을 바탕으로 한 참고용 콘텐츠입니다.'}</p>
 </footer>
@@ -415,7 +417,7 @@ ${ddiNote}
 <p class="note">${x.ddiYear}년의 설날은 ${(() => { const l = lunarNewYear(x.ddiYear); return fmt(l.y, l.m, l.d); })()}입니다. <a href="/ddi/${x.ddi.slug}/">${x.ddi.animal} 해와 나이 전체 보기</a></p>
 <h3>${x.zodiac.sym} ${x.zodiac.kor} (${x.zodiac.from[0]}월 ${x.zodiac.from[1]}일 ~ ${x.zodiac.to[0]}월 ${x.zodiac.to[1]}일)</h3>
 <p>${x.zodiac.trait}</p>
-<p class="note">${m}월의 탄생석은 <strong>${x.stone.name}</strong>(${x.stone.en}), 뜻은 ${x.stone.meaning}입니다. <a href="/zodiac/${x.zodiac.slug}/">${x.zodiac.kor} 더 보기</a> · <a href="${mdUrl(m, d)}">${m}월 ${d}일생 연도별 보기</a></p>
+<p class="note">${m}월의 탄생석은 <strong>${x.stone.name}</strong>(${x.stone.en}), 뜻은 ${x.stone.meaning}입니다. 탄생화는 <a href="/flower/${m}/#d${d}">${flowerOf(m, d).name}</a>, 꽃말은 ‘${flowerOf(m, d).mean}’입니다. <a href="/zodiac/${x.zodiac.slug}/">${x.zodiac.kor} 더 보기</a> · <a href="${mdUrl(m, d)}">${m}월 ${d}일생 연도별 보기</a></p>
 </section>
 
 <section>
@@ -582,16 +584,18 @@ ${y >= SCHOOL_Y0 ? `  <li><strong>지금 몇 학년?</strong>: <a href="${school
 /* ---------- 월일 페이지 ---------- */
 function mdPage(m, d, rows) {
   const url = mdUrl(m, d);
-  const z = zodiacOf(m, d), st = BIRTHSTONE[m];
+  LASTMOD[url] = '2026-12-28';   /* 탄생화를 더함 */
+  const z = zodiacOf(m, d), st = BIRTHSTONE[m], fl = flowerOf(m, d);
   const trs = rows.map((x) => `<tr><td><a href="${dayUrl(x.y, m, d)}">${x.y}년</a></td><td>${WD[x.w]}</td><td>${colorDdiShort(x.ddiYear)}</td><td><a href="${dayUrl(x.y, m, d)}">${x.dayG.kor}일주</a></td><td>${x.lun ? (x.lun.leap ? '윤' : '') + x.lun.m + '.' + x.lun.d : ''}</td></tr>`).join('\n');
   const pv = m === 1 && d === 1 ? { m: 12, d: 31 } : d === 1 ? { m: m - 1, d: dim(2000, m - 1) } : { m, d: d - 1 };
   const nx = m === 12 && d === 31 ? { m: 1, d: 1 } : d === dim(2000, m) ? { m: m + 1, d: 1 } : { m, d: d + 1 };
-  const title = `${m}월 ${d}일 별자리는? ${z.kor} · 탄생석 ${st.name} — ${m}월 ${d}일생 띠·나이표`;
-  const desc = `${m}월 ${d}일에 태어난 사람의 별자리는 ${z.kor}(${z.sym}, ${z.from[0]}월 ${z.from[1]}일~${z.to[0]}월 ${z.to[1]}일), 탄생석은 ${st.name}${yeyo(st.name)}. ${Y0}~${Y1}년 ${m}월 ${d}일의 요일·띠·사주 일주·음력을 한 표로, 연도를 누르면 나이와 기념일까지.`;
+  const title = `${m}월 ${d}일 별자리는? ${z.kor} · 탄생석 ${st.name} · 탄생화 ${fl.name}`;
+  const desc = `${m}월 ${d}일에 태어난 사람의 별자리는 ${z.kor}(${z.sym}, ${z.from[0]}월 ${z.from[1]}일~${z.to[0]}월 ${z.to[1]}일), 탄생석은 ${st.name}, 탄생화는 ${fl.name}(${fl.mean})${yeyo(fl.name)}. ${Y0}~${Y1}년 ${m}월 ${d}일의 요일·띠·사주 일주·음력을 한 표로, 연도를 누르면 나이와 기념일까지.`;
   const recent = rows.slice(-4).reverse().map((x) => `${x.y}년생은 ${ddiOfYear(x.ddiYear).animal}`).join(', ');
   const faq = [
     [`${m}월 ${d}일 별자리는 무엇인가요?`, `${z.kor}(${z.sym})예요. ${z.kor}는 ${z.from[0]}월 ${z.from[1]}일부터 ${z.to[0]}월 ${z.to[1]}일 사이에 태어난 사람의 별자리로, ${z.el}의 별자리예요.${(m === z.from[0] && d === z.from[1]) || (m === z.to[0] && d === z.to[1]) ? ' 별자리가 바뀌는 경계일이라 해마다 태양의 위치에 따라 하루 정도 차이가 날 수 있어요.' : ''}`],
     [`${m}월 ${d}일 탄생석은 무엇인가요?`, `${m}월의 탄생석 ${st.name}(${st.en})${yeyo(st.name)}. ${st.meaning}${eul(st.meaning)} 뜻해요.`],
+    [`${m}월 ${d}일 탄생화와 꽃말은요?`, `우리나라에 널리 퍼진 목록으로는 ${fl.name}${yeyo(fl.name)}. 꽃말은 ‘${fl.mean}’이고요. 탄생화는 책마다 조금씩 달라요.`],
     [`${m}월 ${d}일생은 무슨 띠인가요?`, `띠는 태어난 해로 정해져서 ${m}월 ${d}일생이라도 해마다 달라요. ${recent}예요.${m <= 2 ? ' 1~2월생은 설날 전에 태어났으면 앞 해의 띠예요.' : ''} 표에서 태어난 해를 고르면 띠와 사주 일주가 나와요.`]
   ];
   const body = `
@@ -600,11 +604,12 @@ function mdPage(m, d, rows) {
 <div class="facts f2" id="bcard" data-t="${m}월 ${d}일생">
   <div class="fact"><small>별자리</small><b>${z.sym} ${z.kor}</b><i>${zSpan(z)} · ${z.el}의 별자리</i></div>
   <div class="fact"><small>${m}월 탄생석</small><b>${gem(m)}${st.name}</b><i>${st.meaning}</i></div>
+  <div class="fact" style="grid-column:1/-1"><small>탄생화</small><b>${flowerSvg(fl.name, 24).replace('<svg ', '<svg style="vertical-align:-5px;margin-right:6px" ')}${fl.name}</b><i>꽃말은 ‘${fl.mean}’</i></div>
 </div>
 <div class="form mdy" id="mdy"><label for="mdy-y">몇 년생인가요? <small>띠·요일·음력</small></label><select id="mdy-y"><option value="">태어난 해</option>${rows.slice().reverse().map((x) => `<option>${x.y}</option>`).join('')}</select>
 <p id="mdy-out" class="mdy-out" aria-live="polite" hidden></p></div>
 ${dayActs(`<a href="#years">연도별 표 보기</a>`)}
-<p class="note">탄생화와 꽃말은 국립원예특작과학원 <a href="https://www.nihhs.go.kr/usr/persnal/Flower_today.do?mc=MN0000000089" target="_blank" rel="noopener">오늘의 꽃</a>에서 ${m}월 ${d}일을 고르면 나옵니다.</p>
+<p class="note"><a href="/flower/${m}/#d${d}">${m}월 탄생화 모두 보기</a> · 탄생화는 나라와 책마다 다릅니다. 국립원예특작과학원 <a href="https://www.nihhs.go.kr/usr/persnal/Flower_today.do?mc=MN0000000089" target="_blank" rel="noopener">오늘의 꽃</a>도 함께 보세요.</p>
 <section>
 <h2>${z.kor}의 성격</h2>
 <p>${z.trait} <a href="/zodiac/${z.slug}/">${z.kor} 더 보기</a></p>
@@ -749,57 +754,18 @@ function homePage() {
   const body = `
 <p class="hero-over">생년월일 사전 · 生日帖</p>
 <h1 class="hero-h1">생년월일 하나로<br>나이·띠·음력 생일까지</h1>
-<p class="lead"><strong>만 나이·연나이·세는나이</strong>, <strong>띠와 별자리</strong>, <strong>음력 생일</strong>, 태어난 요일, 환갑·칠순 날짜, 학번, 그리고 사주의 <strong>일주 풀이</strong>까지 한 장에 담습니다. 나이는 매일 자동으로 계산됩니다.</p>
+<p class="lead">생일을 고르면 나이와 띠, 별자리, 음력 생일, 환갑 날짜, 사주 일주가 한 장에 나와요.</p>
 <form class="form" id="bform" data-base="/">
   <div class="row"><select name="y" data-min="${Y0}" data-max="${Y1}" aria-label="년"></select><select name="m" aria-label="월"></select><select name="d" aria-label="일"></select></div>
   <button type="submit">내 생일 페이지 열기</button>
 </form>
 <div id="my-home" class="my-home" hidden></div>
-<p class="note">${Y0}년 1월 1일 ~ ${fmt(today.y, today.m, today.d)} 출생까지. 생년월일은 서버로 전송되지 않으며 주소만 이동합니다. 오늘 태어난 아기는 <a href="${dayUrl(today.y, today.m, today.d)}">${fmt(today.y, today.m, today.d)}생</a>, 오늘이 생일인 사람은 <a href="${todayMd}">${today.m}월 ${today.d}일생</a>.</p>
-<section>
-<h2>계산기와 달력</h2>
-<div class="grid g3">
-<a class="wide" href="/age/#table"><b>${AGE_F}년 나이표</b><small>몇 년생 몇 살 · 띠 · 학년까지</small></a>
-<a href="/age/"><b>만 나이 계산기</b><small>살아온 날·가족 나이</small></a>
-<a href="/school/"><b>학년 계산기</b><small>입학·졸업 연도, 학번</small></a>
-<a href="/lunar/"><b>음력 생일 → 양력</b><small>10년치 날짜·제삿날</small></a>
-<a href="/dday/"><b>디데이 · 100일</b><small>기념일 날짜 계산</small></a>
-<a href="/janchi/"><b>환갑·칠순·돌</b><small>잔치 날짜, 음력도</small></a>
-<a href="/cal/${today.y}/"><b>${today.y}년 달력</b><small>공휴일·연휴</small></a>
-<a href="/cal/${today.y + 1}/"><b>${today.y + 1}년 달력</b><small>공휴일·대체공휴일</small></a>
-<a href="/cal/${today.y + 2}/"><b>${today.y + 2}년 달력</b><small>설날·추석 날짜</small></a>
-<a href="/cal/print/"><b>달력 인쇄</b><small>A4 한 장, 음력까지</small></a>
-<a href="/cal/print/#wall"><b>배경화면</b><small>휴대폰 달력 그림</small></a>
-${[today.y, today.y + 1].filter((y) => ALMANAC[y]).map((y) => `<a href="/holidays/${y}/"><b>${y}년 연차</b><small>쓰면 며칠 쉬나</small></a>`).join('\n')}
-<a href="/biorhythm/"><b>바이오리듬</b><small>오늘 몸·기분·머리</small></a>
-<a href="/sunrise/"><b>2027 첫 해돋이</b><small>지역별 해 뜨는 시각</small></a>
-<a href="/zodiac/match/"><b>별자리 궁합</b><small>두 사람 별자리로</small></a>
-</div>
-<h3>날짜 계산기</h3>
-<div class="grid g2">
-<a href="/army/"><b>전역일 계산기</b><small>전역일·남은 날·복무율</small></a>
-<a href="/suneung/"><b>수능 D-day</b><small>시험일까지 남은 날</small></a>
-<a href="/couple/"><b>연애 기념일</b><small>100일·1주년·1000일</small></a>
-<a href="/wedding/"><b>결혼기념일</b><small>몇 주년, 다음 기념일</small></a>
-<a href="/pregnancy/"><b>임신 주수 계산기</b><small>출산 예정일·아기 띠</small></a>
-<a href="/card/"><b>칠순·팔순 축하 카드</b><small>이름 넣어 이미지로</small></a>
-<a class="wide" href="/my/"><b>가족·친구 생일 모음</b><small>음력 생일도 올해 양력 날짜로 · 다가오는 순서대로</small></a>
-</div>
-</section>
+<p class="note">넣은 생일은 서버로 보내지 않아요. <a href="${todayMd}">오늘이 생일인 사람</a> · <a href="${dayUrl(today.y, today.m, today.d)}">오늘 태어난 아기</a></p>
+${menu({ today, F: AGE_F, sy, ALMANAC, have: (u) => { const f = { '/gap/': 'gap', '/age/law/': 'ages', '/age/names/': 'ages', '/generation/': 'ages', '/stone/': 'moon', '/moon/': 'moon', '/number/': 'number', '/today/': 'today', '/week/': 'today', '/memorial/': 'memorial', '/message/': 'message' }[u]; return !f || fs.existsSync(path.join(ROOT_DIR, 'tools', f + '.mjs')); } })}
 <section>
 <h2>${sy}학년도 학년별 출생연도</h2>
 <div class="grid g6">${gradeChips}</div>
 <p class="note">${sy}년 3월 ~ ${sy + 1}년 2월 기준(${syO}학년도는 한 해씩 ${syO < sy ? '아래' : '위'}). ${sy}년 초등학교 입학은 ${sy - 7}년생입니다. <a href="/school/">출생연도별 ${sy}·${syO}학년도 학년·입학 연도 계산</a></p>
-</section>
-<section>
-<h2>무엇을 알 수 있나요</h2>
-<ul>
-  <li><strong>나이</strong>: 만 나이(법적 나이), 연나이, 세는나이를 오늘 날짜 기준으로. 태어난 지 며칠째인지, 다음 생일까지 며칠 남았는지.</li>
-  <li><strong>기념일</strong>: 100일·1,000일·10,000일, 성년, 환갑·칠순·팔순 날짜와 요일, 국민연금 수급 개시 연도.</li>
-  <li><strong>학교</strong>: 초등학교 입학 연도, 고등학교 졸업 연도, 학번(빠른 생일 반영). <a href="/school/">지금 몇 학년인지</a>와 법적으로 어른이 되는 해까지.</li>
-  <li><strong>띠·별자리·음력</strong>: 색띠 이름, 설날과 입춘 기준의 차이, 별자리와 탄생석, 음력 생일과 손없는 날.</li>
-  <li><strong>사주</strong>: 년주·월주·일주와 일간 캐릭터, 60일주 풀이. 시주와 대운은 <a href="${SAJU}/">사주첩</a>에서 볼 수 있습니다.</li>
-</ul>
 </section>
 <section id="years">
 <h2>연도별로 찾기</h2>
@@ -952,8 +918,10 @@ staticPages();
 fs.mkdirSync(path.join(OUT, 'cal'), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'cal', 'index.html'), `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${today.y}년 달력 | 생일첩</title><meta name="robots" content="noindex"><link rel="canonical" href="${SITE}/cal/${today.y}/"><meta http-equiv="refresh" content="0;url=/cal/${today.y}/"></head><body><a href="/cal/${today.y}/">${today.y}년 달력 보기</a></body></html>`);
 myPage();
+/* 2026-12-28 새로 더한 쪽들 — 있는 것만 */
+for (const f of ['flower', 'today', 'moon', 'ages', 'message', 'number', 'gap', 'memorial']) if ((!process.env.SG_ONLY || process.env.SG_ONLY === f) && fs.existsSync(path.join(ROOT_DIR, 'tools', f + '.mjs'))) (await import('./' + f + '.mjs')).default(ctx);
 sitemaps();
 console.log(`생일첩 빌드 완료: ${Y0}~${Y1}, 날짜 ${count}장 + 기타 ${urls.pages.length}장, ${((Date.now() - t0) / 1000).toFixed(1)}s${FULL ? '' : ' (부분 빌드)'}`);
 
 /* RSS 피드 — 네이버 서치어드바이저에 한 번 등록하면 새 글을 알아서 가져간다 (tools/feeds.mjs) */
-await import('./feeds.mjs');
+if (!process.env.SG_OUT) await import('./feeds.mjs');
