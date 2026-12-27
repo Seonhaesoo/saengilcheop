@@ -372,7 +372,7 @@ ${x.lun ? `<label><input type="checkbox" name="lunar"> 음력 생일 <span class
 <div class="overline"><a href="${yearUrl(y)}">${y}년생</a> · <a href="${monthUrl(y, m)}">${m}월</a> · <a href="${mdUrl(m, d)}">${m}월 ${d}일생</a></div>
 <h1>${fmt(y, m, d)}생 — 만 <span data-live="man">${a.man}</span>세, ${x.ddi.animal}, ${x.zodiac.kor}</h1>
 <div class="facts b6" id="bcard" data-t="${fmt(y, m, d)}생">
-  <div class="fact"><small>태어난 요일</small><b>${wd}</b><i>${y}년 ${m}월 ${d}일</i></div>
+  <div class="fact"><small>태어난 요일</small><b>${wd}</b><i><a href="/weekday/">요일별 성격</a></i></div>
   <div class="fact"><small>음력 생일</small><b>${x.lun ? `${x.lun.leap ? '윤' : ''}${x.lun.m}월 ${x.lun.d}일` : '-'}</b><i>${x.lun ? `음력 ${x.lun.y}년${x.lun.son ? ' · 손없는 날' : ''}` : ''}</i></div>
   <div class="fact"><small>띠</small><b>${DDI_EMO[x.ddi.idx]} ${x.ddi.animal}</b><i>${x.ddi !== x.sajuDdi ? `사주로는 ${x.sajuDdi.animal}` : `${colorDdi(x.ddiYear)}(${yearGanji(x.ddiYear).kor}년)`}</i></div>
   <div class="fact"><small>별자리</small><b>${x.zodiac.sym} ${x.zodiac.kor}</b><i>${zSpan(x.zodiac)}</i></div>
@@ -749,14 +749,23 @@ function indexPages() {
   const zList = ZODIAC.map((z) => `<a href="/zodiac/${z.slug}/"><b>${z.sym} ${z.kor}</b><small>${z.from[0]}/${z.from[1]}~${z.to[0]}/${z.to[1]}</small></a>`).join('');
   const fx = ddiOfYear(AGE_F), last = Math.max(Y1, AGE_F);
   const dyRows = DDI.map((x) => { const ys = []; for (let y = Y0; y <= last; y++) if (ddiOfYear(y) === x) ys.push(y <= Y1 ? `<a href="${yearUrl(y)}">${y}</a>` : `<b>${y}</b>`); return `<div class="dy${x === fx ? ' cur' : ''}"><a class="dy-n" href="/ddi/${x.slug}/"><span aria-hidden="true">${DDI_EMO[x.idx]}</span>${x.animal}</a><p>${ys.join('')}</p></div>`; }).join('\n');
-  write('/ddi/', shell({ url: '/ddi/', title: `띠 찾기 — 태어난 해별 12띠 표, ${AGE_F}년 ${yearGanji(AGE_F).kor}년은 ${colorDdi(AGE_F)}`, desc: `태어난 해를 고르면 무슨 띠인지 바로 나와요. ${AGE_F}년은 ${yearGanji(AGE_F).kor}년 ${colorDdi(AGE_F)}. ${Y0}~${last}년 12띠 연도표와 설날·입춘 기준.`, body: `<div class="overline">생일첩</div><h1>띠 찾기 — 12띠 연도표</h1>
+  const DEN = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Sheep', 'Monkey', 'Rooster', 'Dog', 'Pig'], BK = '자축인묘진사오미신유술해';
+  const DQ = [['띠 순서는 어떻게 외우나요?', '“자축인묘 진사오미 신유술해”로 네 글자씩 끊어 외우면 쉬워요. 쥐, 소, 호랑이, 토끼, 용, 뱀, 말, 양, 원숭이, 닭, 개, 돼지 차례예요.'],
+    ['왜 쥐가 맨 앞인가요?', '달리기 이야기가 가장 널리 알려져 있어요. 쥐가 소 등에 타고 가다가 결승점 앞에서 뛰어내려 1등을 했다는 이야기예요. 열두 글자는 원래 시간과 방향을 나타내던 것이고 동물은 나중에 짝지었다고 봐요.'],
+    ['띠를 영어로는 어떻게 말하나요?', '“I was born in the Year of the Dragon.”처럼 말해요. 띠를 물을 때는 “What is your Chinese zodiac sign?”이라고 해요. 그냥 zodiac이라고 하면 별자리로 알아들어요.'],
+    ['띠동갑은 몇 살 차이인가요?', '열두 살 차이예요. 스물네 살 차이도 같은 띠라서 두 바퀴 띠동갑이라고 해요.']];
+  LASTMOD['/ddi/'] = '2026-12-28';
+  write('/ddi/', shell({ url: '/ddi/', title: `띠 찾기 — 태어난 해별 12띠 표, ${AGE_F}년 ${yearGanji(AGE_F).kor}년은 ${colorDdi(AGE_F)}, 띠 순서`, desc: `태어난 해를 고르면 무슨 띠인지 바로 나와요. ${AGE_F}년은 ${yearGanji(AGE_F).kor}년 ${colorDdi(AGE_F)}. ${Y0}~${last}년 12띠 연도표와 설날·입춘 기준.`, body: `<div class="overline">생일첩</div><h1>띠 찾기 — 12띠 연도표</h1>
 ${ddiYearBox(true)}
 <div class="form mdy" id="ddi-pick"><label for="ddi-y">태어난 해 <small>무슨 띠인지 보기</small></label><select id="ddi-y" data-max="${AGE_F}"><option value="">고르기</option></select>
 <p id="ddi-out" class="mdy-out" aria-live="polite" hidden></p></div>
 <section><h2>12띠</h2><div class="grid g3">${ddiList}</div></section>
 <section><h2>띠별 태어난 해</h2>
 ${dyRows}
-<p class="note">띠는 보통 설날에 바뀌어요. 1~2월생은 그해 설날 전에 태어났으면 앞 해의 띠예요. 사주에서는 입춘(2월 3~5일)을 기준으로 봐요.</p></section>`, extraBody: lnyScript() + '<script src="/js/tools.js" defer></script>', jsonld: crumbs([{ name: '생일첩', url: '/' }, { name: '12띠', url: '/ddi/' }]) }));
+<p class="note">띠는 보통 설날에 바뀌어요. 1~2월생은 그해 설날 전에 태어났으면 앞 해의 띠예요. 사주에서는 입춘(2월 3~5일)을 기준으로 봐요.</p></section>
+<section><h2>띠 순서와 영어 이름</h2>
+<table class="jc-t jc-y"><thead><tr><th>순서</th><th>한자</th><th>영어</th></tr></thead><tbody>${DDI.map((x, i) => `<tr><td><b>${i + 1}. ${x.animal}</b></td><td>${BK[i]} ${x.han}</td><td>${DEN[i]}</td></tr>`).join('')}</tbody></table></section>
+<section><h2>자주 묻는 질문</h2>${DQ.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('')}</section>`, extraBody: lnyScript() + '<script src="/js/tools.js" defer></script>', jsonld: crumbs([{ name: '생일첩', url: '/' }, { name: '12띠', url: '/ddi/' }]) }));
   const mdList = Array.from({ length: 12 }, (_, i) => i + 1).map((m) => `<h3>${m}월</h3><div class="grid g6">${Array.from({ length: dim(2000, m) }, (_, j) => j + 1).map((d) => `<a href="${mdUrl(m, d)}">${d}일</a>`).join('')}</div>`).join('');
   write('/md/', shell({ url: '/md/', title: '월일별 생일 — 별자리·탄생석·연도별 일주', desc: '1월 1일부터 12월 31일까지 366개 생일의 별자리, 탄생석, 연도별 요일·띠·일주표.', body: `<div class="overline">생일첩</div><h1>월일별 생일</h1><p class="lead">태어난 해와 상관없이 월일로 보는 페이지예요. 별자리와 탄생석, 그리고 ${Y0}~${Y1}년 각 해의 요일·띠·일주를 한 표로 볼 수 있어요.</p><section>${mdList}</section>`, jsonld: crumbs([{ name: '생일첩', url: '/' }, { name: '월일별', url: '/md/' }]) }));
 }
