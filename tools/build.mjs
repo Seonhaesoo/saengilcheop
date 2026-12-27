@@ -31,7 +31,8 @@ import { buildSunrise } from './sunrise.mjs';
 import { buildZodiac, zChips, zMatchSection } from './zodiac.mjs';
 import { schoolOf, gradeList, seasonYears, gradeInYear, agesInYear, entryText, earlyLastMonth } from '../data/school.mjs';
 import { ALMANAC } from '../data/holidays.mjs';
-import { menu } from './menu.mjs';
+import { createRequire } from 'node:module';
+import { menu, related } from './menu.mjs';
 import { flowerOf, flowerSvg } from '../data/flowers.mjs';
 import { publishedTime } from '../data/solar-terms.mjs';
 /* 2026-10-08 구글 스팸 업데이트 뒤 정리 — 검색 수요가 있던 날짜·연월 페이지만 구글 색인(data/index-keep.json).
@@ -200,6 +201,9 @@ function midInsert(body, html) {
   return null;
 }
 
+const _rq = createRequire(import.meta.url), LIFE = _rq('../src/js/number.js'), GENS = _rq('../src/js/ages.js').GENS;
+/* 쪽을 만드는 모듈이 있을 때만 잇는다 */
+function haveTool(u) { const f = { '/gap/': 'gap', '/age/law/': 'ages', '/age/names/': 'ages', '/generation/': 'ages', '/stone/': 'moon', '/moon/': 'moon', '/number/': 'number', '/today/': 'today', '/week/': 'today', '/memorial/': 'memorial', '/message/': 'message' }[u]; return !f || fs.existsSync(path.join(ROOT_DIR, 'tools', f + '.mjs')); }
 function shell(o) {
   const ld = o.jsonld ? `<script type="application/ld+json">${JSON.stringify(o.jsonld)}</script>` : '';
   const _dyn = o.noDyn || /^\/(about|terms|privacy)\//.test(o.url || '') ? '' : DYN_BANNER;
@@ -248,6 +252,7 @@ ${_dyn ? AD_TURN : ''}
 ${_mid ?? o.body}
 ${_dyn ? `<div data-nshop="${o.nshop || ''}" hidden></div>` : ''}
 ${_dyn}
+${related(o.url, { today, F: AGE_F, sy: AGE_F, ALMANAC, have: haveTool })}
 <footer class="foot2">
   <p class="flabel">찾아보기</p>
   <nav class="fgrid" aria-label="찾아보기"><a href="/age/">만 나이</a><a href="/school/">학년</a><a href="/cal/${today.y}/">달력</a><a href="/ddi/">띠</a><a href="/zodiac/">별자리</a><a href="/flower/">탄생화</a><a href="/md/">월일별 생일</a><a href="/lunar/">음력 생일</a><a href="/my/">생일 모음</a><a href="/cal/print/">달력 인쇄</a></nav>
@@ -324,13 +329,14 @@ function dayPage(x) {
     ['100일', addDays(y, m, d, 99)], ['첫돌 (만 1세)', addYears(y, m, d, 1)], ['1,000일', addDays(y, m, d, 999)],
     ['10,000일', addDays(y, m, d, 9999)], ['20,000일', addDays(y, m, d, 19999)],
     ['성년 (만 19세)', addYears(y, m, d, 19)], ['서른 (만 30세)', addYears(y, m, d, 30)], ['마흔 (만 40세)', addYears(y, m, d, 40)],
-    ['환갑 (만 60세)', addYears(y, m, d, 60)], ['칠순 (세는나이 70, 만 69세)', addYears(y, m, d, 69)], ['팔순 (세는나이 80, 만 79세)', addYears(y, m, d, 79)],
-    [`국민연금 수급 개시 (만 ${pensionAge(y)}세)`, addYears(y, m, d, pensionAge(y))]
+    ['환갑 (만 60세)', addYears(y, m, d, 60)], ['칠순 (만 69세)', addYears(y, m, d, 69)], ['팔순 (만 79세)', addYears(y, m, d, 79)],
+    [`국민연금 받는 날 (만 ${pensionAge(y)}세)`, addYears(y, m, d, pensionAge(y))]
   ];
   const mileRows = mile.map(([k, v]) => {
     const past = dn(v.y, v.m, v.d) <= dn(today.y, today.m, today.d);
     const link = past && v.y <= Y1 && v.y >= Y0 ? `<a href="${dayUrl(v.y, v.m, v.d)}">${fmt(v.y, v.m, v.d)}</a>` : fmt(v.y, v.m, v.d);   /* 오늘 이후 날짜 페이지는 없다 */
-    return `<tr><td>${k}</td><td>${link}</td><td>${WD[weekday(v.y, v.m, v.d)]}</td><td class="note">${past ? '지남' : ''}</td></tr>`;
+    const [nm, sub] = k.replace(')', '').split(' (');
+    return `<tr${past ? ' class="past"' : ''}><td><b>${nm}</b>${sub ? `<small>${sub}</small>` : ''}</td><td>${link}<small>${WD[weekday(v.y, v.m, v.d)]}</small></td><td>${past ? '지남' : ''}</td></tr>`;
   }).join('\n');
   /* 2026-12-20 휴대폰 달력에 넣기 — 매년 생일·음력 생일(앞으로 10년)·다가오는 기념일을 .ics 로 (js/cal.js) */
   const futMile = mile.filter(([, v]) => dn(v.y, v.m, v.d) > dn(today.y, today.m, today.d)).map(([k, v]) => `${k}|${v.y}-${pad(v.m)}-${pad(v.d)}`).join(';');
@@ -357,6 +363,7 @@ ${x.lun ? `<label><input type="checkbox" name="lunar"> 음력 생일 <span class
   const sajuDay = (y >= today.y && y <= today.y + 1) ? `<a href="${SAJU}/day/${iso(y, m, d)}/">이 날의 일진 보기(사주첩)</a> · ` : '';
   const seasonName = ['봄', '봄', '봄', '여름', '여름', '여름', '가을', '가을', '가을', '겨울', '겨울', '겨울'][x.monthP.branch >= 2 ? x.monthP.branch - 2 : x.monthP.branch + 10];
 
+  const gen = (GENS.find((g) => y >= g.a && y <= (g.b || 9999)) || {}).n;
   const title = `${y}년 ${m}월 ${d}일생 — ${x.zodiac.kor}·${x.ddi.animal}, 나이·음력 생일·일주 (${wd.slice(0, 1)}요일)`;
   const desc = `${fmt(y, m, d)}(${wd}) 태어난 사람은 ${today.y}년 기준 만 ${a.man}세. ${x.ddi.animal}, ${x.zodiac.kor}, 음력 ${lunTxt}, ${x.yearG.kor}년 ${x.monthG.kor}월 ${ilju.kor}일. 환갑·칠순 날짜와 학번, 사주 일주 풀이까지.`;
 
@@ -370,9 +377,11 @@ ${x.lun ? `<label><input type="checkbox" name="lunar"> 음력 생일 <span class
   <div class="fact"><small>별자리</small><b>${x.zodiac.sym} ${x.zodiac.kor}</b><i>${zSpan(x.zodiac)}</i></div>
   <div class="fact"><small>탄생석</small><b>${gem(m)}${x.stone.name}</b><i>${x.stone.meaning}</i></div>
   <div class="fact"><small>일주</small><b>${ilju.kor}일주</b><i>${x.yearG.kor}년 ${x.monthG.kor}월 ${x.dayG.kor}일</i></div>
+  <div class="fact"><small>탄생화</small><b>${flowerOf(m, d).name}</b><i>${flowerOf(m, d).mean}</i></div>
+  <div class="fact"><small>탄생수</small><b>${LIFE.calc(y, m, d).n}</b><i>생일 숫자를 모두 더한 수</i></div>
 </div>
 ${dayActs(`<a class="my-addlink" href="/my/#add=${iso(y, m, d)}">생일 모음에 넣기</a>`)}
-<p class="lead"><span data-live="today">${fmt(today.y, today.m, today.d)}</span> 기준 만 <span data-live="man">${a.man}</span>세, 태어난 지 <strong><span data-live="days">${num(a.days)}</span>일</strong> 지났습니다. 주민번호 앞자리는 ${pad(y % 100)}${pad(m)}${pad(d)}입니다.</p>
+<p class="lead"><span data-live="today">${fmt(today.y, today.m, today.d)}</span> 기준 만 <span data-live="man">${a.man}</span>세, 태어난 지 <strong><span data-live="days">${num(a.days)}</span>일</strong> 지났어요.</p>
 
 <section>
 <h2>나이</h2>
@@ -382,19 +391,19 @@ ${dayActs(`<a class="my-addlink" href="/my/#add=${iso(y, m, d)}">생일 모음�
   <div class="fact"><small>세는나이</small><b><span data-live="se">${a.se}</span>세</b><i>한국식 나이</i></div>
   <div class="fact"><small>태어난 지</small><b><span data-live="days">${num(a.days)}</span>일</b><i><span data-live="weeks">${num(a.weeks)}</span>주</i></div>
   <div class="fact"><small>다음 생일</small><b><span data-live="dday">${a.dday === 0 ? '오늘!' : 'D-' + a.dday}</span></b><i><span data-live="nextb">${NEXT_BDAY(a.nb)}</span></i></div>
-  <div class="fact"><small>태어난 요일</small><b>${wd}</b><i>${y}년 ${m}월 ${d}일</i></div>
+  ${gen ? `<div class="fact"><small>세대</small><b>${gen}</b><i><a href="/generation/">세대별 나이</a></i></div>` : `<div class="fact"><small>나이 이름</small><b><a href="/age/names/">환갑·고희</a></b><i>나이별 이름</i></div>`}
 </div>
-<p class="note">나이는 이 페이지를 여는 날짜 기준으로 자동 계산됩니다. 만 나이는 생일이 지났는지에 따라 달라지고, 세는나이는 태어난 해를 1살로 셉니다.</p>
+<p class="note">나이는 오늘 날짜로 셈해요. <a href="/gap/">누구와 몇 살 차이?</a> · <a href="/age/law/">몇 살부터 되나</a></p>
 </section>
 
 <section>
-<h2>기념일과 나이 마일스톤</h2>
-<div class="tw"><table>
-<thead><tr><th>기념일</th><th>날짜</th><th>요일</th><th></th></tr></thead>
+<h2>기념일 날짜</h2>
+<div class="tw"><table class="jc-t">
+<thead><tr><th>기념일</th><th>날짜</th><th></th></tr></thead>
 <tbody>
 ${mileRows}
 </tbody></table></div>
-<p class="note">100일·1,000일은 태어난 날을 1일로 셉니다. 국민연금 수급 개시 연령은 ${y}년생 기준 만 ${pensionAge(y)}세입니다.</p>
+<p class="note">100일과 1,000일은 태어난 날을 1일로 세요.</p>
 ${calBox}
 </section>
 
@@ -431,7 +440,7 @@ ${jeolNote}
 <p>${ilju.core}</p>
 <p>${UN_LINE[ilju.un]}</p>
 <p>${SPOUSE_LINE[M.branchSipseong(x.dayP.stem, x.dayP.branch)]}</p>
-<p class="callout">일주는 태어난 날의 간지로 정해져 시각과 상관없이 같지만, 시주(태어난 시간)와 대운·오행 균형까지 보려면 정확한 출생 시각이 필요합니다. <a href="${SAJU}/ilju/${ilju.slug}/">${ilju.kor}일주 풀이 전문</a> · <a href="${SAJU}/2027/ilju/${ilju.slug}/"><b>${ilju.kor}일주 2027년 운세</b></a> · <a href="${SAJU}/">사주첩에서 내 사주 보기</a></p>
+<p class="callout">일주는 태어난 날로 정해져서 시간을 몰라도 볼 수 있어요. 시주와 대운까지 보려면 태어난 시각이 있어야 해요. <a href="${SAJU}/ilju/${ilju.slug}/">${ilju.kor}일주 풀이 전문</a> · <a href="${SAJU}/2027/ilju/${ilju.slug}/"><b>${ilju.kor}일주 2027년 운세</b></a> · <a href="${SAJU}/">사주첩에서 내 사주 보기</a></p>
 <div class="saju-go2"><p class="sg-h">이 생일로 내 사주 풀이 보기 <small>사주첩 · 생일이 채워진 채로 바로 열려요</small></p><div class="sg-btns"><a href="${SAJU}/#go=result&amp;b=${y}${pad(m)}${pad(d)}&amp;c=s&amp;g=F&amp;from=saengil" data-sg="result-F">여성</a><a href="${SAJU}/#go=result&amp;b=${y}${pad(m)}${pad(d)}&amp;c=s&amp;g=M&amp;from=saengil" data-sg="result-M">남성</a></div><p class="sg-sub">태어난 시간은 사주첩에서 더 넣을 수 있어요. · <a href="${SAJU}/#go=today&amp;b=${y}${pad(m)}${pad(d)}&amp;c=s&amp;from=saengil" data-sg="today">오늘 운세만 보기</a></p></div>
 ${chungi.length ? `<p class="note">이 날은 절기 <b>${chungi.join(', ')}</b>입니다.</p>` : ''}
 ${x.lun && x.lun.son ? '<p class="note">음력 ' + x.lun.d + '일, 이사·개업 같은 큰일을 하기 좋다고 여기는 손없는 날에 태어났습니다.</p>' : ''}
@@ -487,7 +496,7 @@ function monthPage(y, m, days) {
   const body = `
 <div class="overline"><a href="${yearUrl(y)}">${y}년생</a> · ${m}월</div>
 <h1>${y}년 ${m}월 출생 달력</h1>
-<p class="lead">${y}년 ${m}월 1일은 ${WD[first]}로 시작합니다. 음력으로는 ${lunFirst ? `${lunFirst.y}년 ${lunFirst.leap ? '윤' : ''}${lunFirst.m}월 ${lunFirst.d}일` : '-'}부터 ${lunLast ? `${lunLast.leap ? '윤' : ''}${lunLast.m}월 ${lunLast.d}일` : '-'}까지입니다. 날짜를 누르면 그 날 태어난 사람의 나이·띠·별자리·일주 풀이를 볼 수 있습니다.</p>
+<p class="lead">${y}년 ${m}월 1일은 ${WD[first]}에 시작해요. 음력으로는 ${lunFirst ? `${lunFirst.y}년 ${lunFirst.leap ? '윤' : ''}${lunFirst.m}월 ${lunFirst.d}일` : '-'}부터 ${lunLast ? `${lunLast.leap ? '윤' : ''}${lunLast.m}월 ${lunLast.d}일` : '-'}까지예요. 날짜를 눌러 보세요.</p>
 <div class="chips"><span><b>${colorDdi(y)}</b></span><span>${zs.map((z) => z.sym + ' ' + z.kor).join(' / ')}</span><span>탄생석 <b>${BIRTHSTONE[m].name}</b></span></div>
 <section>
 <div class="cal">
@@ -546,7 +555,7 @@ function yearPage(y) {
 <section>
 <h2>${y}년 몇 월생인가요?</h2>
 <div class="grid g6">${months}</div>
-<p class="note">달을 고르면 날짜별 달력이 나오고, 날짜를 고르면 그 날 태어난 사람의 나이·기념일·별자리·사주 일주를 볼 수 있습니다.</p>
+<p class="note">달을 고르고 날짜를 누르면 그날 태어난 사람의 나이와 기념일, 별자리가 나와요.</p>
 </section>
 <section>
 <h2>${y}년생의 나이와 기념일</h2>
@@ -609,7 +618,7 @@ function mdPage(m, d, rows) {
 <div class="form mdy" id="mdy"><label for="mdy-y">몇 년생인가요? <small>띠·요일·음력</small></label><select id="mdy-y"><option value="">태어난 해</option>${rows.slice().reverse().map((x) => `<option>${x.y}</option>`).join('')}</select>
 <p id="mdy-out" class="mdy-out" aria-live="polite" hidden></p></div>
 ${dayActs(`<a href="#years">연도별 표 보기</a>`)}
-<p class="note"><a href="/flower/${m}/#d${d}">${m}월 탄생화 모두 보기</a> · 탄생화는 나라와 책마다 다릅니다. 국립원예특작과학원 <a href="https://www.nihhs.go.kr/usr/persnal/Flower_today.do?mc=MN0000000089" target="_blank" rel="noopener">오늘의 꽃</a>도 함께 보세요.</p>
+<p class="note"><a href="/flower/${m}/#d${d}">${m}월 탄생화 모두 보기</a> · 탄생화는 나라와 책마다 달라요. 국립원예특작과학원 <a href="https://www.nihhs.go.kr/usr/persnal/Flower_today.do?mc=MN0000000089" target="_blank" rel="noopener">오늘의 꽃</a>도 함께 보세요.</p>
 <section>
 <h2>${z.kor}의 성격</h2>
 <p>${z.trait} <a href="/zodiac/${z.slug}/">${z.kor} 더 보기</a></p>
@@ -619,7 +628,7 @@ ${dayActs(`<a href="#years">연도별 표 보기</a>`)}
 <div class="tw"><table id="md-t"><thead><tr><th>연도</th><th>요일</th><th>띠</th><th>일주</th><th>음력</th></tr></thead><tbody>
 ${trs}
 </tbody></table></div>
-<p class="note">연도를 누르면 그 날 태어난 사람의 나이·기념일·사주 풀이 페이지로 이동합니다.${m === 2 && d === 29 ? ' 2월 29일은 윤년에만 있어 4년에 한 번 생일이 돌아옵니다. 평년에는 2월 28일이나 3월 1일에 생일을 지내고, 만 나이는 3월 1일에 올라갑니다.' : ''}</p>
+<p class="note">연도를 누르면 그날 태어난 사람의 나이와 기념일, 사주 풀이가 나와요.${m === 2 && d === 29 ? ' 2월 29일은 윤년에만 있어 4년에 한 번 생일이 돌아옵니다. 평년에는 2월 28일이나 3월 1일에 생일을 지내고, 만 나이는 3월 1일에 올라갑니다.' : ''}</p>
 </section>
 <section>
 <h2>자주 묻는 질문</h2>
@@ -761,11 +770,11 @@ function homePage() {
 </form>
 <div id="my-home" class="my-home" hidden></div>
 <p class="note">넣은 생일은 서버로 보내지 않아요. <a href="${todayMd}">오늘이 생일인 사람</a> · <a href="${dayUrl(today.y, today.m, today.d)}">오늘 태어난 아기</a></p>
-${menu({ today, F: AGE_F, sy, ALMANAC, have: (u) => { const f = { '/gap/': 'gap', '/age/law/': 'ages', '/age/names/': 'ages', '/generation/': 'ages', '/stone/': 'moon', '/moon/': 'moon', '/number/': 'number', '/today/': 'today', '/week/': 'today', '/memorial/': 'memorial', '/message/': 'message' }[u]; return !f || fs.existsSync(path.join(ROOT_DIR, 'tools', f + '.mjs')); } })}
+${menu({ today, F: AGE_F, sy, ALMANAC, have: haveTool})}
 <section>
 <h2>${sy}학년도 학년별 출생연도</h2>
 <div class="grid g6">${gradeChips}</div>
-<p class="note">${sy}년 3월 ~ ${sy + 1}년 2월 기준(${syO}학년도는 한 해씩 ${syO < sy ? '아래' : '위'}). ${sy}년 초등학교 입학은 ${sy - 7}년생입니다. <a href="/school/">출생연도별 ${sy}·${syO}학년도 학년·입학 연도 계산</a></p>
+<p class="note">${sy}년 3월 ~ ${sy + 1}년 2월 기준(${syO}학년도는 한 해씩 ${syO < sy ? '아래' : '위'}). ${sy}년에 초등학교에 들어가는 아이는 ${sy - 7}년생이에요. <a href="/school/">출생연도별 ${sy}·${syO}학년도 학년·입학 연도 계산</a></p>
 </section>
 <section id="years">
 <h2>연도별로 찾기</h2>
@@ -919,7 +928,7 @@ fs.mkdirSync(path.join(OUT, 'cal'), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'cal', 'index.html'), `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${today.y}년 달력 | 생일첩</title><meta name="robots" content="noindex"><link rel="canonical" href="${SITE}/cal/${today.y}/"><meta http-equiv="refresh" content="0;url=/cal/${today.y}/"></head><body><a href="/cal/${today.y}/">${today.y}년 달력 보기</a></body></html>`);
 myPage();
 /* 2026-12-28 새로 더한 쪽들 — 있는 것만 */
-for (const f of ['flower', 'today', 'moon', 'ages', 'message', 'number', 'gap', 'memorial']) if ((!process.env.SG_ONLY || process.env.SG_ONLY === f) && fs.existsSync(path.join(ROOT_DIR, 'tools', f + '.mjs'))) (await import('./' + f + '.mjs')).default(ctx);
+for (const f of ['flower', 'tables', 'today', 'moon', 'ages', 'message', 'number', 'gap', 'memorial']) if ((!process.env.SG_ONLY || process.env.SG_ONLY === f) && fs.existsSync(path.join(ROOT_DIR, 'tools', f + '.mjs'))) (await import('./' + f + '.mjs')).default(ctx);
 sitemaps();
 console.log(`생일첩 빌드 완료: ${Y0}~${Y1}, 날짜 ${count}장 + 기타 ${urls.pages.length}장, ${((Date.now() - t0) / 1000).toFixed(1)}s${FULL ? '' : ' (부분 빌드)'}`);
 

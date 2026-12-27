@@ -36,16 +36,39 @@ const IC = {
   msg: p('M3 4h18v13h-9l-5 4v-4H3z', Y) + p('M7.5 9h9M7.5 12.500h5'), card: p('M3 5h18v14H3z', W) + p('M3 5l9 8 9-8', R), people: o(8, 8, 3, Y) + o(16.5, 9, 2.5, G) + p('M2.5 20c0-5 2-7.5 5.5-7.500s5.5 2.5 5.5 7.500zM15 13c4-1 6.5 1.5 6.5 7H16')
 };
 const icon = (k) => k === 'flower' ? flowerSvg('앵초', 30) : `<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">${IC[k].replace(/(\.\d)00/g, '$1')}</svg>`;
-export function menu({ today, F, sy, ALMANAC, have }) {
-  const y = today.y, g = [
-    ['age', '나이', [['/age/#table', 'table', `${F}년 나이표`, '몇 년생 몇 살'], ['/age/', 'cake', '만 나이', '살아온 날까지'], ['/school/', 'school', '학년', `${sy}년 몇 학년`], ['/gap/', 'gap', '나이 차이', '몇 살 차이일까'], ['/age/law/', 'law', '몇 살부터', '술·면허·연금'], ['/age/names/', 'name', '나이별 이름', '불혹·지천명'], ['/janchi/', 'party', '환갑·칠순·돌', '잔치 날짜'], ['/generation/', 'gen', '세대', 'X·MZ·알파']]],
-    ['bday', '내 생일', [['/flower/', 'flower', '탄생화', '꽃과 꽃말'], ['/stone/', 'stone', '탄생석', '달마다 보석'], ['/zodiac/', 'star', '별자리', '날짜와 성격'], ['/zodiac/match/', 'match', '별자리 궁합', '두 사람'], ['/moon/', 'moon', '태어난 날 달', '보름달 날짜도'], ['/number/', 'number', '탄생수', '생일 숫자'], ['/ddi/', 'ddi', '띠', `${F}년은 무슨 띠`], ['/biorhythm/', 'wave', '바이오리듬', '오늘 몸·기분']]],
+const groups = ({ today, F, sy, ALMANAC }) => {
+  const y = today.y;
+  return [
+    ['age', '나이', [['/age/#table', 'table', `${F}년 나이표`, '몇 년생 몇 살'], ['/age/', 'cake', '만 나이', '살아온 날까지'], ['/school/', 'school', '학년', `${sy}년 몇 학년`], ['/school/hakbeon/', 'school', '학번 나이', '몇 년생일까'], ['/gap/', 'gap', '나이 차이', '몇 살 차이일까'], ['/age/law/', 'law', '몇 살부터', '술·면허·연금'], ['/age/names/', 'name', '나이별 이름', '불혹·지천명'], ['/janchi/', 'party', '환갑·칠순·돌', '잔치 날짜'], ['/generation/', 'gen', '세대', 'X·MZ·알파']]],
+    ['bday', '내 생일', [['/flower/', 'flower', '탄생화', '꽃과 꽃말'], ['/stone/', 'stone', '탄생석', '달마다 보석'], ['/zodiac/', 'star', '별자리', '날짜와 성격'], ['/zodiac/match/', 'match', '별자리 궁합', '두 사람'], ['/moon/', 'moon', '태어난 날 달', '보름달 날짜도'], ['/number/', 'number', '탄생수', '생일 숫자'], ['/ddi/', 'ddi', '띠', `${F}년은 무슨 띠`], ['/ganji/', 'table', '육십갑자', '연도별 간지'], ['/biorhythm/', 'wave', '바이오리듬', '오늘 몸·기분']]],
     ['date', '날짜 세기', [['/today/', 'today', '오늘 무슨 날', '음력·절기'], ['/week/', 'week', '몇 주차', '오늘·올해'], ['/dday/', 'dday', '디데이·100일', '며칠 남았나'], ['/lunar/', 'lunar', '음력 생일', '양력 10년치'], ['/couple/', 'heart', '연애 기념일', '100일·1주년'], ['/wedding/', 'ring', '결혼기념일', '몇 주년'], ['/army/', 'army', '전역일', '남은 날'], ['/suneung/', 'pencil', '수능', 'D-day'], ['/pregnancy/', 'baby', '임신 주수', '예정일·아기 띠'], ['/memorial/', 'candle', '49재·기일', '날짜 계산']]],
     ['cal', '달력', [[`/cal/${y + 1}/`, 'cal', `${y + 1}년`, '공휴일·음력'], [`/cal/${y}/`, 'cal', `${y}년`, '공휴일'], [`/cal/${y + 2}/`, 'cal', `${y + 2}년`, '설날·추석'], ['/cal/print/', 'print', '달력 인쇄', 'A4 한 장'], ['/cal/print/#wall', 'phone', '배경화면', '휴대폰용'], ...[y, y + 1].filter((k) => ALMANAC[k]).map((k) => [`/holidays/${k}/`, 'rest', `${k}년 연차`, '길게 쉬는 법']), ['/sunrise/', 'sun', '해돋이', '1월 1일 시각']]],
     ['give', '축하하기', [['/message/', 'msg', '축하 문구', '눌러서 복사'], ['/card/', 'card', '축하 카드', '이름 넣어 저장'], ['/my/', 'people', '생일 모음', '가족·친구']]]
   ];
+};
+const cell = ([u, i, t, s]) => `<a href="${u}">${icon(i)}<b>${t}</b><small>${s}</small></a>`;
+/* 도구 쪽 맨 아래 '이어서 보기' — 이어서 찾을 만한 것 넷 */
+const REL = {
+  '/age/': ['/gap/', '/school/', '/age/names/', '/age/law/'], '/age/names/': ['/janchi/', '/age/', '/age/law/', '/generation/'], '/age/law/': ['/age/', '/school/', '/age/names/', '/gap/'],
+  '/generation/': ['/age/', '/gap/', '/ganji/', '/school/hakbeon/'], '/school/': ['/school/hakbeon/', '/age/', '/suneung/', '/age/law/'], '/school/hakbeon/': ['/school/', '/gap/', '/age/', '/generation/'],
+  '/gap/': ['/age/', '/zodiac/match/', '/couple/', '/number/'], '/janchi/': ['/lunar/', '/message/', '/card/', '/age/names/'], '/flower/': ['/stone/', '/zodiac/', '/moon/', '/number/'],
+  '/stone/': ['/flower/', '/zodiac/', '/number/', '/message/'], '/zodiac/': ['/zodiac/match/', '/flower/', '/stone/', '/number/'], '/zodiac/match/': ['/number/', '/gap/', '/couple/', '/zodiac/'],
+  '/moon/': ['/lunar/', '/today/', '/flower/', '/sunrise/'], '/number/': ['/zodiac/', '/flower/', '/biorhythm/', '/zodiac/match/'], '/ddi/': ['/ganji/', '/gap/', '/age/', '/zodiac/'], '/ganji/': ['/ddi/', '/janchi/', '/lunar/', '/age/names/'],
+  '/biorhythm/': ['/number/', '/zodiac/', '/moon/', '/today/'], '/today/': ['/week/', '/dday/', '/moon/', '/lunar/'], '/week/': ['/today/', '/dday/', '/pregnancy/', '/cal/print/'], '/dday/': ['/couple/', '/week/', '/today/', '/suneung/'],
+  '/lunar/': ['/janchi/', '/my/', '/moon/', '/memorial/'], '/couple/': ['/dday/', '/zodiac/match/', '/message/', '/wedding/'], '/wedding/': ['/couple/', '/card/', '/dday/', '/janchi/'], '/army/': ['/dday/', '/age/', '/week/', '/couple/'],
+  '/suneung/': ['/school/', '/dday/', '/school/hakbeon/', '/message/'], '/pregnancy/': ['/janchi/', '/ddi/', '/stone/', '/flower/'], '/memorial/': ['/lunar/', '/dday/', '/today/', '/janchi/'],
+  '/message/': ['/card/', '/flower/', '/stone/', '/my/'], '/card/': ['/message/', '/janchi/', '/flower/', '/my/'], '/my/': ['/lunar/', '/message/', '/dday/', '/card/'], '/sunrise/': ['/moon/', '/today/', '/cal/print/', '/ddi/']
+};
+export function related(url, c) {
+  const L = REL[url]; if (!L) return '';
+  const all = new Map(groups(c).flatMap((g) => g[2]).map((x) => [x[0], x]));
+  const pick = L.filter((u) => all.has(u) && c.have(u)).map((u) => all.get(u));
+  return pick.length < 2 ? '' : `<section class="rel"><h2>이어서 보기</h2><style>.rl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.rl a{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;column-gap:8px;padding:11px 10px;background:var(--card);border:1px solid var(--line-soft);border-radius:12px;color:var(--ink);text-decoration:none}.rl svg{grid-row:1/3}.rl b{font-size:14.5px;line-height:1.3}.rl small{font-size:12px;color:var(--muted);line-height:1.35}@media(min-width:560px){.rl{grid-template-columns:repeat(4,minmax(0,1fr))}}</style><div class="rl">${pick.map(cell).join('')}</div></section>`;
+}
+export function menu(c) {
+  const { have } = c, g = groups(c);
   return `<style>.mn-j{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin-top:12px}.mn-j a{flex:none;display:flex;align-items:center;min-height:40px;padding:0 15px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:14.5px;font-weight:600;text-decoration:none}
 .mn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.mn a{display:block;padding:12px 5px 10px;text-align:center;background:var(--card);border:1px solid var(--line-soft);border-radius:12px;color:var(--ink);text-decoration:none}.mn a:hover{border-color:var(--underline)}.mn svg{display:block;margin:0 auto 6px}.mn b{display:block;font-size:14.5px;line-height:1.3}.mn small{display:block;margin-top:2px;font-size:12px;color:var(--muted);line-height:1.35}@media(min-width:560px){.mn{grid-template-columns:repeat(4,1fr)}}</style>
 <nav class="mn-j" aria-label="갈래">${g.map(([id, n]) => `<a href="#m-${id}">${n}</a>`).join('')}</nav>
-${g.map(([id, n, L]) => `<section id="m-${id}"><h2>${n}</h2><div class="mn">${L.filter((x) => have(x[0])).map(([u, i, t, s]) => `<a href="${u}">${icon(i)}<b>${t}</b><small>${s}</small></a>`).join('')}</div></section>`).join('\n')}`;
+${g.map(([id, n, L]) => `<section id="m-${id}"><h2>${n}</h2><div class="mn">${L.filter((x) => have(x[0])).map(cell).join('')}</div></section>`).join('\n')}`;
 }

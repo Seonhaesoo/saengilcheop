@@ -37,7 +37,7 @@
   function fit(x, t, w, size, font) { do { x.font = font.replace('#', size); size -= 2; } while (x.measureText(t).width > w && size > 20); }
   function draw() {
     var c = document.createElement('canvas'); c.width = c.height = S;
-    var x = c.getContext('2d'), list = cells(), rows = Math.ceil(list.length / 2), top = 330, H = Math.min(270, Math.floor((S - top - 90) / rows)), W = 455;
+    var x = c.getContext('2d'), list = cells(), rows = Math.ceil(list.length / 2), top = list.length > 6 ? 290 : 330, H = Math.min(270, Math.floor((S - top - 90) / rows)), W = 455;
     x.fillStyle = '#F6F1E8'; x.fillRect(0, 0, S, S);
     x.strokeStyle = '#B8382D'; x.lineWidth = 4; x.strokeRect(36, 36, S - 72, S - 72);
     x.textAlign = 'center'; x.textBaseline = 'middle';
@@ -46,10 +46,10 @@
     list.forEach(function (f, i) {
       var last = i === list.length - 1 && list.length % 2, X = last ? (S - W) / 2 : 75 + (i % 2) * (W + 20), Y = top + Math.floor(i / 2) * H, m = X + W / 2, h = H - 20;
       x.fillStyle = '#FFFDF8'; x.fillRect(X, Y, W, h); x.strokeStyle = '#E6DCC9'; x.lineWidth = 2; x.strokeRect(X, Y, W, h);
-      x.fillStyle = '#6E6455'; x.font = '400 26px ' + SANS; x.fillText(f.k, m, Y + h * 0.2);
-      x.fillStyle = '#211C15'; fit(x, f.v, W - (f.gem ? 110 : 40), 50, '700 #px ' + SERIF); x.fillText(f.v, m + (f.gem ? 24 : 0), Y + h * (f.s ? 0.51 : 0.62));
+      x.fillStyle = '#6E6455'; x.font = '400 26px ' + SANS; x.fillText(f.k, m, Y + h * 0.18);
+      x.fillStyle = '#211C15'; fit(x, f.v, W - (f.gem ? 110 : 40), h < 180 ? 42 : 50, '700 #px ' + SERIF); x.fillText(f.v, m + (f.gem ? 24 : 0), Y + h * (f.s ? 0.51 : 0.62));
       if (f.gem) { var w = x.measureText(f.v).width; x.beginPath(); x.arc(m + 24 - w / 2 - 34, Y + h * 0.51, 17, 0, 7); x.fillStyle = f.gem; x.fill(); x.strokeStyle = '#C9BDA6'; x.stroke(); }
-      if (f.s) { x.fillStyle = '#6E6455'; fit(x, f.s, W - 40, 27, '400 #px ' + SANS); x.fillText(f.s, m, Y + h * 0.8); }
+      if (f.s) { x.fillStyle = '#6E6455'; fit(x, f.s, W - 40, h < 180 ? 24 : 27, '400 #px ' + SANS); x.fillText(f.s, m, Y + h * 0.83); }
     });
     x.fillStyle = '#8B8070'; x.font = '400 24px ' + SANS; x.fillText('saengil.sajucheop.com', S / 2, S - 68);
     return c;
