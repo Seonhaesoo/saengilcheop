@@ -122,4 +122,23 @@ ${box('tr', `${today.m}월 ${today.d}일 탄생목`, t[0], `뜻은 ‘${t[1]}’
     [['한 나무가 두 번 나오는 까닭은요?', '한 해를 반으로 나눠 여섯 달 뒤에 같은 나무가 다시 와요. 포플러만 세 번 나와요.'], ['날짜가 하루뿐인 나무도 있어요.', '참나무(3월 21일), 자작나무(6월 24일), 올리브나무(9월 23일), 너도밤나무(12월 22일)예요. 봄가을에 낮과 밤이 같아지는 날과 하지, 동지 무렵에 하나씩 두었어요.'], ['보리수가 라임나무로 적힌 곳도 있던데요?', '영어로 린덴을 라임트리라고도 불러서 생긴 일이에요. 열매 라임이 열리는 나무와는 달라요.']],
     { over: '생일첩 · 내 생일', note: '<p class="note"><a href="/flower/">탄생화</a> · <a href="/stone/">탄생석</a> · <a href="/zodiac/">별자리</a></p>' });
   }
+
+  /* ---------- 어린이집·유치원 반 ---------- */
+  {
+    const S = today.m >= 10 ? today.y + 1 : today.y, seat = [3, 5, 7, 15, 20, 20], y0 = S - 4, by = (k, s) => (k ? `${s - 1 - k}년생` : `${s - 1}년생~`);
+    const LAW = 'https://www.easylaw.go.kr/CSA/template/hwp/csm/3187/1-2-2-1/parsed/content.view.html';
+    page('/school/kids/', '어린이집 반 나이', `${S}년 어린이집 반 나이 — 몇 년생이 몇 세반, 유치원은 몇 살부터`, `태어난 해를 고르면 ${S}년 3월에 어린이집 몇 세반인지, 유치원은 언제부터 갈 수 있는지, 초등학교는 언제 들어가는지 나와요. ${S - 1}년생은 0세반, ${S - 4}년생은 3세반이에요.`, `${S}년 어린이집, 몇 세반일까?`, `
+<form class="form lb" id="kd-form" data-s="${S}"><div class="lb-row" style="grid-template-columns:1fr"><label>아이가 태어난 해<select name="y">${Array.from({ length: 7 }, (_, i) => S - i).map((y) => `<option value="${y}"${y === y0 ? ' selected' : ''}>${y}년</option>`).join('')}</select></label></div></form>
+${box('kd', `${y0}년생은 ${S}년 3월에`, X.kids(y0, S), `초등학교는 ${y0 + 7}년 3월에 들어가요`)}
+<style>.app .kd.jc-t:not(.jc-y) th{width:auto}.app .kd.jc-t:not(.jc-y) td:last-child{font-weight:400;font-size:13.5px}</style>
+<table class="jc-t kd" style="margin-top:10px"><thead><tr><th>새 학기</th><th>반</th><th></th></tr></thead><tbody id="kd-r">${X.kidRows(y0, S)}</tbody></table>
+<section><h2>반마다 몇 년생</h2>
+<table class="jc-t jc-y"><thead><tr><th>반</th><th>${S}년 3월</th><th>${S - 1}년 3월</th></tr></thead><tbody>${seat.map((n, k) => `<tr><td><b>${k}세반</b><small>한 반 ${n}명</small></td><td><b>${by(k, S)}</b></td><td>${by(k, S - 1)}</td></tr>`).join('')}</tbody></table>
+<p class="note">같은 해에 태어난 아이끼리 한 반이에요. 한 반 아이 수는 선생님 한 명이 보는 수예요. <a href="${LAW}" rel="noopener">찾기쉬운 생활법령</a>에 실린 2026년도 보육사업안내를 따랐고, ${S > 2026 ? `${S}년은 같은 규칙으로 한 해 밀어 셈했어요. 새 안내가 나오면 달라질 수 있으니 ` : ''}어린이집에도 확인하세요.</p></section>`,
+    [['왜 우리 나이와 반 이름이 다른가요?', '반 이름은 새 학기 전해에 몇 살이었는지로 붙어요. 그래서 3세반 아이는 다니는 동안 만 4세가 돼요.'],
+      ['1~2월생은 위 반에 갈 수 있나요?', '부모가 신청하면 예외로 한 살 위 반에 갈 수 있어요. 어린이집에 신청서를 내면 돼요.'],
+      ['유치원은 몇 살부터 가나요?', `만 3세부터예요. ${S}년 3월에는 ${S - 4}년생이 처음 들어가고, ${S - 6}년생까지 다녀요.`],
+      [`${S - 6}년생 다음은 어디로 가나요?`, `${S + 1}년 3월에 초등학교에 들어가요. ${S}년에 들어가는 아이는 ${S - 7}년생이에요.`]],
+    { up: { name: '학년 계산기', url: '/school/' }, note: '<p class="note"><a href="/school/entry/">초등학교 입학 안내</a> · <a href="/school/">학년 계산기</a> · <a href="https://bodyzip.com/baby/">아기 개월수와 예방접종</a>(바디집)</p>' });
+  }
 }

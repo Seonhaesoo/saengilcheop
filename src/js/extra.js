@@ -47,7 +47,10 @@
     for (var i = 0; i < TREES.length; i++) for (var j = 2; j < TREES[i].length; j++) { var r = TREES[i][j]; if (r[0] <= r[1] ? k >= r[0] && k <= r[1] : k >= r[0] || k <= r[1]) return i; }
     return -1;
   }
-  var api = { dn: dn, iso: iso, wd: wd, months: months, work: work, addWork: addWork, excel: excel, early: early, TREES: TREES, tree: tree, num: num, ko: ko };
+  /* 어린이집·유치원 반 — S년 3월 새 학기에 y년생. 같은 해에 태어난 아이끼리, 0세반은 한 해 전 1월 1일 뒤에 태어난 아이 (2026년도 보육사업안내 62쪽) */
+  function kids(y, S) { var k = S - 1 - y; return y > S ? '태어나기 전' : k <= 0 ? '0세반' : k <= 5 ? k + '세반' : k <= 11 ? '초등학교 ' + (k - 5) + '학년' : '중학교부터'; }
+  function kidRows(y, S) { var o = ''; for (var s = Math.max(S, y); s <= y + 7; s++) o += '<tr' + (s === S ? ' class="sub"' : '') + '><td>' + s + '년 3월</td><td><b>' + kids(y, s) + '</b></td><td>' + (s - y >= 4 && s - y <= 6 ? '유치원도 돼요' : '') + '</td></tr>'; return o; }
+  var api = { kids: kids, kidRows: kidRows, dn: dn, iso: iso, wd: wd, months: months, work: work, addWork: addWork, excel: excel, early: early, TREES: TREES, tree: tree, num: num, ko: ko };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
 
   var doc = root.document, $ = function (i) { return doc.getElementById(i); }, now = new Date(), TODAY = Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / DAY), f;
@@ -90,6 +93,12 @@
     var y = +f.elements.y.value, m = +f.elements.m.value, r = early(y, m), Y = now.getFullYear(), yy = p2(y % 100);
     $('er-s').textContent = y + '년 ' + m + '월생'; $('er-b').textContent = r.early ? '빠른 ' + yy + ' 맞아요' : '빠른년생이 아니에요';
     $('er-t').textContent = (r.early ? y - 1 + '년생과 같은 학년' : y + '년생끼리 같은 학년') + ' · ' + r.elem + '년 초등학교 입학 · ' + p2(r.univ % 100) + '학번 · 술은 ' + r.drink + '년 1월 1일부터' + (r.drink <= Y ? '(지남)' : '') + (y === 2003 && m <= 2 ? ' · 일찍 넣은 집은 2002년생과 같은 학년' : '');
+  });
+
+  /* ---------- /school/kids/ ---------- */
+  if ((f = $('kd-form'))) on(f, function (f) {
+    var y = +f.elements.y.value, S = +f.getAttribute('data-s');
+    $('kd-s').textContent = y + '년생은 ' + S + '년 3월에'; $('kd-b').textContent = kids(y, S); $('kd-t').textContent = '초등학교는 ' + (y + 7) + '년 3월에 들어가요'; $('kd-r').innerHTML = kidRows(y, S);
   });
 
   /* ---------- /tree/ ---------- */

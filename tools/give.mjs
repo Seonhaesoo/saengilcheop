@@ -113,7 +113,7 @@ ${GIFTS.map(([id, nm, G], i) => `<div class="gf-g${i ? '' : ' on'}" id="${id}"><
 <section>
 <h2>날에 맞춰 고르기</h2>
 <table class="jc-t jc-y gf-d"><tbody>
-<tr><td><b>100일·200일</b></td><td>커플 양말이나 둘이 찍은 사진. 값보다 날짜를 기억한 게 선물이에요. <a href="/couple/">날짜 세기</a></td></tr>
+<tr><td><b>100·200일</b></td><td>커플 양말이나 둘이 찍은 사진. 값보다 날짜를 기억한 게 선물이에요. <a href="/couple/">날짜 세기</a></td></tr>
 <tr><td><b>1,000일</b></td><td>반지나 하루 여행. 미리 요일을 봐 두세요. <a href="/dday/">며칠 남았나</a></td></tr>
 <tr><td><b>성년의 날</b></td><td>장미, 향수에 편지 한 장. 5월 셋째 월요일이에요.</td></tr>
 <tr><td><b>돌잔치</b></td><td>한두 치수 큰 옷이나 봉투. 금반지는 부담되면 여럿이 모아서요. <a href="/janchi/">돌 날짜</a></td></tr>
