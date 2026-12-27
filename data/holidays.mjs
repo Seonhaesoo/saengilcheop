@@ -22,7 +22,7 @@ export const ELECTIONS = {
 export const ALMANAC = {
   2027: { published: '2026-06-29', by: '우주항공청', total: 72, rest: 119, long: 10, href: 'https://astro.kasi.re.kr/life/post/calendarData?year=2027' }
 };
-export const SUBST_NOTE ='대체공휴일은 삼일절·제헌절·광복절·개천절·한글날·노동절·어린이날·부처님오신날·성탄절이 토·일요일이나 다른 공휴일과 겹칠 때, 설·추석 연휴는 일요일이나 다른 공휴일과 겹칠 때 그 다음 첫 번째 평일에 붙습니다. 노동절(5월 1일)과 제헌절(7월 17일)은 2026년부터 공휴일입니다. 신정·현충일·선거일은 대체공휴일이 없고, 정부가 따로 정하는 임시공휴일은 포함하지 않았습니다.';
+export const SUBST_NOTE ='대체공휴일은 삼일절·제헌절·광복절·개천절·한글날·노동절·어린이날·부처님오신날·성탄절이 토·일요일이나 다른 공휴일과 겹칠 때, 설·추석 연휴는 일요일이나 다른 공휴일과 겹칠 때 그 다음 첫 번째 평일에 붙어요. 노동절(5월 1일)과 제헌절(7월 17일)은 2026년부터 공휴일이에요. 신정·현충일·선거일은 대체공휴일이 없고, 정부가 따로 정하는 임시공휴일은 넣지 않았어요.';
 
 /* h: { lunarToSolar(y,m,d) → {y,m,d}, weekday(y,m,d) → 0(일)~6(토), addDays({y,m,d}, n) → {y,m,d} } */
 export function holidaysOf(y, h) {

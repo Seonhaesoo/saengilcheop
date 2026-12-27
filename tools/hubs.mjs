@@ -128,13 +128,13 @@ export function buildHubs(c) {
     const title = `${y}년 달력·공휴일 — 대체공휴일 ${subs.length}일, 설날·추석 연휴, 3일 이상 연휴 ${long.length}번 (${g.kor}년 ${colorDdi(y)})`;
     const desc = `${y} 공휴일 ${govTotal}일(일요일 포함), 대체공휴일 ${subs.length}일${subs.length ? '(' + subs.map(md).join('·') + ')' : ''}. 설 연휴 ${runMd(seolRun, seol)}, 추석 연휴 ${runMd(chuRun, chu)}, 3일 이상 연휴 ${long.length}번, 주 5일 기준 쉬는 날 ${restDays}일. ${leaveUrl ? '연차 붙이기 꿀팁, ' : '연차 하루로 길어지는 징검다리, '}24절기·손없는 날까지 ${y}년 달력 한 장에.`;
     const faq = [
-      [`${y}년 공휴일은 며칠인가요?`, `일요일 ${sundays}일을 포함한 관공서 공휴일은 ${govTotal}일입니다. 일요일이 아닌 공휴일·대체공휴일이 ${govTotal - sundays}일이고, 그중 토요일과 겹치지 않아 실제로 평일에 쉬는 날은 ${weekdayHol}일입니다. 정부가 따로 지정하는 임시공휴일이 생기면 더 늘어납니다.`],
-      [`${y}년 대체공휴일은 언제인가요?`, subs.length ? subs.map((h) => `${h.m}월 ${h.d}일(${W1(weekday(h.y, h.m, h.d))}, ${h.base.replace(' 연휴', '')})`).join(', ') + `로 모두 ${subs.length}일입니다.` : '토·일요일과 겹치는 대상 공휴일이 없어 대체공휴일이 없는 해입니다.'],
-      [`${y}년 설 연휴와 추석 연휴는 언제인가요?`, `설 연휴는 ${runTxt(seolRun, seol)}, 추석 연휴는 ${runTxt(chuRun, chu)}입니다.`],
-      [`${y}년에 쉬는 날은 모두 며칠인가요?`, `토·일요일만 쉬는 주 5일 근무 기준으로 ${restDays}일입니다. 토·일요일 ${days.filter((x) => x.w === 0 || x.w === 6).length}일에 평일 공휴일 ${weekdayHol}일을 더한 수입니다.`],
-      [`${y}년 3일 이상 연휴는 몇 번인가요?`, `${long.length}번입니다. ${long.map((b) => `${b.from.m}/${b.from.d}~${b.to.m}/${b.to.d}`).join(', ')}.`]
+      [`${y}년 공휴일은 며칠인가요?`, `일요일 ${sundays}일을 포함한 관공서 공휴일은 ${govTotal}일이에요. 일요일이 아닌 공휴일·대체공휴일이 ${govTotal - sundays}일이고, 그중 토요일과 겹치지 않아 실제로 평일에 쉬는 날은 ${weekdayHol}일이에요. 정부가 따로 지정하는 임시공휴일이 생기면 더 늘어나요.`],
+      [`${y}년 대체공휴일은 언제인가요?`, subs.length ? subs.map((h) => `${h.m}월 ${h.d}일(${W1(weekday(h.y, h.m, h.d))}, ${h.base.replace(' 연휴', '')})`).join(', ') + `로 모두 ${subs.length}일이에요.` : '토·일요일과 겹치는 대상 공휴일이 없어 대체공휴일이 없는 해예요.'],
+      [`${y}년 설 연휴와 추석 연휴는 언제인가요?`, `설 연휴는 ${runTxt(seolRun, seol)}, 추석 연휴는 ${runTxt(chuRun, chu)}이에요.`],
+      [`${y}년에 쉬는 날은 모두 며칠인가요?`, `토·일요일만 쉬는 주 5일 근무 기준으로 ${restDays}일이에요. 토·일요일 ${days.filter((x) => x.w === 0 || x.w === 6).length}일에 평일 공휴일 ${weekdayHol}일을 더한 수예요.`],
+      [`${y}년 3일 이상 연휴는 몇 번인가요?`, `${long.length}번이에요. ${long.map((b) => `${b.from.m}/${b.from.d}~${b.to.m}/${b.to.d}`).join(', ')}.`]
     ];
-    if (leaveUrl) faq.push([`${y}년 연차는 언제 쓰면 좋나요?`, `연휴 앞뒤의 징검다리 평일에 쓰면 적은 연차로 길게 쉴 수 있습니다. 날짜별 계산은 생일첩 '${y} 연차 꿀팁' 페이지에 정리했습니다.`]);
+    if (leaveUrl) faq.push([`${y}년 연차는 언제 쓰면 좋나요?`, `연휴 앞뒤의 징검다리 평일에 쓰면 적은 연차로 길게 쉴 수 있어요. 날짜별 계산은 생일첩 '${y} 연차 꿀팁' 페이지에 정리했어요.`]);
     const body = `
 <div class="overline">생일첩 · 달력</div>
 <h1>${y}년 달력 · 공휴일</h1>
@@ -157,20 +157,20 @@ ${leaveUrl ? `<p class="callout"><a href="${leaveUrl}"><b>${y} 연차 꿀팁</b>
 ${long.length ? `<div class="tw"><table><thead><tr><th>기간</th><th>쉬는 날</th><th>공휴일</th></tr></thead><tbody>${long.map((b) => `<tr${b.len >= 4 ? ' class="sub"' : ''}><td><b style="white-space:nowrap">${b.from.m}.${b.from.d}(${W1(b.from.w)}) ~ ${b.to.m}.${b.to.d}(${W1(b.to.w)})</b></td><td>${b.len}일</td><td class="note">${b.names.length ? b.names.join(', ') : '주말'}</td></tr>`).join('')}</tbody></table></div>` : '<p>없음</p>'}
 <h3>연차 하루로 길어지는 날</h3>
 <ul>${bridges.map((b) => `<li><b>${b.day.m}월 ${b.day.d}일(${W1(b.day.w)})</b>에 연차를 쓰면 ${b.from.m}월 ${b.from.d}일 ~ ${b.to.m}월 ${b.to.d}일 <b>${b.len}일</b> 연휴${b.names.length ? ' · ' + b.names.join(', ') : ''}</li>`).join('') || '<li>없음</li>'}</ul>
-${leaveUrl ? `<p class="note">연차 2~4일로 9~10일을 쉬는 방법은 <a href="${leaveUrl}">${y} 연차 꿀팁</a>에 연휴별로 정리했습니다.</p>` : ''}
+${leaveUrl ? `<p class="note">연차 2~4일로 9~10일을 쉬는 방법은 <a href="${leaveUrl}">${y} 연차 꿀팁</a>에 연휴별로 정리했어요.</p>` : ''}
 </section>
 
 <section>
 <h2>${y}년 공휴일 표</h2>
 ${holYearTable(hol)}
 <p class="note">${SUBST_NOTE}</p>
-${y === 2027 || y === 2028 ? `<p class="note">일정을 적을 달력이 필요하면 <a href="https://filecheop.com/excel-calendar/">${y}년 엑셀 달력</a>(파일첩)에 공휴일이 표시되어 있습니다.</p>` : ''}
-<p class="note">${alm ? `출처: ${alm.by} '${y}년도 월력요항'(${alm.published.slice(0, 4)}년 ${+alm.published.slice(5, 7)}월 ${+alm.published.slice(8)}일 관보 게재)과 대조했습니다. 월력요항 기준 공휴일 ${alm.total}일, 3일 이상 연휴 ${alm.long}번, 주 5일 기준 쉬는 날 ${alm.rest}일로 이 페이지의 계산과 같습니다. <a href="${alm.href}" rel="noopener">한국천문연구원 ${y}년 달력자료</a> · <a href="${LAW_HOL}" rel="noopener">관공서의 공휴일에 관한 규정</a>` : `「<a href="${LAW_HOL}" rel="noopener">관공서의 공휴일에 관한 규정</a>」으로 계산한 날짜입니다.${y > today.y ? ` ${y}년 월력요항은 보통 ${y - 1}년 6월쯤 우주항공청이 발표하며, 발표되면 대조해 고칩니다.` : ''}`}</p>
+${y === 2027 || y === 2028 ? `<p class="note">일정을 적을 달력이 필요하면 <a href="https://filecheop.com/excel-calendar/">${y}년 엑셀 달력</a>(파일첩)에 공휴일이 표시돼 있어요.</p>` : ''}
+<p class="note">${alm ? `출처: ${alm.by} '${y}년도 월력요항'(${alm.published.slice(0, 4)}년 ${+alm.published.slice(5, 7)}월 ${+alm.published.slice(8)}일 관보 게재)과 맞춰 봤어요. 월력요항 기준 공휴일 ${alm.total}일, 3일 이상 연휴 ${alm.long}번, 주 5일 기준 쉬는 날 ${alm.rest}일로 이 페이지의 계산과 같아요. <a href="${alm.href}" rel="noopener">한국천문연구원 ${y}년 달력자료</a> · <a href="${LAW_HOL}" rel="noopener">관공서의 공휴일에 관한 규정</a>` : `「<a href="${LAW_HOL}" rel="noopener">관공서의 공휴일에 관한 규정</a>」으로 계산한 날짜예요.${y > today.y ? ` ${y}년 월력요항은 보통 ${y - 1}년 6월쯤 우주항공청이 발표하며, 발표되면 대조해 고쳐요.` : ''}`}</p>
 </section>
 
 <section>
 <h2>${y}년 월별 달력</h2>
-<p class="note">날짜 아래는 그 날의 일진(60갑자)과 음력 날짜. 붉은 칸은 공휴일, 붉은 글씨 날짜는 절기(절입일), 테두리가 진한 날은 손없는 날입니다. 날짜를 누르면 ${y <= today.y ? '지난 날은 그 날 태어난 사람의 생일 페이지, ' : ''}${inSaju ? '앞으로의 날은 사주첩의 그 날 일진 풀이' : '상세 페이지'}로 이어집니다.</p>
+<p class="note">날짜 아래는 그 날의 일진(60갑자)과 음력 날짜. 붉은 칸은 공휴일, 붉은 글씨 날짜는 절기(절입일), 테두리가 진한 날은 손없는 날이에요. 날짜를 누르면 ${y <= today.y ? '지난 날은 그 날 태어난 사람의 생일 페이지, ' : ''}${inSaju ? '앞으로의 날은 사주첩의 그 날 일진 풀이' : '상세 페이지'}로 이어져요.</p>
 ${Array.from({ length: 12 }, (_, i) => i + 1).map((m) => `<h3><a href="${calUrl(y, m)}">${m}월</a> <span class="note">${uniq(hol.filter((h) => h.m === m).map((h) => shortName(h.name))).join(' · ')}</span></h3>${calGrid(y, m)}`).join('')}
 </section>
 
@@ -180,9 +180,9 @@ ${Array.from({ length: 12 }, (_, i) => i + 1).map((m) => `<h3><a href="${calUrl(
   <li><strong>설날</strong> (음력 1월 1일): ${seol.m}월 ${seol.d}일 ${WD[weekday(y, seol.m, seol.d)]} · 연휴 ${runTxt(seolRun, seol)}</li>
   <li><strong>부처님오신날</strong> (음력 4월 8일): ${bud.m}월 ${bud.d}일 ${WD[weekday(y, bud.m, bud.d)]}</li>
   <li><strong>추석</strong> (음력 8월 15일): ${chu.m}월 ${chu.d}일 ${WD[weekday(y, chu.m, chu.d)]} · 연휴 ${runTxt(chuRun, chu)}</li>
-  <li><strong>윤달</strong>: ${leapM ? `음력 윤${leapM}월이 있는 해입니다.` : '없는 해입니다.'}</li>
+  <li><strong>윤달</strong>: ${leapM ? `음력 윤${leapM}월이 있는 해예요.` : '없는 해예요.'}</li>
 </ul>
-<p class="note">띠는 설날(${seol.m}월 ${seol.d}일)에 ${ddiOfYear(y - 1).animal}에서 ${ddi.animal}로 바뀌고, 사주에서는 입춘(${(() => { const t = terms.find((x) => x.name === '입춘'); return `${t.m}월 ${t.d}일 ${pad(t.hh)}:${pad(t.mm)}`; })()})부터 ${g.kor}년으로 봅니다. <a href="${yearUrl(Math.min(y, Y1))}">${Math.min(y, Y1)}년생 나이·띠 보기</a></p>
+<p class="note">띠는 설날(${seol.m}월 ${seol.d}일)에 ${ddiOfYear(y - 1).animal}에서 ${ddi.animal}로 바뀌고, 사주에서는 입춘(${(() => { const t = terms.find((x) => x.name === '입춘'); return `${t.m}월 ${t.d}일 ${pad(t.hh)}:${pad(t.mm)}`; })()})부터 ${g.kor}년으로 봐요. <a href="${yearUrl(Math.min(y, Y1))}">${Math.min(y, Y1)}년생 나이·띠 보기</a></p>
 </section>
 
 <section>
@@ -190,7 +190,7 @@ ${Array.from({ length: 12 }, (_, i) => i + 1).map((m) => `<h3><a href="${calUrl(
 <div class="tw"><table><thead><tr><th>절기</th><th>날짜</th><th>요일</th><th>시각(KST)</th></tr></thead><tbody>
 ${terms.map((t) => `<tr><td><b>${t.name}</b>${t.jeol ? ' <span class="note">절</span>' : ''}</td><td>${t.m}월 ${t.d}일</td><td class="${wdCls(weekday(t.y, t.m, t.d))}">${WD[weekday(t.y, t.m, t.d)]}</td><td>${pad(t.hh)}:${pad(t.mm)}</td></tr>`).join('')}
 </tbody></table></div>
-<p class="note">'절'로 표시한 12절기는 사주의 월주가 바뀌는 기준 시각입니다.${inSaju ? ` <a href="${SAJU}/jeolgi/${y}/">사주첩 ${y}년 절기 풀이</a>` : ''}</p>
+<p class="note">'절'로 표시한 12절기는 사주의 월주가 바뀌는 기준 시각이에요.${inSaju ? ` <a href="${SAJU}/jeolgi/${y}/">사주첩 ${y}년 절기 풀이</a>` : ''}</p>
 </section>
 
 <section>
@@ -198,13 +198,13 @@ ${terms.map((t) => `<tr><td><b>${t.name}</b>${t.jeol ? ' <span class="note">절<
 <div class="tw"><table><thead><tr><th>월</th><th>손없는 날 (양력)</th></tr></thead><tbody>
 ${sonByMonth.map((ds, i) => `<tr><td>${i + 1}월</td><td>${ds.map((d) => `<a href="${calUrl(y, i + 1)}">${d}일</a>`).join(', ') || '-'}</td></tr>`).join('')}
 </tbody></table></div>
-<p class="note">음력 9·10·19·20·29·30일이 손없는 날입니다. 이사·개업·혼례처럼 큰일을 잡을 때 참고하는 날입니다.${inSaju ? ` <a href="${SAJU}/son/${y}-01/">사주첩 손없는날 달력</a>` : ''}</p>
+<p class="note">음력 9·10·19·20·29·30일이 손없는 날이에요. 이사·개업·혼례처럼 큰일을 잡을 때 참고하는 날이에요.${inSaju ? ` <a href="${SAJU}/son/${y}-01/">사주첩 손없는날 달력</a>` : ''}</p>
 </section>
 
 <section>
 <h2>${y}년 삼재 띠</h2>
-<p>${y}년 ${g.kor}년은 <strong>${sj.ddi.map((i) => DDI[i].animal).join('·')}</strong>의 <strong>${sj.stage}</strong>입니다. 삼재는 3년 동안 이어지며 들삼재(첫해)·눌삼재(둘째 해)·날삼재(마지막 해)로 부릅니다. ${sj.stage === '들삼재' ? '이 해에 들어와 ' + (y + 2) + '년에 나갑니다.' : sj.stage === '눌삼재' ? (y - 1) + '년에 들어와 ' + (y + 1) + '년에 나갑니다.' : (y - 2) + '년에 들어와 이 해에 나갑니다.'}</p>
-<p class="note">삼재는 띠(연지)만 보는 민속 관념이고, 실제 운의 흐름은 사주 전체로 봅니다. <a href="${SAJU}/samjae/">사주첩 삼재 계산기</a></p>
+<p>${y}년 ${g.kor}년은 <strong>${sj.ddi.map((i) => DDI[i].animal).join('·')}</strong>의 <strong>${sj.stage}</strong>예요. 삼재는 3년 동안 이어지며 들삼재(첫해)·눌삼재(둘째 해)·날삼재(마지막 해)로 불러요. ${sj.stage === '들삼재' ? '이 해에 들어와 ' + (y + 2) + '년에 나가요.' : sj.stage === '눌삼재' ? (y - 1) + '년에 들어와 ' + (y + 1) + '년에 나가요.' : (y - 2) + '년에 들어와 이 해에 나가요.'}</p>
+<p class="note">삼재는 띠(연지)만 보는 민속 관념이고, 실제 운의 흐름은 사주 전체로 봐요. <a href="${SAJU}/samjae/">사주첩 삼재 계산기</a></p>
 </section>
 
 <section>
@@ -237,19 +237,19 @@ ${yearsNav(y)}
     const body = `
 <div class="overline"><a href="${calUrl(y)}">${y}년 달력</a> · ${m}월</div>
 <h1>${y}년 ${m}월 달력</h1>
-<p class="lead">${y}년 ${m}월 1일은 ${WD[days[0].w]}로 시작해 ${dim(y, m)}일 ${WD[days[days.length - 1].w]}에 끝납니다. 음력으로는 ${l0 ? `${l0.y}년 ${l0.leap ? '윤' : ''}${l0.m}월 ${l0.d}일` : ''}부터 ${l1 ? `${l1.leap ? '윤' : ''}${l1.m}월 ${l1.d}일` : ''}까지입니다. ${hol.length ? '이 달의 공휴일은 ' + uniq(hol.map((h) => `${h.d}일(${W1(weekday(y, m, h.d))}) ${shortName(h.name)}`)).join(', ') + '입니다.' : '이 달에는 공휴일이 없습니다.'}</p>
+<p class="lead">${y}년 ${m}월 1일은 ${WD[days[0].w]}로 시작해 ${dim(y, m)}일 ${WD[days[days.length - 1].w]}에 끝나요. 음력으로는 ${l0 ? `${l0.y}년 ${l0.leap ? '윤' : ''}${l0.m}월 ${l0.d}일` : ''}부터 ${l1 ? `${l1.leap ? '윤' : ''}${l1.m}월 ${l1.d}일` : ''}까지예요. ${hol.length ? '공휴일은 ' + uniq(hol.map((h) => `${h.d}일(${W1(weekday(y, m, h.d))}) ${shortName(h.name)}`)).join(', ') + '이 있어요.' : '이 달에는 공휴일이 없어요.'}</p>
 <section>
 ${calGrid(y, m)}
-<p class="note">날짜 아래는 일진(60갑자)과 음력 날짜 또는 공휴일·절기 이름. 붉은 칸은 공휴일, 테두리가 진한 날은 손없는 날입니다.</p>
+<p class="note">날짜 아래는 일진(60갑자)과 음력 날짜 또는 공휴일·절기 이름. 붉은 칸은 공휴일, 테두리가 진한 날은 손없는 날이에요.</p>
 ${printLinks(y, m)}
 </section>
 <section>
 <h2>${m}월의 공휴일</h2>
-${hol.length ? holTable(hol) : '<p>공휴일이 없는 달입니다.</p>'}
+${hol.length ? holTable(hol) : '<p>공휴일이 없는 달이에요.</p>'}
 </section>
 <section>
 <h2>${m}월의 절기와 손없는 날</h2>
-<ul>${terms.map((t) => `<li><strong>${t.name}</strong>: ${m}월 ${t.d}일 ${WD[weekday(y, m, t.d)]} ${pad(t.hh)}:${pad(t.mm)}${t.jeol ? ' (절입: 이 시각부터 사주의 월주가 바뀝니다)' : ''}</li>`).join('')}</ul>
+<ul>${terms.map((t) => `<li><strong>${t.name}</strong>: ${m}월 ${t.d}일 ${WD[weekday(y, m, t.d)]} ${pad(t.hh)}:${pad(t.mm)}${t.jeol ? ' (절입: 이 시각부터 사주의 월주가 바뀌어요)' : ''}</li>`).join('')}</ul>
 <p>손없는 날: ${sons.map((x) => `<b>${x.d}일</b>(${W1(x.w)}, 음력 ${x.lun.m}.${x.lun.d})`).join(', ') || '없음'}</p>
 ${inSaju ? `<p class="note"><a href="${SAJU}/son/${y}-${pad(m)}/">사주첩 ${m}월 손없는날·이사 길일</a> · <a href="${SAJU}/jeolgi/${y}/">${y}년 절기</a></p>` : ''}
 </section>
@@ -360,7 +360,7 @@ ${rows.join('\n')}
     const sp = (s) => s.split('-').map(Number), ddayTxt = (s) => { const n = dn(...sp(s)) - dn(today.y, today.m, today.d); return n ? 'D-' + n : 'D-day'; };
     const mdw = (s) => { const [y, m, d] = sp(s); return `${y}.${m}.${d} ${WD[weekday(y, m, d)].slice(0, 1)}`; };
     const title = '디데이 · 100일 계산기 — 100일·1000일 날짜, 기념일까지 D-day, N일 후 날짜';
-    const desc = '시작일을 넣으면 100일·200일·300일·500일·1000일·10000일이 무슨 날짜·요일인지, 목표일까지 D-day가 며칠인지, N일 후가 언제인지 계산합니다. 커플 기념일, 아기 100일·돌, 시험·전역 디데이에.';
+    const desc = '시작일을 넣으면 100일·200일·300일·500일·1000일·10000일이 무슨 날짜·요일인지, 목표일까지 D-day가 며칠인지, N일 후가 언제인지 계산해요. 커플 기념일, 아기 100일·돌, 시험·전역 디데이에.';
     const body = `
 <div class="overline">생일첩 · 계산기</div>
 <h1>디데이 · 100일 계산기</h1>
@@ -444,13 +444,13 @@ ${rows.join('\n')}
     const title = `${y} 연차 꿀팁 — 연차 ${hl.L}일로 ${label(hl.block)} ${hl.len}일 연휴, 연휴별 연차 붙이기·효율 순위`;
     const desc = `${y}년 공휴일·대체공휴일로 계산한 연차 붙이기. ${bestByL.map((b) => `연차 ${b.L}일로 ${b.len}일(${uniq(b.os.map((o) => label(o.block))).join('·')})`).join(', ')}. 연휴별 연차 쓸 날과 효율 순위, 날짜를 고르면 필요한 연차를 세는 계산기까지.`;
     const faq = [
-      [`${y}년 연차는 언제 쓰면 가장 좋나요?`, `연차 하루로 쉬는 날이 가장 많이 늘어나는 날은 ${ranking.slice(0, 3).map((o) => `${label(o.block)}(${lv(o)} → ${o.len}일)`).join(', ')} 순입니다. 쉬는 날 ÷ 연차 일수로 매긴 순위입니다.`],
-      chuB && [`${y} 추석 연휴에 연차를 붙이면 며칠 쉬나요?`, `추석 연휴는 ${span(chuB.runs[0].from, chuB.runs[0].to)} ${chuB.runs[0].len}일입니다. ${blockTxt(chuB)}을 쉽니다.`],
-      seolB && [`${y} 설 연휴에 연차를 붙이면 며칠 쉬나요?`, `설 연휴는 ${span(seolB.runs[0].from, seolB.runs[0].to)} ${seolB.runs[0].len}일입니다. ${blockTxt(seolB)}을 쉽니다.`],
-      mayB && [`${y}년 5월 황금연휴는 어떻게 만드나요?`, `${mayB.names.map(shortName).filter((x) => x !== '대체공휴일').filter((x, i, a) => a.indexOf(x) === i).join('·')}이 이어지는 5월 초에 ${blockTxt(mayB)}을 쉴 수 있습니다.`],
-      [`${y}년에 연차로 가장 길게 쉬려면?`, `연차 5일 안에서는 ${longest.map((o) => `${label(o.block)} ${span(o.from, o.to)}(연차 ${o.L}일)`).join(', ')}이 ${maxLen}일로 가장 깁니다.`],
-      ['5인 미만 사업장도 공휴일과 대체공휴일에 쉬나요?', '근로기준법 제55조 제2항(관공서 공휴일·대체공휴일을 유급휴일로 보장)은 상시 5인 이상 사업장에 적용되고, 5인 이상 30인 미만 사업장은 2022년 1월 1일부터 적용됐습니다. 5인 미만 사업장은 이 조항과 연차휴가 조항(제60조)이 적용되지 않아 취업규칙이나 근로계약에 따릅니다.'],
-      ['임시공휴일도 계산에 들어가나요?', `아닙니다. 「관공서의 공휴일에 관한 규정」에 정해진 공휴일과 대체공휴일만 넣었습니다. 정부가 임시공휴일을 지정하면 더해서 다시 계산합니다.`]
+      [`${y}년 연차는 언제 쓰면 가장 좋나요?`, `연차 하루로 쉬는 날이 가장 많이 늘어나는 날은 ${ranking.slice(0, 3).map((o) => `${label(o.block)}(${lv(o)} → ${o.len}일)`).join(', ')} 순이에요. 쉬는 날 ÷ 연차 일수로 매긴 순위예요.`],
+      chuB && [`${y} 추석 연휴에 연차를 붙이면 며칠 쉬나요?`, `추석 연휴는 ${span(chuB.runs[0].from, chuB.runs[0].to)} ${chuB.runs[0].len}일이에요. ${blockTxt(chuB)}을 쉬어요.`],
+      seolB && [`${y} 설 연휴에 연차를 붙이면 며칠 쉬나요?`, `설 연휴는 ${span(seolB.runs[0].from, seolB.runs[0].to)} ${seolB.runs[0].len}일이에요. ${blockTxt(seolB)}을 쉬어요.`],
+      mayB && [`${y}년 5월 황금연휴는 어떻게 만드나요?`, `${mayB.names.map(shortName).filter((x) => x !== '대체공휴일').filter((x, i, a) => a.indexOf(x) === i).join('·')}이 이어지는 5월 초에 ${blockTxt(mayB)}을 쉴 수 있어요.`],
+      [`${y}년에 연차로 가장 길게 쉬려면?`, `연차 5일 안에서는 ${longest.map((o) => `${label(o.block)} ${span(o.from, o.to)}(연차 ${o.L}일)`).join(', ')}이 ${maxLen}일로 가장 길어요.`],
+      ['5인 미만 사업장도 공휴일과 대체공휴일에 쉬나요?', '근로기준법 제55조 제2항(관공서 공휴일·대체공휴일을 유급휴일로 보장)은 상시 5인 이상 사업장에 적용되고, 5인 이상 30인 미만 사업장은 2022년 1월 1일부터 적용됐어요. 5인 미만 사업장은 이 조항과 연차휴가 조항(제60조)이 적용되지 않아 취업규칙이나 근로계약에 따라요.'],
+      ['임시공휴일도 계산에 들어가나요?', `아니에요. 「관공서의 공휴일에 관한 규정」에 정해진 공휴일과 대체공휴일만 넣었어요. 정부가 임시공휴일을 지정하면 더해서 다시 계산해요.`]
     ].filter(Boolean);
 
     const body = `
@@ -469,7 +469,7 @@ ${bestByL.map((b, i) => `  <div class="fact${i === 0 ? ' hi' : ''}"><small>연�
 
 <section>
 <h2>${y} 연차 효율 순위</h2>
-<p class="note">쉬는 날 ÷ 연차 일수가 큰 순서입니다. 쉬는 날은 토·일요일과 공휴일·대체공휴일을 이어 붙인 연속 휴일이고, 연차는 그 사이 평일에 쓴다고 계산했습니다.</p>
+<p class="note">쉬는 날 ÷ 연차 일수가 큰 순서예요. 쉬는 날은 토·일요일과 공휴일·대체공휴일을 이어 붙인 연속 휴일이고, 연차는 그 사이 평일에 쓴다고 계산했어요.</p>
 <div class="tw"><table><thead><tr><th>순위</th><th>연차 → 쉼</th><th>기간</th><th>연차 쓸 날</th></tr></thead><tbody>
 ${ranking.map((o, i) => `<tr${i < 3 ? ' class="sub"' : ''}><td>${i + 1}</td><td><b>${o.L}일 → ${o.len}일</b></td><td>${span(o.from, o.to)}<br><span class="note">${label(o.block)}</span></td><td>${lv(o)}${o.alts.length ? `<br><span class="note">또는 ${o.alts.map((a) => lv(a)).join(' / ')}</span>` : ''}</td></tr>`).join('\n')}
 </tbody></table></div>
@@ -481,12 +481,12 @@ ${blocks.map((b) => `<h3>${label(b)} <span class="note">${b.runs.map((r) => (r.l
 <div class="tw"><table><thead><tr><th>연차</th><th>쉬는 날</th><th>기간</th><th>연차 쓸 날</th></tr></thead><tbody>
 ${b.options.map((o) => `<tr><td><b>${o.L}일</b></td><td><b>${o.len}일</b></td><td>${span(o.from, o.to)}</td><td>${lv(o)}${o.alts.length ? `<br><span class="note">또는 ${o.alts.map((a) => `${lv(a)} (${span(a.from, a.to)})`).join(' / ')}</span>` : ''}</td></tr>`).join('\n')}
 </tbody></table></div>`).join('\n')}
-<p class="note">연차 5일까지, 연차 일수보다 쉬는 날이 더 많이 늘어나는 경우만 적었습니다. 토~월 3일 연휴에 금요일이나 화요일 연차 하루를 붙여 4일을 쉬는 것처럼 연차만큼만 늘어나는 경우는 뺐습니다. 묶음이 연말·연초에 걸치면 ${y - 1}년 성탄절이나 ${y + 1}년 신정까지 이어서 셉니다.</p>
+<p class="note">연차 5일까지, 연차 일수보다 쉬는 날이 더 많이 늘어나는 경우만 적었어요. 토~월 3일 연휴에 금요일이나 화요일 연차 하루를 붙여 4일을 쉬는 것처럼 연차만큼만 늘어나는 경우는 뺐어요. 묶음이 연말·연초에 걸치면 ${y - 1}년 성탄절이나 ${y + 1}년 신정까지 이어서 세요.</p>
 </section>
 
 <section id="leave">
 <h2>연차 계산기 — 이 기간에 연차 며칠?</h2>
-<p class="note">쉬고 싶은 첫날과 마지막 날을 고르면 그 사이의 주말·공휴일을 빼고 필요한 연차 일수를 셉니다. ${y - 1}~${y + 1}년 공휴일이 들어 있고, 계산은 브라우저 안에서만 합니다.</p>
+<p class="note">쉬고 싶은 첫날과 마지막 날을 고르면 그 사이의 주말·공휴일을 빼고 필요한 연차 일수를 세요. ${y - 1}~${y + 1}년 공휴일이 들어 있고, 계산은 브라우저 안에서만 해요.</p>
 <form class="form" id="leave-form">
   <label class="frow-label">첫날 <input type="date" name="from" min="${y - 1}-01-01" max="${y + 1}-12-31" value="${iso(deflt.from)}" aria-label="첫날"></label>
   <label class="frow-label">마지막 날 <input type="date" name="to" min="${y - 1}-01-01" max="${y + 1}-12-31" value="${iso(deflt.to)}" aria-label="마지막 날"></label>
@@ -498,11 +498,11 @@ ${b.options.map((o) => `<tr><td><b>${o.L}일</b></td><td><b>${o.len}일</b></td>
 <section>
 <h2>회사마다 다를 수 있는 것</h2>
 <ul>
-  <li><strong>5인 이상 사업장</strong>: 근로기준법 제55조 제2항과 시행령 제30조 제2항에 따라 관공서 공휴일(일요일 제외)과 대체공휴일을 유급휴일로 줘야 합니다. 300인 이상은 2020년, 30~299인은 2021년, 5~29인은 2022년 1월 1일부터 적용됐습니다.</li>
-  <li><strong>5인 미만 사업장</strong>: 위 조항과 연차휴가(제60조)가 적용되지 않아, 공휴일에 쉬는지와 연차는 취업규칙·근로계약에 따릅니다.</li>
-  <li><strong>휴일 대체</strong>: 근로자대표와 서면으로 합의하면 공휴일을 다른 근로일로 바꿀 수 있습니다(제55조 제2항 단서). 공휴일에 출근하고 다른 날 쉬는 회사도 있습니다.</li>
-  <li><strong>5월 1일 노동절</strong>: 2026년 전에도 근로자의 날로 사업장 규모와 관계없이 유급휴일이었고, 2026년부터는 관공서 공휴일이기도 합니다. 5인 미만 사업장이 노동절 대체공휴일까지 쉬는지는 공식 안내를 확인하지 못했으니 회사에 확인하세요.</li>
-  <li><strong>공무원·교대 근무</strong>: 공무원은 관공서 공휴일에 쉬고 연차 대신 연가를 씁니다. 주말에 일하는 교대·서비스 직장은 이 계산과 다릅니다.</li>
+  <li><strong>5인 이상 사업장</strong>: 근로기준법 제55조 제2항과 시행령 제30조 제2항에 따라 관공서 공휴일(일요일 제외)과 대체공휴일을 유급휴일로 줘야 해요. 300인 이상은 2020년, 30~299인은 2021년, 5~29인은 2022년 1월 1일부터 적용됐어요.</li>
+  <li><strong>5인 미만 사업장</strong>: 위 조항과 연차휴가(제60조)가 적용되지 않아, 공휴일에 쉬는지와 연차는 취업규칙·근로계약에 따라요.</li>
+  <li><strong>휴일 대체</strong>: 근로자대표와 서면으로 합의하면 공휴일을 다른 근로일로 바꿀 수 있어요(제55조 제2항 단서). 공휴일에 출근하고 다른 날 쉬는 회사도 있어요.</li>
+  <li><strong>5월 1일 노동절</strong>: 2026년 전에도 근로자의 날로 사업장 규모와 관계없이 유급휴일이었고, 2026년부터는 관공서 공휴일이기도 해요. 5인 미만 사업장이 노동절 대체공휴일까지 쉬는지는 공식 안내를 확인하지 못했으니 회사에 확인하세요.</li>
+  <li><strong>공무원·교대 근무</strong>: 공무원은 관공서 공휴일에 쉬고 연차 대신 연가를 써요. 주말에 일하는 교대·서비스 직장은 이 계산과 달라요.</li>
 </ul>
 </section>
 
@@ -510,7 +510,7 @@ ${b.options.map((o) => `<tr><td><b>${o.L}일</b></td><td><b>${o.len}일</b></td>
 <h2>자주 묻는 질문</h2>
 ${faq.map(([q, a]) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
 </section>
-<p class="note">출처: ${alm.by} '${y}년도 월력요항'(${alm.published.slice(0, 4)}년 ${+alm.published.slice(5, 7)}월 ${+alm.published.slice(8)}일 관보 게재) — 공휴일 ${alm.total}일, 3일 이상 연휴 ${alm.long}번, 주 5일 기준 쉬는 날 ${alm.rest}일로 이 페이지의 계산과 같습니다. <a href="${alm.href}" rel="noopener">한국천문연구원 ${y}년 달력자료</a> · <a href="${LAW_HOL}" rel="noopener">관공서의 공휴일에 관한 규정</a> · <a href="${LAW_LSA}" rel="noopener">근로기준법 시행령</a>. 임시공휴일은 넣지 않았습니다.</p>
+<p class="note">출처: ${alm.by} '${y}년도 월력요항'(${alm.published.slice(0, 4)}년 ${+alm.published.slice(5, 7)}월 ${+alm.published.slice(8)}일 관보 게재) — 공휴일 ${alm.total}일, 3일 이상 연휴 ${alm.long}번, 주 5일 기준 쉬는 날 ${alm.rest}일로 이 페이지의 계산과 같아요. <a href="${alm.href}" rel="noopener">한국천문연구원 ${y}년 달력자료</a> · <a href="${LAW_HOL}" rel="noopener">관공서의 공휴일에 관한 규정</a> · <a href="${LAW_LSA}" rel="noopener">근로기준법 시행령</a>. 임시공휴일은 넣지 않았어요.</p>
 <p class="note"><a href="${calUrl(y)}">${y}년 달력·공휴일 표</a> · <a href="/dday/">디데이 계산기</a> · <a href="/age/">만 나이 계산기</a></p>
 `;
     c.lastmod[url] = HOL_DATE;

@@ -41,7 +41,7 @@ export function buildCalc(c) {
     /* 오늘 전역하는 사람의 입대일 (없거나 여럿일 수 있다) */
     const starts = (months) => { const out = []; for (let i = -4; i <= 4; i++) { const idx = T.y * 12 + (T.m - 1) - months; const y = Math.floor(idx / 12), m = idx % 12 + 1; const s = K.addDays(K.date(y, m, Math.min(T.d, K.dim(y, m))), i); if (K.diff(K.termEnd(s, months), T) === 0) out.push(s); } return out; };
     const title = '전역일 계산기 — 입대일로 전역일·남은 날·복무율 (육군·해군·공군·해병대·사회복무요원)';
-    const desc = '입대일과 군별을 고르면 전역일과 요일, 남은 날(D-day), 복무율을 계산합니다. 육군·해병대 18개월, 해군 20개월, 공군·사회복무요원 21개월. 병무청 복무기간 기준, 월말 입대와 윤년도 반영.';
+    const desc = '입대일과 군별을 고르면 전역일과 요일, 남은 날(D-day), 복무율이 바로 나와요. 육군·해병대 18개월, 해군 20개월, 공군·사회복무요원 21개월. 병무청 복무기간 기준, 월말 입대와 윤년도 반영.';
     const faq = [
       ['전역일은 어떻게 계산하나요?', '입대한 날에 복무 개월수를 더하고 하루를 빼요. 육군 2025년 5월 12일 입대면 18개월 뒤 하루 전인 2026년 11월 11일이에요.'],
       ['31일에 입대하면 전역일은 언제인가요?', '그 달에 31일이 없으면 말일에 전역해요. 2025년 8월 31일 육군 입대면 2027년 2월 28일이에요.'],
@@ -92,7 +92,7 @@ ${others(url)}
     const at = (start, kind, n, inc) => (kind === 'year' ? K.addYears(start, n) : K.addDays(start, n - (inc ? 1 : 0)));
     const leap = K.date(2024, 2, 29);
     const title = '연애 기념일 계산기 — 사귄 날로 100일·200일·1주년·1000일 날짜와 요일';
-    const desc = '사귄 날을 넣으면 100일·200일·300일·1주년·500일·1000일이 며칠 무슨 요일인지, 오늘이 며칠째인지 계산합니다. 사귄 날을 1일로 세는 방식이 기본이고, 다음 날부터 세는 방식으로 바꿀 수 있습니다.';
+    const desc = '사귄 날을 넣으면 100일·200일·300일·1주년·500일·1000일이 며칠 무슨 요일인지, 오늘이 며칠째인지 바로 나와요. 사귄 날을 1일로 세는 방식이 기본이고, 다음 날부터 세는 방식으로 바꿀 수 있어요.';
     const faq = [
       ['100일은 사귄 날부터 어떻게 세나요?', '보통 사귄 날을 1일로 세요. 그러면 100일은 99일 뒤예요. 다음 날부터 세고 싶으면 위에서 체크를 끄세요. 하루씩 늦어져요.'],
       ['1주년과 365일은 같은 날인가요?', '하루 달라요. 1주년은 다음 해 같은 날짜이고, 365일째는 그 전날이에요. 사이에 2월 29일이 끼면 이틀 차이가 나요.'],
@@ -135,7 +135,7 @@ ${others(url)}
     const ex = K.date(2017, 5, 20), exR = K.wedding(ex, T);
     const leap = K.date(2020, 2, 29);
     const title = '결혼기념일 계산기 — 몇 주년인지, 다음 기념일 날짜·요일, 결혼한 지 며칠';
-    const desc = '결혼한 날을 넣으면 올해가 결혼 몇 주년인지, 다음 결혼기념일의 날짜와 요일, D-day, 결혼한 지 며칠째인지 계산합니다. 은혼식(25주년)·금혼식(50주년) 같은 기념일 이름과 해당 연도 표 포함.';
+    const desc = '결혼한 날을 넣으면 올해가 결혼 몇 주년인지, 다음 결혼기념일의 날짜와 요일, D-day, 결혼한 지 며칠째인지 나와요. 은혼식(25주년)·금혼식(50주년) 같은 기념일 이름과 해당 연도 표 포함.';
     const faq = [
       ['결혼 몇 주년인지는 어떻게 세나요?', '올해에서 결혼한 해를 빼면 돼요. 2017년에 결혼했으면 2027년이 10주년이에요.'],
       ['은혼식과 금혼식은 몇 주년인가요?', '은혼식은 25주년, 금혼식은 50주년이에요. 60주년은 금강혼식인데, 우리말로는 회혼이라고 해요.'],
@@ -176,12 +176,12 @@ ${others(url)}
     const marks = [300, 200, 100, 50, 30, 10, 1], pad2 = (n) => String(n).padStart(2, '0'), sd = (o) => `<span class="su-n">${o.y}. ${o.m}. ${o.d}. (${W(o)})</span>`;
     list.sort((a, b) => (a === main ? -1 : b === main ? 1 : 0));   /* 다가오는 시험을 앞에 — 끝난 시험은 표에만 (2026-12-26) */
     const title = `수능 D-day — ${list.map((s) => s.name).join('·')} 수능 날짜와 남은 날`;
-    const desc = `${list.map((s) => `${s.name} 수능은 ${dW(s.e)}`).join(', ')}입니다. 오늘 기준 D-day와 남은 시간, 성적 통지일, D-300부터 D-1까지 날짜를 한눈에. 교육부 발표 기준.`;
+    const desc = `${list.map((s) => `${s.name} 수능은 ${dW(s.e)}`).join(', ')}이에요. 오늘 기준 D-day와 남은 시간, 성적 통지일, D-300부터 D-1까지 날짜를 한눈에. 교육부 발표 기준.`;
     const faq = [
-      ...list.map((s) => [`${s.name} 수능은 언제인가요?`, `${dW(s.e)}입니다. 성적은 ${dW(s.sc)}에 통지됩니다. ${s.grade3}년생이 고3으로 치르는 시험입니다.`]),
-      [`${main.name} 수능 100일 전은 언제인가요?`, `${dW(K.addDays(main.e, -100))}입니다. 시험일에서 100일을 거꾸로 센 날짜입니다.`],
-      [`왜 ${main.name} 수능을 ${main.e.y}년에 보나요?`, `학년도는 대학에 입학하는 해를 가리킵니다. ${main.e.y + 1}년 3월에 입학할 사람이 ${main.e.y}년 ${main.e.m}월에 치르는 시험이라 ${main.name} 수능이라고 부릅니다.`],
-      ['그다음 해 수능 날짜는 왜 없나요?', '교육부가 날짜를 발표한 학년도만 실었습니다. 새 날짜가 발표되면 추가합니다.']
+      ...list.map((s) => [`${s.name} 수능은 언제인가요?`, `${dW(s.e)}이에요. 성적은 ${dW(s.sc)}에 통지돼요. ${s.grade3}년생이 고3으로 치르는 시험이에요.`]),
+      [`${main.name} 수능 100일 전은 언제인가요?`, `${dW(K.addDays(main.e, -100))}이에요. 시험일에서 100일을 거꾸로 센 날짜예요.`],
+      [`왜 ${main.name} 수능을 ${main.e.y}년에 보나요?`, `학년도는 대학에 입학하는 해를 가리켜요. ${main.e.y + 1}년 3월에 입학할 사람이 ${main.e.y}년 ${main.e.m}월에 치르는 시험이라 ${main.name} 수능이라고 불러요.`],
+      ['그다음 해 수능 날짜는 왜 없나요?', '교육부가 날짜를 발표한 학년도만 실었어요. 새 날짜가 발표되면 추가해요.']
     ];
     const body = `
 <div class="overline">생일첩 · 디데이</div>
@@ -190,7 +190,7 @@ ${others(url)}
   <small>${main.name} 수능</small>
   <b data-k="dday">${dd(main)}</b>
   <span>${dW(main.e)}</span>
-  <i data-k="count">${main.left > 0 ? main.left + '일 남음' : main.left === 0 ? '오늘이 시험일입니다' : '시험이 끝났습니다'}</i>
+  <i data-k="count">${main.left > 0 ? main.left + '일 남음' : main.left === 0 ? '오늘이 시험일이에요' : '시험이 끝났어요'}</i>
 </div>
 <h2 class="su-h">앞으로 이런 날이 와요</h2>
 <ol class="su-line">
@@ -203,7 +203,7 @@ ${marks.map((n) => [n, K.addDays(main.e, -n)]).filter(([, o]) => K.diff(T, o) > 
 <div class="tw"><table><thead><tr><th>학년도</th><th>시험일</th><th>성적 통지</th><th>고3</th></tr></thead><tbody>
 ${list.map((s) => `<tr><td><b>${s.name}</b></td><td>${sd(s.e)}</td><td><span class="su-n">${s.sc.m}. ${s.sc.d}. (${W(s.sc)})</span></td><td><a href="/school/${s.grade3}/">${s.grade3}년생</a></td></tr>`).join('\n')}
 </tbody></table></div>
-<p class="note">${new Set(list.map((s) => nth(s.e))).size === 1 ? `${list.length > 1 ? '모두 ' : ''}${nth(list[0].e)}` : list.map((s) => `${s.name} 수능은 ${nth(s.e)}`).join(', ')}입니다. 고3 출생연도는 재수·조기입학 없이 다닌 경우입니다.</p>
+<p class="note">${new Set(list.map((s) => nth(s.e))).size === 1 ? `${list.length > 1 ? '모두 ' : ''}${nth(list[0].e)}` : list.map((s) => `${s.name} 수능은 ${nth(s.e)}`).join(', ')}이에요. 고3 출생연도는 재수·조기입학 없이 다닌 경우예요.</p>
 <p class="note">출처: ${list.map((s) => `<a href="${s.href}" rel="noopener">${s.src}</a>`).join(' · ')}. 원서 접수 기간과 시간표 같은 세부 일정은 <a href="https://www.suneung.re.kr/" rel="noopener">한국교육과정평가원 수능 누리집</a>의 시행기본계획·세부계획에서 확인하세요.</p>
 </section>
 ${faqHtml(faq)}

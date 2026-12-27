@@ -32,7 +32,7 @@ export function buildZodiac(c) {
   const { shell, write, crumbs, faqLd, lastmod } = c;
   const opt = (a, b, s) => Array.from({ length: b - a + 1 }, (_, i) => `<option value="${a + i}">${a + i}${s}</option>`).join('');
   const js = '<script src="/js/zodiac.js" defer></script>';
-  write('/zodiac/', shell({ url: '/zodiac/', title: '별자리 찾기 — 생일로 보는 12별자리 날짜와 성격', desc: '태어난 달과 날만 고르면 내 별자리가 나와요. 물병자리부터 염소자리까지 열두 별자리의 날짜, 성격, 잘 맞는 별자리까지 볼 수 있습니다.', body: `<div class="overline">생일첩</div><h1>별자리 찾기</h1>
+  write('/zodiac/', shell({ url: '/zodiac/', title: '별자리 찾기 — 생일로 보는 12별자리 날짜와 성격', desc: '태어난 달과 날만 고르면 내 별자리가 나와요. 물병자리부터 염소자리까지 열두 별자리의 날짜, 성격, 잘 맞는 별자리까지 볼 수 있어요.', body: `<div class="overline">생일첩</div><h1>별자리 찾기</h1>
 <div class="form mdy zd"><select id="zd-m" aria-label="태어난 달"><option value="">태어난 달</option>${opt(1, 12, '월')}</select><select id="zd-d" aria-label="태어난 날"><option value="">날</option>${opt(1, 31, '일')}</select>
 <p id="zd-out" class="mdy-out" aria-live="polite" hidden></p></div>
 <p><a class="zgo" href="/zodiac/match/">별자리 궁합 보기</a></p>
@@ -42,7 +42,7 @@ export function buildZodiac(c) {
 
   const url = '/zodiac/match/', sel = (id, label) => `<label>${label}<select id="${id}"><option value="">고르기</option>${L.map((z) => `<option value="${z.slug}">${z.kor} (${span(by(z.slug))})</option>`).join('')}</select></label>`;
   const faq = [
-    ['점수는 어떻게 매기나요?', '열두 별자리를 둥글게 놓고 두 별자리가 몇 칸 떨어졌는지 봐요. 서양 점성술에서는 네 칸 떨어진 사이를 가장 편하게, 세 칸 떨어진 사이를 자주 부딪히는 사이로 봅니다. 점수는 그 차례를 알아보기 쉽게 숫자로 바꾼 거예요.'],
+    ['점수는 어떻게 매기나요?', '열두 별자리를 둥글게 놓고 두 별자리가 몇 칸 떨어졌는지 봐요. 서양 점성술에서는 네 칸 떨어진 사이를 가장 편하게, 세 칸 떨어진 사이를 자주 부딪히는 사이로 봐요. 점수는 그 차례를 알아보기 쉽게 숫자로 바꾼 거예요.'],
     ['점수가 낮으면 안 맞는 건가요?', '재미로 보는 거예요. 별자리로 사람 사이를 맞힌다는 과학적 근거는 없어요. 낮은 점수는 서로 다른 점이 많다는 뜻으로 가볍게 읽어 주세요.']
   ];
   const body = `
@@ -59,7 +59,7 @@ export function buildZodiac(c) {
 <div class="tw"><table class="tb zt"><tr><th>별자리</th><th>잘 맞아요</th><th>끌려요</th></tr>${L.map((z) => { const g = (n) => L.filter((x) => Z.gap(z.slug, x.slug) === n).map((x) => x.kor).join(', '); return `<tr><td><a href="/zodiac/${z.slug}/">${z.sym} ${z.kor}</a></td><td>${g(4)}</td><td>${g(6)}</td></tr>`; }).join('')}</table></div></section>
 <section><h2>자주 묻는 질문</h2>${faq.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('')}</section>
 <div class="grid g2"><a href="/zodiac/"><b>별자리 찾기</b><small>생일로 내 별자리</small></a><a href="/biorhythm/"><b>바이오리듬</b><small>두 사람 곡선 비교</small></a><a href="https://sajucheop.com/gunghap/"><b>사주 궁합</b><small>두 사람 생일로</small></a><a href="https://tarot.sajucheop.com/love/"><b>연애 타로</b><small>카드로 보는 마음</small></a></div>`;
-  write(url, shell({ url, title: '별자리 궁합 — 열두 별자리 궁합 점수와 잘 맞는 별자리', desc: '두 사람의 별자리만 고르면 궁합 점수와 연애, 친구·일, 조심할 점이 나와요. 열두 별자리마다 가장 잘 맞는 별자리와 정반대라 끌리는 별자리도 한눈에 볼 수 있습니다.', body, extraBody: zData() + js, jsonld: [crumbs([{ name: '생일첩', url: '/' }, { name: '12별자리', url: '/zodiac/' }, { name: '별자리 궁합', url }]), faqLd(faq)] }));
+  write(url, shell({ url, title: '별자리 궁합 — 열두 별자리 궁합 점수와 잘 맞는 별자리', desc: '두 사람의 별자리만 고르면 궁합 점수와 연애, 친구·일, 조심할 점이 나와요. 열두 별자리마다 가장 잘 맞는 별자리와 정반대라 끌리는 별자리도 한눈에 볼 수 있어요.', body, extraBody: zData() + js, jsonld: [crumbs([{ name: '생일첩', url: '/' }, { name: '12별자리', url: '/zodiac/' }, { name: '별자리 궁합', url }]), faqLd(faq)] }));
   lastmod[url] = '2026-12-26';
   Z.KEYS.forEach((k) => { lastmod[`/zodiac/${k}/`] = '2026-12-26'; });
 }
