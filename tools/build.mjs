@@ -928,7 +928,7 @@ fs.mkdirSync(path.join(OUT, 'cal'), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'cal', 'index.html'), `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${today.y}년 달력 | 생일첩</title><meta name="robots" content="noindex"><link rel="canonical" href="${SITE}/cal/${today.y}/"><meta http-equiv="refresh" content="0;url=/cal/${today.y}/"></head><body><a href="/cal/${today.y}/">${today.y}년 달력 보기</a></body></html>`);
 myPage();
 /* 2026-12-28 새로 더한 쪽들 — 있는 것만 */
-for (const f of ['flower', 'tables', 'today', 'moon', 'ages', 'message', 'number', 'gap', 'memorial']) if ((!process.env.SG_ONLY || process.env.SG_ONLY === f) && fs.existsSync(path.join(ROOT_DIR, 'tools', f + '.mjs'))) (await import('./' + f + '.mjs')).default(ctx);
+for (const f of ['flower', 'tables', 'extra', 'today', 'moon', 'ages', 'message', 'number', 'gap', 'memorial']) if ((!process.env.SG_ONLY || process.env.SG_ONLY === f) && fs.existsSync(path.join(ROOT_DIR, 'tools', f + '.mjs'))) (await import('./' + f + '.mjs')).default(ctx);
 sitemaps();
 console.log(`생일첩 빌드 완료: ${Y0}~${Y1}, 날짜 ${count}장 + 기타 ${urls.pages.length}장, ${((Date.now() - t0) / 1000).toFixed(1)}s${FULL ? '' : ' (부분 빌드)'}`);
 
