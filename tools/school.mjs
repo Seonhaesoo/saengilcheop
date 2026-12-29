@@ -281,7 +281,7 @@ ${faq3}
       for (let y = d0; y < d0 + 10; y++) if (y >= SCHOOL_Y0 && y <= Y1s) ys.push(`<a href="${schoolUrl(y)}"><b>${y}</b><small>${shortOf(y)}</small></a>`);
       decades.push(`<h3>${d0}년대생</h3><div class="grid g6">${ys.join('')}</div>`);
     }
-    const title = `학년 계산기 — ${F}년 몇 학년(${O}년 함께), 출생연도별 초·중·고 입학·졸업·학번`;
+    const title = `학년·졸업년도 계산기 — ${F}년 몇 학년, 태어난 해별 초·중·고 입학·졸업·학번`;
     const desc = `출생연도를 넣으면 ${F}학년도와 ${O}학년도에 몇 학년인지, ${F}년 초등학교 입학 나이(${F - 7}년생), 초·중·고 입학과 졸업 연도, 수능 연도, 학번, 성년이 되는 해가 바로 나와요. 빠른 년생(2002년생까지 1~2월생) 반영, ${SCHOOL_Y0}~${Y1s}년생.`;
     const body = `
 <div class="overline">생일첩 · 계산기</div>
