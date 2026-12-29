@@ -25,6 +25,7 @@ import { buildSchool, schoolUrl, SCHOOL_Y0, SEASON_DATE } from './school.mjs';
 import { buildCalc } from './calc.mjs';
 import { buildBaby } from './baby.mjs';
 import { buildLunar } from './lunar.mjs';
+import { buildLunarcal } from './lunarcal.mjs';
 import { buildJanchi } from './janchi.mjs';
 import { buildCalprint } from './calprint.mjs';
 import { buildBio } from './biorhythm.mjs';
@@ -935,7 +936,9 @@ ZODIAC.forEach(zodiacPage);
 indexPages();
 homePage();
 const ctx = { shell, write, esc, pad, iso, fmt, num, WD, today, Y0, Y1, SITE, SAJU, dayUrl, monthUrl, yearUrl, mdUrl, dn, civ, weekday, isLeap, dim, addDays, addYears, lunarOf, lunarNewYear, yearTerms, ddiOfYear, stemOfYear, colorDdi, colorDdiShort, yearGanji, crumbs, faqLd, lastmod: LASTMOD, M, I, Lunar, DDI, BUILD_ISO, ipchunKst, lnyScript };
-buildCalprint(ctx, buildHubs(ctx));
+const hubs = buildHubs(ctx);
+buildCalprint(ctx, hubs);
+buildLunarcal(ctx, hubs);   /* 음력 달력 (2026-12-29) */
 buildSchool(ctx);
 buildCalc(ctx);
 buildBaby(ctx);

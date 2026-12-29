@@ -51,7 +51,7 @@ export function buildLunar(c) {
 <div class="tw"><table><thead><tr><th>음력</th><th>1일</th><th>15일</th><th>며칠까지</th></tr></thead><tbody>
 ${rows.join('\n')}
 </tbody></table></div>
-<p class="note">3일이면 1일에서 이틀 뒤예요. 날짜마다 음력이 적힌 달력은 <a href="/cal/${Y}/">${Y}년 달력</a>에 있어요.</p>
+<p class="note">3일이면 1일에서 이틀 뒤예요. 날짜마다 음력이 적힌 달력은 <a href="/lunar/calendar/">음력 달력</a>에 있어요.</p>
 </section>
 <section>
 <h2>앞으로 있을 윤달</h2>

@@ -564,3 +564,17 @@ body .cp-dyn.cp-dyn .cp-note { color: #777; }
 #md-t tr[hidden] { display: none; }
 .yr-d summary { cursor: pointer; min-height: 46px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 15px; font-weight: 700; list-style: none; }
 .yr-d summary::after { content: "▾"; margin-left: 6px; } .yr-d[open] summary::after { content: "▴"; } .yr-d summary::-webkit-details-marker { display: none; }
+/* 음력 달력 /lunar/calendar/ (2026-12-29) */
+.lc { margin: 14px 0; }
+.lc-top { padding: 16px 18px; border-radius: 16px; background: #2A2420; color: #F3EDE0; display: grid; gap: 4px; }
+.lc-top small { font-size: 14px; } .lc-top b { font-size: 30px; line-height: 1.25; } .lc-top span { font-size: 13.5px; opacity: .85; }
+.lc-nav { display: grid; grid-template-columns: 44px 1fr 1fr 44px auto; gap: 6px; margin: 12px 0 8px; }
+.lc-nav button, .lc-nav select { min-height: 44px; min-width: 0; padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: 600 16px var(--sans); cursor: pointer; }
+.lc-nav button:disabled { opacity: .35; } #lc-t { padding: 0 12px; font-size: 14px; }
+.lc-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.lc-g .wd { text-align: center; font-size: 12px; color: var(--muted); padding: 4px 0; } .lc-g .sun { color: var(--seal); } .lc-g .sat { color: var(--el-su); }
+.lc-d { min-height: 66px; padding: 5px 1px 3px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; display: flex; flex-direction: column; align-items: center; gap: 1px; cursor: pointer; }
+.lc-d b { font-size: 17px; line-height: 1.2; } .lc-d i { font-style: normal; font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; } .lc-d small { font-size: 10.5px; line-height: 1.2; color: var(--muted); max-width: 100%; overflow: hidden; white-space: nowrap; }
+.lc-d.lc-b i { font-weight: 800; } .lc-d.sun small { color: var(--seal); } .lc-d.son { background: #F8EFD6; border-color: #D9C58F; } .lc-d.now { box-shadow: inset 0 0 0 2px var(--seal); } .lc-d.pick { box-shadow: inset 0 0 0 2px var(--ink); }
+.lc-key { display: flex; justify-content: space-between; gap: 8px; margin: 8px 0 0; font-size: 13px; color: var(--muted); } .k-son { display: inline-block; width: 13px; height: 13px; margin-right: 5px; border: 1px solid #D9C58F; border-radius: 4px; background: #F8EFD6; vertical-align: -2px; }
+.lc-t td small { display: block; font-size: 12px; color: var(--muted); }
