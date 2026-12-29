@@ -162,7 +162,7 @@ export default function (c) {
     ['생일이 지났는데 보내도 되나요?', '하루 이틀은 괜찮아요. 핑계를 길게 쓰기보다 “늦었다, 미안” 한마디와 밥 약속이 나아요.'],
     ['케이크에는 몇 글자까지 들어가나요?', '가게와 크기마다 달라요. 열 글자 안쪽이면 글씨가 큼직해서 사진에도 잘 나와요. 주문할 때 물어보세요.']
   ];
-  const title = '생일 축하 문구 — 친구·부모님 생신·직장 상사·답장·영어·케이크';
+  const title = '생일 축하 메시지·문구 — 친구·부모님 생신·직장 상사·답장·영어·케이크';
   const desc = `받는 사람을 누르고 마음에 드는 생일 축하 문구를 복사하세요. 이름을 넣으면 지민아·민지야까지 맞춰 줘요. 친구, 연인, 부모님, 상사, 답장까지 ${COUNT}개예요.`;
   const body = `
 <style>
@@ -186,7 +186,7 @@ export default function (c) {
 </style>
 <script>document.documentElement.classList.add('ms-on')</script>
 <div class="overline">생일첩 · 축하 문구</div>
-<h1>생일 축하 문구</h1>
+<h1>생일 축하 메시지·문구</h1>
 <p class="lead">누구에게 보내나요? 고르고 누르면 복사돼요.</p>
 <section id="ms" style="margin-top:0">
 <nav class="ms-tabs" aria-label="받는 사람">${GROUPS.map(([id, b], i) => `<a href="#${id}"${i ? '' : ' class="on"'}>${b}</a>`).join('')}</nav>

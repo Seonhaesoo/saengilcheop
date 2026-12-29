@@ -31,7 +31,7 @@ export default function (c) {
     const b = X.dn(`${today.y + 1}-01-01`), m = X.months(tn, b), w = X.work(tn, b, hol), n = b - tn;
     const cnt = (y, mo) => { const a = X.dn(`${y}-${pad(mo)}-01`), z = X.dn(iso2(y, mo)); return X.work(a, z, hol).n; }, iso2 = (y, mo) => X.iso(X.dn(mo === 12 ? `${y + 1}-01-01` : `${y}-${pad(mo + 1)}-01`) - 1), Y = today.m >= 10 ? today.y + 1 : today.y;
     const mons = Array.from({ length: 12 }, (_, i) => cnt(Y, i + 1)), tot = mons.reduce((a, v) => a + v, 0);
-    page('/days/', '날짜 사이 며칠', '날짜 계산기 — 두 날짜 사이 며칠·몇 개월, 주말·공휴일 뺀 근무일', `날짜 두 개를 고르면 며칠인지, 몇 개월 며칠인지, 주말과 공휴일을 뺀 근무일이 며칠인지 바로 나와요. 영업일 며칠 뒤 날짜와 ${Y}년 월별 근무일수(모두 ${tot}일)도 있어요.`, '날짜 사이 며칠, 몇 개월?', `
+    page('/days/', '날짜 사이 며칠', '날짜 계산기 — 두 날짜 사이 며칠·몇 개월, 주말·공휴일 뺀 근무일', `날짜 두 개를 고르면 며칠인지, 몇 개월 며칠인지, 주말과 공휴일을 뺀 근무일이 며칠인지 바로 나와요. 영업일 며칠 뒤 날짜와 ${Y}년 월별 근무일수(모두 ${tot}일)도 있어요.`, '날짜 계산기', `
 <form class="form lb" id="dy-form"><div class="lb-row" style="grid-template-columns:1fr 1fr"><label>시작한 날<input type="date" name="a" min="1900-01-01" max="2100-12-31" ${inp}></label><label>끝나는 날<input type="date" name="b" min="1900-01-01" max="2100-12-31" ${inp}></label></div></form>
 ${box('dy', `${X.ko(tn)}부터 ${X.ko(b)}까지`, `${n}일`, `첫날도 세면 ${n + 1}일`)}
 <div class="facts" id="dy-out" style="margin-top:8px"><div class="fact"><small>개월로</small><b id="dy-m">${m.m ? m.m + '개월 ' : ''}${m.d}일</b><i>근무·육아 개월수</i></div><div class="fact"><small>주로</small><b id="dy-w">${n >= 7 ? Math.floor(n / 7) + '주 ' : '0주 '}${n % 7}일</b><i>7일을 한 주로</i></div><div class="fact"><small>연으로</small><b id="dy-y">1년이 안 돼요</b><i>경력 계산할 때</i></div><div class="fact hi"><small>근무일</small><b id="dy-k">${w.n}일</b><i id="dy-ks">주말과 공휴일 ${w.hol}일을 뺐어요</i></div></div>
