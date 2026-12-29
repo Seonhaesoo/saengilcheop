@@ -15,6 +15,8 @@ const LAW_LSA = 'https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B7%BC%EB%A1%9C%EA%
 export function buildHubs(c) {
   const { shell, write, esc, pad, fmt, WD, today, Y0, Y1, SAJU, dayUrl, yearUrl, dn, weekday, dim, addDays, lunarOf, lunarNewYear, yearTerms, ddiOfYear, colorDdi, colorDdiShort, yearGanji, crumbs, M, Lunar, DDI } = c;
   const CAL_YEARS = [today.y, today.y + 1, today.y + 2];
+  /* 지난 해 달력은 2024년부터 남긴다 — 해가 바뀌어도 주소가 사라지지 않게 (2026-12-29) */
+  const ALL_YEARS = []; for (let y = 2024; y <= today.y + 2; y++) ALL_YEARS.push(y);
   const calUrl = (y, m) => (m ? `/cal/${y}/${pad(m)}/` : `/cal/${y}/`);
   const W1 = (w) => WD[w].slice(0, 1);
   const uniq = (a) => [...new Set(a)];
@@ -71,7 +73,7 @@ export function buildHubs(c) {
     if (x.y <= today.y + 1) return `${SAJU}/day/${x.y}-${pad(x.m)}-${pad(x.d)}/`;
     return null;
   }
-  const holShort = (h) => (h.kind === '대체공휴일' ? '대체휴일' : h.name.replace(' 연휴', '').replace(/^제\d+회 /, '').replace('전국동시', '').replace('국회의원 선거', '총선'));
+  const holShort = (h) => (h.kind === '대체공휴일' ? '대체휴일' : h.group === 'temp' ? '임시휴일' : h.name.replace(' 연휴', '').replace(/^제\d+회 /, '').replace('전국동시', '').replace('국회의원 선거', '총선').replace('대통령 선거', '대선'));
 
   function calGrid(y, m) {
     const days = yearDays(y).filter((x) => x.m === m);
@@ -92,15 +94,15 @@ export function buildHubs(c) {
   const holYearTable = (hol) => `<style>.app .hy.jc-t:not(.jc-y) th:first-child{width:27%}.app .hy.jc-t:not(.jc-y) th:last-child{width:40%}.app .hy td:last-child,.app .hy td:last-child b{white-space:normal;font-weight:400;font-size:13px}</style><table class="jc-t hy"><thead><tr><th>날짜</th><th>공휴일</th><th></th></tr></thead><tbody>${hol.map((h) => {
     const w = weekday(h.y, h.m, h.d);
     const sb = hol.find((x) => x.kind === '대체공휴일' && x.on === `${h.y}-${h.m}-${h.d}` && x.base === h.name);
-    const note = h.kind === '대체공휴일' ? `${esc(h.base.replace(' 연휴', ''))}${iga(h.base)} ${(() => { const [, mm, dd] = h.on.split('-').map(Number); const ww = weekday(h.y, mm, dd); return `${mm}월 ${dd}일 ${W1(ww)}요일과 겹쳐서`; })()}`
+    const note = h.kind === '대체공휴일' ? `${esc(h.base.replace(' 연휴', ''))}${iga(h.base.replace(' 연휴', ''))} ${(() => { const [, mm, dd] = h.on.split('-').map(Number); const ww = weekday(h.y, mm, dd); return `${mm}월 ${dd}일 ${W1(ww)}요일과 겹쳐서`; })()}`
       : (w === 0 || w === 6) ? `${W1(w)}요일과 겹침 · ${sb ? `<b>${sb.m}월 ${sb.d}일(${W1(weekday(sb.y, sb.m, sb.d))})</b> 대체공휴일` : '대체공휴일 없음'}`
         : (h.group === 'seol' || h.group === 'chuseok') ? '연휴' : h.group === 'election' ? '선거일' : '';
     return `<tr${h.kind === '대체공휴일' ? ' class="sub"' : ''}><td>${h.m}월 ${h.d}일<small class="${wdCls(w)}">${WD[w]}</small></td><td><b>${esc(h.name)}</b></td><td class="note">${note}</td></tr>`;
   }).join('')}</tbody></table>`;
-  const yearsNav = (cur) => `<div class="grid g3">${CAL_YEARS.map((y) => `<a href="${calUrl(y)}"${y === cur ? ' class="cur"' : ''}><b>${y}년</b><small>${colorDdiShort(y)}</small></a>`).join('')}</div>`;
+  const yearsNav = (cur) => `<div class="grid g3">${ALL_YEARS.slice().reverse().map((y) => `<a href="${calUrl(y)}"${y === cur ? ' class="cur"' : ''}><b>${y}년</b><small>${colorDdiShort(y)}</small></a>`).join('')}</div>`;
 
   /* 달력 인쇄·배경화면(/cal/print/, tools/calprint.mjs)으로 — 보던 해와 달이 골라진 채 열린다 */
-  const printLinks = (y, m) => { const k = m ? `${y}-${pad(m)}` : y; return `<div class="b-acts"><a href="/cal/print/#${k}">${m ? `${m}월 ` : ''}달력 인쇄</a><a href="/cal/print/#wall-${k}">휴대폰 배경화면</a></div>`; };
+  const printLinks = (y, m) => { if (y < today.y) return ''; const k = m ? `${y}-${pad(m)}` : y; return `<div class="b-acts"><a href="/cal/print/#${k}">${m ? `${m}월 ` : ''}달력 인쇄</a><a href="/cal/print/#wall-${k}">휴대폰 배경화면</a></div>`; };
 
   /* ---------- 연도 달력·공휴일 ---------- */
   function calYearPage(y) {
@@ -117,7 +119,7 @@ export function buildHubs(c) {
     const leapM = leapMonthOf(y);
     const terms = yearTerms(y).slice().sort((a, b) => a.jd - b.jd);
     const sonByMonth = Array.from({ length: 12 }, (_, i) => days.filter((x) => x.m === i + 1 && x.lun && x.lun.son).map((x) => x.d));
-    const inSaju = y <= today.y + 1;
+    const inSaju = y >= today.y && y <= today.y + 1;
     const runTxt = (r, h) => (r ? `${r.from.m}월 ${r.from.d}일(${W1(r.from.w)}) ~ ${r.to.m}월 ${r.to.d}일(${W1(r.to.w)}) · ${r.len}일` : `${h.m}월 ${h.d - 1}일 ~ ${h.m}월 ${h.d + 1}일 · 3일`);
     const alm = ALMANAC[y];
     const leaveUrl = alm && y >= today.y ? `/holidays/${y}/` : null;
@@ -129,7 +131,7 @@ export function buildHubs(c) {
     const title = `${y}년 달력·공휴일 — 대체공휴일 ${subs.length}일, 설날·추석 연휴, 3일 이상 연휴 ${long.length}번 (${g.kor}년 ${colorDdi(y)})`;
     const desc = `${y} 공휴일 ${govTotal}일(일요일 포함), 대체공휴일 ${subs.length}일${subs.length ? '(' + subs.map(md).join('·') + ')' : ''}. 설 연휴 ${runMd(seolRun, seol)}, 추석 연휴 ${runMd(chuRun, chu)}, 3일 이상 연휴 ${long.length}번, 주 5일 기준 쉬는 날 ${restDays}일. ${leaveUrl ? '연차 붙이기 꿀팁, ' : '연차 하루로 길어지는 징검다리, '}24절기·손없는 날까지 ${y}년 달력 한 장에.`;
     const faq = [
-      [`${y}년 공휴일은 며칠인가요?`, `일요일 ${sundays}일을 포함한 관공서 공휴일은 ${govTotal}일이에요. 일요일이 아닌 공휴일·대체공휴일이 ${govTotal - sundays}일이고, 그중 토요일과 겹치지 않아 실제로 평일에 쉬는 날은 ${weekdayHol}일이에요. 정부가 따로 지정하는 임시공휴일이 생기면 더 늘어나요.`],
+      [`${y}년 공휴일은 며칠인가요?`, `일요일 ${sundays}일을 포함한 관공서 공휴일은 ${govTotal}일이에요. 일요일이 아닌 공휴일·대체공휴일이 ${govTotal - sundays}일이고, 그중 토요일과 겹치지 않아 실제로 평일에 쉬는 날은 ${weekdayHol}일이에요.${y < today.y ? ' 그해 지정된 임시공휴일과 선거일까지 넣은 수예요.' : ' 정부가 따로 지정하는 임시공휴일이 생기면 더 늘어나요.'}`],
       [`${y}년 대체공휴일은 언제인가요?`, subs.length ? subs.map((h) => `${h.m}월 ${h.d}일(${W1(weekday(h.y, h.m, h.d))}, ${h.base.replace(' 연휴', '')})`).join(', ') + `로 모두 ${subs.length}일이에요.` : '토·일요일과 겹치는 대상 공휴일이 없어 대체공휴일이 없는 해예요.'],
       [`${y}년 설 연휴와 추석 연휴는 언제인가요?`, `설 연휴는 ${runTxt(seolRun, seol)}, 추석 연휴는 ${runTxt(chuRun, chu)}이에요.`],
       [`${y}년에 쉬는 날은 모두 며칠인가요?`, `토·일요일만 쉬는 주 5일 근무 기준으로 ${restDays}일이에요. 토·일요일 ${days.filter((x) => x.w === 0 || x.w === 6).length}일에 평일 공휴일 ${weekdayHol}일을 더한 수예요.`],
@@ -165,14 +167,14 @@ ${leaveUrl ? `<p class="note">연차 2~4일로 9~10일을 쉬는 방법은 <a hr
 <section>
 <h2>${y}년 공휴일 표</h2>
 ${holYearTable(hol)}
-<p class="note">${SUBST_NOTE}</p>
+<p class="note">${y < today.y ? SUBST_NOTE.replace('정부가 따로 정하는 임시공휴일은 넣지 않았어요', '그해 정부가 지정한 임시공휴일도 넣었어요') : SUBST_NOTE}</p>
 ${y === 2027 || y === 2028 ? `<p class="note">일정을 적을 달력이 필요하면 <a href="https://filecheop.com/excel-calendar/">${y}년 엑셀 달력</a>(파일첩)에 공휴일이 표시돼 있어요.</p>` : ''}
 <p class="note">${alm ? `출처: ${alm.by} '${y}년도 월력요항'(${alm.published.slice(0, 4)}년 ${+alm.published.slice(5, 7)}월 ${+alm.published.slice(8)}일 관보 게재)과 맞춰 봤어요. 월력요항 기준 공휴일 ${alm.total}일, 3일 이상 연휴 ${alm.long}번, 주 5일 기준 쉬는 날 ${alm.rest}일로 이 페이지의 계산과 같아요. <a href="${alm.href}" rel="noopener">한국천문연구원 ${y}년 달력자료</a> · <a href="${LAW_HOL}" rel="noopener">관공서의 공휴일에 관한 규정</a>` : `「<a href="${LAW_HOL}" rel="noopener">관공서의 공휴일에 관한 규정</a>」으로 계산한 날짜예요.${y > today.y ? ` ${y}년 월력요항은 보통 ${y - 1}년 6월쯤 우주항공청이 발표하며, 발표되면 대조해 고쳐요.` : ''}`}</p>
 </section>
 
 <section>
 <h2>${y}년 월별 달력</h2>
-<p class="note">날짜 아래는 그 날의 일진(60갑자)과 음력 날짜. 붉은 칸은 공휴일, 붉은 글씨 날짜는 절기(절입일), 테두리가 진한 날은 손없는 날이에요. 날짜를 누르면 ${y <= today.y ? '지난 날은 그 날 태어난 사람의 생일 페이지, ' : ''}${inSaju ? '앞으로의 날은 사주첩의 그 날 일진 풀이' : '상세 페이지'}로 이어져요.</p>
+<p class="note">날짜 아래는 그 날의 일진(60갑자)과 음력 날짜. 붉은 칸은 공휴일, 붉은 글씨 날짜는 절기(절입일), 테두리가 진한 날은 손없는 날이에요. ${y < today.y ? '날짜를 누르면 그 날 태어난 사람의 생일 페이지로 이어져요.' : `날짜를 누르면 ${y === today.y ? '지난 날은 그 날 태어난 사람의 생일 페이지, ' : ''}${inSaju ? '앞으로의 날은 사주첩의 그 날 일진 풀이' : '상세 페이지'}로 이어져요.`}</p>
 ${Array.from({ length: 12 }, (_, i) => i + 1).map((m) => `<h3><a href="${calUrl(y, m)}">${m}월</a> <span class="note">${uniq(hol.filter((h) => h.m === m).map((h) => shortName(h.name))).join(' · ')}</span></h3>${calGrid(y, m)}`).join('')}
 </section>
 
@@ -243,16 +245,16 @@ ${yearsNav(y)}
     const hol = holidays(y).filter((h) => h.m === m);
     const terms = yearTerms(y).filter((t) => t.m === m).sort((a, b) => a.d - b.d);
     const sons = days.filter((x) => x.lun && x.lun.son);
-    const inSaju = y <= today.y + 1;
+    const inSaju = y >= today.y && y <= today.y + 1;
     const pv = m === 1 ? { y: y - 1, m: 12 } : { y, m: m - 1 }, nx = m === 12 ? { y: y + 1, m: 1 } : { y, m: m + 1 };
     const l0 = days[0].lun, l1 = days[days.length - 1].lun;
     c.lastmod[url] = CAL_DATE;
-    const title = `${y}년 ${m}월 달력 — 공휴일·음력·손 없는 날, 인쇄와 배경화면`;
+    const title = `${y}년 ${m}월 달력 — 공휴일·음력·손 없는 날${y < today.y ? '' : ', 인쇄와 배경화면'}`;
     const desc = `${y}년 ${m}월 달력. ${hol.length ? '공휴일 ' + uniq(hol.map((h) => `${h.d}일 ${shortName(h.name)}`)).join(', ') + '. ' : '공휴일 없음. '}음력 ${l0 ? (l0.leap ? '윤' : '') + l0.m + '월 ' + l0.d + '일' : ''}부터, 절기 ${terms.map((t) => t.name).join('·')}, 손없는 날 ${sons.map((x) => x.d + '일').join('·') || '없음'}.`;
     const body = `
 <div class="overline"><a href="${calUrl(y)}">${y}년 달력</a> · ${m}월</div>
 <h1>${y}년 ${m}월 달력</h1>
-<nav class="lc-mv" aria-label="달 넘기기">${CAL_YEARS.includes(pv.y) ? `<a href="${calUrl(pv.y, pv.m)}">‹ ${pv.m}월</a>` : '<span></span>'}<b>${hol.length ? holRuns(hol) : '공휴일이 없는 달'}</b>${CAL_YEARS.includes(nx.y) ? `<a href="${calUrl(nx.y, nx.m)}">${nx.m}월 ›</a>` : '<span></span>'}</nav>
+<nav class="lc-mv" aria-label="달 넘기기">${ALL_YEARS.includes(pv.y) ? `<a href="${calUrl(pv.y, pv.m)}">‹ ${pv.m}월</a>` : '<span></span>'}<b>${hol.length ? holRuns(hol) : '공휴일이 없는 달'}</b>${ALL_YEARS.includes(nx.y) ? `<a href="${calUrl(nx.y, nx.m)}">${nx.m}월 ›</a>` : '<span></span>'}</nav>
 <section>
 ${bigGrid(days, m)}
 <p class="lc-key"><span><i class="k-son"></i>손 없는 날</span><span>${l0 && l1 ? `음력 ${l0.leap ? '윤' : ''}${l0.m}월 ${l0.d}일 ~ ${l1.leap ? '윤' : ''}${l1.m}월 ${l1.d}일` : ''}</span></p>
@@ -278,7 +280,7 @@ ${days.map((x) => { const href = cellLink(x); return `<tr class="${x.hol.length 
 <h2>${y}년 다른 달</h2>
 <div class="grid g6">${Array.from({ length: 12 }, (_, i) => i + 1).map((mm) => `<a href="${calUrl(y, mm)}"${mm === m ? ' class="cur"' : ''}><b>${mm}월</b></a>`).join('')}</div>
 </section>
-<p class="pn">${CAL_YEARS.includes(pv.y) ? `<a href="${calUrl(pv.y, pv.m)}">← ${pv.y}년 ${pv.m}월</a>` : '<span></span>'}${CAL_YEARS.includes(nx.y) ? `<a href="${calUrl(nx.y, nx.m)}">${nx.y}년 ${nx.m}월 →</a>` : '<span></span>'}</p>
+<p class="pn">${ALL_YEARS.includes(pv.y) ? `<a href="${calUrl(pv.y, pv.m)}">← ${pv.y}년 ${pv.m}월</a>` : '<span></span>'}${ALL_YEARS.includes(nx.y) ? `<a href="${calUrl(nx.y, nx.m)}">${nx.y}년 ${nx.m}월 →</a>` : '<span></span>'}</p>
 `;
     write(url, shell({ url, title, desc, body, jsonld: crumbs([{ name: '생일첩', url: '/' }, { name: `${y}년 달력`, url: calUrl(y) }, { name: `${m}월`, url }]) }));
   }
@@ -533,7 +535,7 @@ ${faq.map(([q, a]) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
   }
 
   /* ---------- 실행 ---------- */
-  for (const y of CAL_YEARS) {
+  for (const y of ALL_YEARS) {
     calYearPage(y);
     for (let m = 1; m <= 12; m++) calMonthPage(y, m);
   }

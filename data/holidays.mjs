@@ -14,8 +14,15 @@ export const SINCE = { 노동절: { from: 2026, subst: 2026 }, 제헌절: { from
 export const SUBST_WEEKEND = new Set(['삼일절', '제헌절', '광복절', '개천절', '한글날', '노동절', '어린이날', '부처님오신날', '성탄절']);
 const substWeekend = (name, y) => SUBST_WEEKEND.has(name) && !(SINCE[name] && y < SINCE[name].subst);
 export const ELECTIONS = {
+  2024: [4, 10, '제22대 국회의원 선거'],
+  2025: [6, 3, '제21대 대통령 선거'],
   2026: [6, 3, '제9회 전국동시지방선거'],
   2028: [4, 12, '제23대 국회의원 선거']
+};
+/* 지난 해에 정부가 지정해 실제로 쉰 임시공휴일 */
+export const TEMP = {
+  2024: [[10, 1, '국군의 날 임시공휴일']],
+  2025: [[1, 27, '설 연휴 임시공휴일']]
 };
 /* 확인한 월력요항 — 우주항공청이 해마다 6월쯤 다음 해 것을 관보에 싣는다. 발표된 해만 적고, 이 숫자와 계산이 같은지 test-holidays.mjs 가 확인한다.
  *  total: 관공서 공휴일(일요일 포함, 일요일과 겹친 날은 한 번만), rest: 주 5일 기준 쉬는 날(토·일 + 평일 공휴일), long: 3일 이상 연휴 횟수 */
@@ -45,6 +52,7 @@ export function holidaysOf(y, h) {
   add(D(10, 9), '한글날', 'hangul');
   add(D(12, 25), '성탄절', 'christmas');
   if (ELECTIONS[y]) add(D(ELECTIONS[y][0], ELECTIONS[y][1]), ELECTIONS[y][2], 'election');
+  for (const [m, d, n] of TEMP[y] || []) add(D(m, d), n, 'temp');
 
   const k = (dt) => `${dt.y}-${dt.m}-${dt.d}`;
   const same = (a, b) => a.y === b.y && a.m === b.m && a.d === b.d;
