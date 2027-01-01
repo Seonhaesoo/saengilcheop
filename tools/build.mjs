@@ -298,7 +298,7 @@ const stamp = (html) => html.replace(/(href|src)="\/((?:css|js)\/[\w.-]+\.(?:css
 /* 2027-01-02 애드센스 다시 신청하기 전 정리 — 숫자·날짜만 다른 쪽은 구글에서만 뺀다(네이버·빙은 그대로).
  * 월일별(/md/MM-DD/) 전부, 학년은 2002년생보다 위, 달력은 지난해~3년 뒤 밖 */
 function googleHide(url) {
-  if (/^\/md\/\d/.test(url)) return true;
+  if (/^\/md\/\d/.test(url) || /^\/\d{4}\/\d\d\//.test(url)) return true;   /* 월일·태어난 날·태어난 달 쪽 — 9월에 남겨 둔 323쪽도 그 뒤 구글 노출이 거의 없어 함께 숨긴다 */
   const c = url.match(/^\/cal\/(\d{4})\/\d\d\/$/); if (c) return +c[1] < today.y || +c[1] > today.y + 1;   /* 달마다 쪽은 올해·내년만 */
   const m = url.match(/^\/(school|cal)\/(\d{4})\/$/); if (!m) return false;
   return m[1] === 'school' ? +m[2] < 2002 : +m[2] < today.y - 1 || +m[2] > today.y + 3;
@@ -875,7 +875,7 @@ function sitemaps() {
   /* 구글용(robots.txt 에 적는 것): 색인할 주소만 */
   fs.writeFileSync(path.join(OUT, 'sitemap-pages.xml'), urlset(urls.keepPages));
   fs.writeFileSync(path.join(OUT, 'sitemap-days.xml'), urlset(urls.keepDays));
-  fs.writeFileSync(path.join(OUT, 'sitemap.xml'), index(['sitemap-pages.xml', 'sitemap-days.xml']));
+  fs.writeFileSync(path.join(OUT, 'sitemap.xml'), index(['sitemap-pages.xml', ...(urls.keepDays.length ? ['sitemap-days.xml'] : [])]));
   /* 전체 목록(네이버·빙 제출용, robots.txt 에는 적지 않음) */
   const all = ['sitemap-pages-all.xml'];
   fs.writeFileSync(path.join(OUT, 'sitemap-pages-all.xml'), urlset(urls.pages));
