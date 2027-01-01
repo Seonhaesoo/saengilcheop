@@ -208,7 +208,7 @@ const _rq = createRequire(import.meta.url), LIFE = _rq('../src/js/number.js'), G
 function haveTool(u) { const f = { '/gap/': 'gap', '/age/law/': 'ages', '/age/names/': 'ages', '/generation/': 'ages', '/stone/': 'moon', '/moon/': 'moon', '/number/': 'number', '/today/': 'today', '/week/': 'today', '/memorial/': 'memorial', '/message/': 'message' }[u]; return !f || fs.existsSync(path.join(ROOT_DIR, 'tools', f + '.mjs')); }
 function shell(o) {
   const ld = o.jsonld ? `<script type="application/ld+json">${JSON.stringify(o.jsonld)}</script>` : '';
-  const _dyn = o.noDyn || /^\/(about|terms|privacy)\//.test(o.url || '') ? '' : DYN_BANNER;
+  const _dyn = o.noDyn || /^\/(about|contact|terms|privacy)\//.test(o.url || '') ? '' : DYN_BANNER;
   const _mid = _dyn && !String(o.body || '').includes('cp-inline') ? midInsert(o.body, _dyn) : null;
   return `<!doctype html>
 <html lang="ko">
@@ -221,6 +221,7 @@ ${o.preHead ? o.preHead + '\n' : ''}${GA}
 <title>${esc(o.title)}</title>
 <meta name="description" content="${esc(o.desc)}">
 <link rel="canonical" href="${SITE}${o.url}">
+<meta name="google-adsense-account" content="ca-pub-9924140539322407">
 <meta name="naver-site-verification" content="d694fc750bd35dbccec97db01433f485281201a5">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -258,7 +259,7 @@ ${related(o.url, { today, F: AGE_F, sy: AGE_F, ALMANAC, have: haveTool })}
 <footer class="foot2">
   <p class="flabel">찾아보기</p>
   <nav class="fgrid" aria-label="찾아보기"><a href="/age/">만 나이</a><a href="/school/">학년</a><a href="/cal/${today.y}/">달력</a><a href="/ddi/">띠</a><a href="/zodiac/">별자리</a><a href="/flower/">탄생화</a><a href="/md/">월일별 생일</a><a href="/lunar/">음력 생일</a><a href="/my/">생일 모음</a><a href="/cal/print/">달력 인쇄</a></nav>
-  <div class="frow2"><nav><a href="/about/">소개</a><a href="/terms/">이용약관</a><a href="/privacy/">개인정보</a></nav><span>© 생일첩 · <a href="${SAJU}/">사주첩</a> · <a href="https://dream.sajucheop.com/">꿈해몽</a> · <a href="${TAROT}/">타로</a> · <a href="https://bodyzip.com/">바디집</a> 자매 사이트</span></div>
+  <div class="frow2"><nav><a href="/about/">소개</a><a href="/contact/">문의</a><a href="/terms/">이용약관</a><a href="/privacy/">개인정보</a></nav><span>© 생일첩 · <a href="${SAJU}/">사주첩</a> · <a href="https://dream.sajucheop.com/">꿈해몽</a> · <a href="${TAROT}/">타로</a> · <a href="https://bodyzip.com/">바디집</a> 자매 사이트</span></div>
   <p class="fnote">${o.footNote || '나이·기념일은 계산 결과이며, 띠·별자리·사주 풀이는 전통 명리학과 점성술 이론을 바탕으로 한 참고용 콘텐츠입니다.'}</p>
 </footer>
 </div>
@@ -294,7 +295,16 @@ const assetText = (f) => (f === LUNAR_JS ? fs.readFileSync(path.join(ROOT_DIR, '
 const VER = {};
 const ver = (f) => (VER[f] ??= createHash('md5').update(assetText(f)).digest('hex').slice(0, 8));
 const stamp = (html) => html.replace(/(href|src)="\/((?:css|js)\/[\w.-]+\.(?:css|js))"/g, (m, k, f) => (f === LUNAR_JS || fs.existsSync(path.join(ROOT_DIR, 'src', f)) ? `${k}="/${f}?v=${ver(f)}"` : m));
+/* 2027-01-02 애드센스 다시 신청하기 전 정리 — 숫자·날짜만 다른 쪽은 구글에서만 뺀다(네이버·빙은 그대로).
+ * 월일별(/md/MM-DD/) 전부, 학년은 2002년생보다 위, 달력은 지난해~3년 뒤 밖 */
+function googleHide(url) {
+  if (/^\/md\/\d/.test(url)) return true;
+  const c = url.match(/^\/cal\/(\d{4})\/\d\d\/$/); if (c) return +c[1] < today.y || +c[1] > today.y + 1;   /* 달마다 쪽은 올해·내년만 */
+  const m = url.match(/^\/(school|cal)\/(\d{4})\/$/); if (!m) return false;
+  return m[1] === 'school' ? +m[2] < 2002 : +m[2] < today.y - 1 || +m[2] > today.y + 3;
+}
 function write(url, html, kind) {
+  if (googleHide(url) && !html.includes('<meta name="googlebot"')) html = html.replace('<meta name="robots" content="max-image-preview:large">', '$&\n<meta name="googlebot" content="noindex, follow">');
   const file = path.join(OUT, url, 'index.html');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, stamp(html));
@@ -834,20 +844,26 @@ function staticPages() {
 <p>생일첩(生日帖)은 <a href="${SAJU}/">사주첩</a>이 만든 자매 사이트입니다. 첩(帖)은 시첩·서첩처럼 글을 모아 묶던 책을 뜻하고, 생일첩은 ${Y0}년부터 오늘까지의 모든 날짜를 한 장씩 담습니다.</p>
 <p>날짜마다 만 나이·연나이·세는나이, 태어난 요일, 음력 생일, 띠와 별자리, 100일·환갑·칠순 같은 기념일, 학번, 그리고 사주의 년주·월주·일주와 일주 풀이를 계산해 보여 줍니다. 계산은 사주첩의 만세력 엔진(절기 시각을 태양 황경으로 직접 판정)과 한국천문연구원 자료 기반의 음력 변환을 씁니다.</p>
 <p>입력한 생년월일은 서버로 전송되지 않습니다. 모든 페이지는 미리 만들어진 정적 문서이고, 나이·D-day는 방문자의 브라우저에서 오늘 날짜로 다시 계산됩니다.</p>
-<p>문의: <a href="${SAJU}/">사주첩</a> 페이지 하단의 연락처를 이용해 주세요.</p>`);
+<p>틀린 날짜나 궁금한 점은 <a href="/contact/">문의</a>로 알려 주세요.</p>`);
+  doc('/contact/', '문의', '생일첩에서 틀린 날짜나 나이를 찾으셨나요? 인스타그램 메시지로 알려 주시면 확인하고 고칩니다.', `
+<p>틀린 날짜나 나이, 안 열리는 화면을 알려 주시면 확인하고 고칩니다.</p>
+<h3>보내는 곳</h3><p><a href="https://www.instagram.com/sajucheop/" target="_blank" rel="noopener">인스타그램 @sajucheop</a> 메시지로 보내 주세요. 사주첩과 함께 쓰는 계정입니다.</p>
+<h3>함께 적어 주세요</h3><p>보고 계신 쪽의 주소나 날짜, 화면에 나온 값, 맞다고 생각하시는 값을 적어 주시면 빨리 찾을 수 있습니다. 음력 날짜라면 윤달인지도 알려 주세요.</p>
+<h3>나이나 학년이 다르게 나올 때</h3><p>만 나이는 생일이 지나야 한 살 늘어납니다. 학년은 3월에 바뀌고, 2002년생까지는 1~2월에 태어난 사람이 한 해 먼저 학교에 갔습니다. 그래도 다르면 알려 주세요.</p>
+<p class="note">주민등록번호나 전화번호는 보내지 마세요.</p>`);
   doc('/terms/', '이용약관', '생일첩 이용약관.', `
 <p>생일첩(이하 "사이트")은 생년월일을 바탕으로 나이·기념일·띠·별자리·음력·사주 정보를 계산해 제공하는 무료 정보 서비스입니다.</p>
 <h3>1. 콘텐츠의 성격</h3><p>나이·요일·기념일·음력 날짜는 계산 결과입니다. 최대한 정확하게 계산하지만 법적 효력이 있는 증명 자료는 아닙니다. 입학·졸업 연도나 연금 수급 연령은 일반적인 제도를 기준으로 어림한 값이라 개인 사정에 따라 다를 수 있습니다. 띠·별자리·사주 풀이는 전통 명리학과 점성술 이론을 바탕으로 한 참고·오락용 콘텐츠이며, 중요한 결정의 근거로 삼지 마세요.</p>
 <h3>2. 책임의 한계</h3><p>사이트는 콘텐츠를 이용하다 생긴 어떤 손해에도 책임지지 않습니다.</p>
 <h3>3. 저작권</h3><p>사이트의 글과 디자인은 생일첩에 저작권이 있습니다. 출처를 밝힌 인용과 링크는 자유롭게 하실 수 있으나, 무단 복제·재배포는 금지합니다.</p>
-<h3>4. 광고</h3><p>사이트는 Google AdSense 광고를 게재하며, 광고 수익으로 운영됩니다.</p>
+<h3>4. 광고</h3><p>사이트는 쿠팡 파트너스 같은 제휴 광고와 Google AdSense 광고를 실을 수 있고, 그 수익으로 운영합니다.</p>
 <p class="note">시행일: ${FIRST_PUBLISHED}</p>`);
   doc('/privacy/', '개인정보처리방침', '생일첩 개인정보처리방침.', `
 <p>생일첩은 방문자의 개인정보를 소중히 다룹니다.</p>
 <h3>1. 수집하는 정보</h3><p>사이트는 회원가입을 받지 않으며, 이름·연락처 등 개인정보를 직접 수집하지 않습니다. 생년월일 검색은 브라우저 안에서 주소 이동으로만 처리되며 서버에 저장되지 않습니다.</p>
-<h3>2. 쿠키와 제3자 서비스</h3><p>사이트는 방문 통계를 위해 Google Analytics를, 광고 게재를 위해 Google AdSense를 사용합니다. Google은 쿠키를 이용해 방문 기록과 관심사에 맞춘 광고를 보여줄 수 있습니다. 맞춤 광고는 <a href="https://www.google.com/settings/ads" rel="noopener">Google 광고 설정</a>에서, 쿠키 사용은 브라우저 설정에서 거부할 수 있습니다. Google이 데이터를 어떻게 쓰는지는 <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">Google 정책 페이지</a>를 참고하세요.</p>
+<h3>2. 쿠키와 제3자 서비스</h3><p>사이트는 방문 통계를 위해 Google Analytics를, 광고 게재를 위해 Google AdSense를 쓸 수 있습니다. Google을 비롯한 광고 회사는 쿠키를 이용해 이 사이트나 다른 사이트에 방문한 기록을 바탕으로 광고를 보여 줄 수 있습니다. 맞춤 광고는 <a href="https://adssettings.google.com" rel="noopener">Google 광고 설정</a>이나 <a href="https://www.aboutads.info/choices/" rel="noopener">aboutads.info</a>에서, 쿠키 사용은 브라우저 설정에서 거부할 수 있습니다. Google이 데이터를 어떻게 쓰는지는 <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">Google 정책 페이지</a>를 참고하세요.</p>
 <h3>3. 정보의 보관과 파기</h3><p>사이트가 직접 보관하는 개인정보는 없습니다. 통계·광고 서비스에서 처리되는 정보는 각 서비스의 정책을 따릅니다.</p>
-<h3>4. 문의</h3><p>개인정보 관련 문의는 <a href="${SAJU}/">사주첩</a>의 연락처로 보내 주세요.</p>
+<h3>4. 문의</h3><p>개인정보 관련 문의는 <a href="/contact/">문의</a>에 적힌 곳으로 보내 주세요.</p>
 <p class="note">시행일: ${FIRST_PUBLISHED}</p>`);
   fs.writeFileSync(path.join(OUT, '404.html'), stamp(shell({ url: '/404', title: '페이지를 찾을 수 없습니다', desc: '생일첩', body: `<h1>이 날짜는 아직 없어요</h1><p class="lead">주소가 잘못되었거나, ${Y0}년 이전 또는 오늘 이후의 날짜입니다.</p><form class="form" id="bform" data-base="/"><div class="row"><select name="y" data-min="${Y0}" data-max="${Y1}"></select><select name="m"></select><select name="d"></select></div><button type="submit">생일 페이지 열기</button></form><p class="note"><a href="/">홈으로</a></p>` })));
 }
